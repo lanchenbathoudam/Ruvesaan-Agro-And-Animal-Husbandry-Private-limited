@@ -15,6 +15,7 @@ from .serializers import (
     MilkRecordSerializer, MilkCollectionSerializer,
     BatchSessionSubmissionSerializer, SessionTotalSerializer, get_max_session_litres
 )
+from .services import effective_session_litres
 from apps.cows.models import Cow
 from apps.accounts.permissions import IsRecorderOrAdmin
 from apps.audit.utils import log_audit_event
@@ -171,18 +172,27 @@ class MilkRecordViewSet(viewsets.ModelViewSet):
         morning_recs = records.filter(session='MORNING')
         evening_recs = records.filter(session='EVENING')
 
-        morning_total = morning_recs.aggregate(Sum('quantity_litres'))['quantity_litres__sum'] or Decimal('0.00')
-        evening_total = evening_recs.aggregate(Sum('quantity_litres'))['quantity_litres__sum'] or Decimal('0.00')
+        eff = effective_session_litres(target_date, target_date)
+        morning_total = eff.get((target_date, 'MORNING'), Decimal('0.00'))
+        evening_total = eff.get((target_date, 'EVENING'), Decimal('0.00'))
         total_litres = morning_total + evening_total
+
+        measured = {
+            c.session for c in MilkCollection.objects.filter(
+                collection_date=target_date, measured_total_litres__isnull=False
+            )
+        }
 
         active_cows = list(Cow.objects.filter(status='ACTIVE').values('id', 'cow_code', 'display_name'))
         morning_recorded_ids = set(morning_recs.values_list('cow_id', flat=True))
         evening_recorded_ids = set(evening_recs.values_list('cow_id', flat=True))
 
-        missing_morning = [c for c in active_cows if c['id'] not in morning_recorded_ids]
-        missing_evening = [c for c in active_cows if c['id'] not in evening_recorded_ids]
+        # A session with a whole-herd total is considered recorded; no per-cow "missing" noise.
+        missing_morning = [] if 'MORNING' in measured else [c for c in active_cows if c['id'] not in morning_recorded_ids]
+        missing_evening = [] if 'EVENING' in measured else [c for c in active_cows if c['id'] not in evening_recorded_ids]
 
         producing_cows = records.order_by().values('cow_id').distinct().count()
+        missing_entries = 0 if measured >= {'MORNING', 'EVENING'} else max(0, len(active_cows) - producing_cows)
 
         return Response({
             "date": str(target_date),
@@ -191,7 +201,7 @@ class MilkRecordViewSet(viewsets.ModelViewSet):
             "daily_total_litres": f"{total_litres:.2f}",
             "active_cows": len(active_cows),
             "producing_cows": producing_cows,
-            "missing_entries": max(0, len(active_cows) - producing_cows),
+            "missing_entries": missing_entries,
             "missing_morning_cows": missing_morning,
             "missing_evening_cows": missing_evening,
         })

@@ -18,6 +18,18 @@ import {
 } from '../types'
 
 // Helper to unwrap paginated or plain array DRF responses
+export interface SessionTotal {
+  date: string
+  session: 'MORNING' | 'EVENING'
+  litres: number
+}
+
+interface RawCollection {
+  collection_date: string
+  session: 'MORNING' | 'EVENING'
+  measured_total_litres?: string | number | null
+}
+
 function unwrapResults<T>(data: PaginatedResponse<T> | T[]): T[] {
   return Array.isArray(data) ? data : data.results
 }
@@ -243,14 +255,16 @@ export const productionApi = {
     )
     return unwrapResults(res.data).map(mapMilkRecord)
   },
-  async getSessionTotals(date: string): Promise<Record<'MORNING' | 'EVENING', number | null>> {
-    const res = await apiClient.get<
-      PaginatedResponse<{ session: 'MORNING' | 'EVENING'; measured_total_litres: string | null }> |
-      Array<{ session: 'MORNING' | 'EVENING'; measured_total_litres: string | null }>
-    >('/production/collections/', { params: { collection_date: date, page_size: 10 } })
-    const out: Record<'MORNING' | 'EVENING', number | null> = { MORNING: null, EVENING: null }
+  async listCollections(): Promise<SessionTotal[]> {
+    const res = await apiClient.get<PaginatedResponse<RawCollection> | RawCollection[]>(
+      '/production/collections/',
+      { params: { page_size: 500 } }
+    )
+    const out: SessionTotal[] = []
     unwrapResults(res.data).forEach(c => {
-      out[c.session] = c.measured_total_litres === null ? null : parseFloat(c.measured_total_litres)
+      // Field is absent until the backend migration has been applied; treat as "not recorded".
+      const n = c.measured_total_litres == null ? NaN : parseFloat(String(c.measured_total_litres))
+      if (!isNaN(n)) out.push({ date: c.collection_date, session: c.session, litres: n })
     })
     return out
   },

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Sunrise, Sunset, Scale, CheckCircle2, AlertCircle } from 'lucide-react'
 import { productionApi } from '../services/dairyApi'
 import { extractApiError } from '../services/api'
+import { useFarm } from '../context/FarmContext'
 import { MilkingSession } from '../types'
 
 interface Props {
@@ -21,10 +22,12 @@ const NUMBER = /^\d{0,6}(\.\d{0,2})?$/
 
 export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved }) => {
   const queryClient = useQueryClient()
-  const { data } = useQuery({
-    queryKey: ['production', 'session-totals', date],
-    queryFn: () => productionApi.getSessionTotals(date),
-  })
+  const { sessionTotals } = useFarm()
+  const data = {
+    MORNING: sessionTotals.find(t => t.date === date && t.session === 'MORNING')?.litres ?? null,
+    EVENING: sessionTotals.find(t => t.date === date && t.session === 'EVENING')?.litres ?? null,
+  }
+  const dataKey = `${data.MORNING}|${data.EVENING}`
 
   const [inputs, setInputs] = useState<Record<MilkingSession, string>>({ MORNING: '', EVENING: '' })
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
@@ -32,11 +35,12 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved })
   // Reset the fields to what is stored whenever the date (or stored data) changes
   useEffect(() => {
     setInputs({
-      MORNING: data?.MORNING != null ? String(data.MORNING) : '',
-      EVENING: data?.EVENING != null ? String(data.EVENING) : '',
+      MORNING: data.MORNING !== null ? String(data.MORNING) : '',
+      EVENING: data.EVENING !== null ? String(data.EVENING) : '',
     })
-    setMessage(null)
-  }, [data, date])
+  }, [dataKey, date]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => setMessage(null), [date])
 
   const save = useMutation({
     mutationFn: (vars: { session: MilkingSession; value: string }) =>
@@ -46,7 +50,8 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved })
         measured_total_litres: vars.value === '' ? null : vars.value,
       }),
     onSuccess: (_d, vars) => {
-      queryClient.invalidateQueries({ queryKey: ['production', 'session-totals', date] })
+      queryClient.invalidateQueries({ queryKey: ['production'] })
+      queryClient.invalidateQueries({ queryKey: ['analytics'] })
       setMessage({
         kind: 'ok',
         text: vars.value === ''
@@ -71,15 +76,15 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved })
             Whole-herd milk total
           </h3>
           <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">
-            Record the total litres collected for the whole session (bulk tank or cans) for {date}.
-            This is separate from the per-cow entries below.
+            Enter the total litres for the whole herd for each session on {date}. This is all you need
+            each day. Pick another date above to add or correct an earlier day.
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {SESSIONS.map(({ key, label, icon: Icon }) => {
-          const saved = data?.[key] ?? null
+          const saved = data[key]
           const raw = inputs[key]
           const dirty = raw !== (saved != null ? String(saved) : '')
           const typed = parseFloat(raw)
@@ -115,11 +120,11 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved })
               </div>
               <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                 {perCow > 0
-                  ? <>Per-cow entries saved: <span className="font-semibold">{perCow.toFixed(2)} L</span>
+                  ? <>Per-cow entries (optional): <span className="font-semibold">{perCow.toFixed(2)} L</span>
                       {diff !== null && Math.abs(diff) >= 0.005 && (
                         <span className="font-semibold"> · {diff > 0 ? '+' : '−'}{Math.abs(diff).toFixed(2)} L vs total</span>
                       )}</>
-                  : 'No per-cow entries saved for this session yet.'}
+                  : saved !== null ? 'Counted in dashboard and reports.' : 'Not recorded for this session.'}
               </p>
             </div>
           )

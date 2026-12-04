@@ -8,6 +8,8 @@ import {
   AlertCircle,
   RotateCcw,
   Sparkles,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react'
 import { useFarm } from '../context/FarmContext'
 import { useAuth } from '../context/AuthContext'
@@ -28,6 +30,7 @@ export const MilkEntryPage: React.FC = () => {
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showPerCow, setShowPerCow] = useState(false)
 
   const [yieldInputs, setYieldInputs] = useState<Record<number, string>>({})
 
@@ -154,7 +157,7 @@ export const MilkEntryPage: React.FC = () => {
           Milking Session Data Capture
         </h2>
         <p className="subtitle text-sm sm:text-base text-neutral-700 dark:text-neutral-400 mt-0.5">
-          Fast barn-side entry. Blank fields remain marked Missing; enter 0.00 explicitly for zero-litre yields.
+          Enter the whole-herd morning and evening milk for the day. Per-cow litres are optional.
         </p>
       </div>
 
@@ -180,7 +183,7 @@ export const MilkEntryPage: React.FC = () => {
       )}
 
       {/* Control Strip: Date, Session Toggle, Live Running Total */}
-      <div className="glass rounded-3xl p-5 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+      <div className={`glass rounded-3xl p-5 grid grid-cols-1 gap-4 items-center ${showPerCow ? 'md:grid-cols-3' : 'md:grid-cols-1'}`}>
         {/* Date Selector */}
         <div>
           <label className="block text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
@@ -195,6 +198,8 @@ export const MilkEntryPage: React.FC = () => {
           />
         </div>
 
+        {showPerCow && (
+          <>
         {/* Session Toggle */}
         <div>
           <label className="block text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5">
@@ -240,12 +245,32 @@ export const MilkEntryPage: React.FC = () => {
             {enteredCount} logged · <span className={missingCount > 0 ? 'text-amber-600 dark:text-amber-400 font-semibold' : ''}>{missingCount} missing</span>
           </span>
         </div>
+          </>
+        )}
       </div>
 
-      {/* Main Milk Entry Form Table */}
       {/* Whole-herd morning / evening totals */}
       <HerdTotalsCard date={date} canWrite={canWrite} perCowSaved={perCowSaved} />
 
+      {/* Optional per-cow breakdown */}
+      <button
+        type="button"
+        onClick={() => setShowPerCow(v => !v)}
+        aria-expanded={showPerCow}
+        className="w-full glass rounded-3xl px-5 py-4 flex items-center justify-between text-left cursor-pointer"
+      >
+        <span>
+          <span className="block text-sm font-bold text-neutral-900 dark:text-white">
+            Per-cow breakdown <span className="font-medium text-neutral-500 dark:text-neutral-400">(optional)</span>
+          </span>
+          <span className="block text-xs text-neutral-600 dark:text-neutral-400">
+            Record litres for each cow only when you want cow-wise history.
+          </span>
+        </span>
+        {showPerCow ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+      </button>
+
+      {showPerCow && (
       <form onSubmit={handleSubmit} className="glass rounded-3xl p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-black/5 dark:border-white/10">
           <div>
@@ -381,6 +406,7 @@ export const MilkEntryPage: React.FC = () => {
           </button>
         </div>
       </form>
+      )}
     </div>
   )
 }

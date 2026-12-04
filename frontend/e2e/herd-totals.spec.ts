@@ -20,7 +20,7 @@ test('whole-herd totals load and save', async ({ page }) => {
       return route.fulfill({ json: {} })
     }
     if (url.includes('/production/collections/'))
-      return route.fulfill({ json: { count: 1, results: [{ session: 'MORNING', measured_total_litres: '120.50' }] } })
+      return route.fulfill({ json: { count: 1, results: [{ collection_date: new Date().toISOString().split('T')[0], session: 'MORNING', measured_total_litres: '120.50' }] } })
     return route.fulfill({ json: { count: 0, results: [] } })
   })
 
@@ -37,4 +37,40 @@ test('whole-herd totals load and save', async ({ page }) => {
 
   await page.locator('#herd-total-EVENING').scrollIntoViewIfNeeded()
   await page.screenshot({ path: 'e2e/screenshots/herd-totals-390.png' })
+})
+
+test('no NaN and fields stay editable when the backend has no total yet', async ({ page }) => {
+  await page.addInitScript(u => {
+    localStorage.setItem('dairytrack_access_token', 't')
+    localStorage.setItem('dairytrack_refresh_token', 't')
+    localStorage.setItem('dairytrack_user', JSON.stringify(u))
+  }, USER)
+  await page.route('**/api/**', route => {
+    const url = route.request().url()
+    if (url.includes('/auth/me')) return route.fulfill({ json: USER })
+    // Old backend: collection rows without measured_total_litres
+    if (url.includes('/production/collections/'))
+      return route.fulfill({ json: { count: 1, results: [{ collection_date: '2026-12-04', session: 'MORNING' }] } })
+    return route.fulfill({ json: { count: 0, results: [] } })
+  })
+  await page.goto('/milk-entry')
+  const morning = page.locator('#herd-total-MORNING')
+  await expect(morning).toHaveValue('')
+  await morning.fill('150')
+  await expect(morning).toHaveValue('150')
+  await expect(page.locator('body')).not.toContainText('NaN')
+})
+
+test('per-cow section is optional and collapsed by default', async ({ page }) => {
+  await page.addInitScript(u => {
+    localStorage.setItem('dairytrack_access_token', 't')
+    localStorage.setItem('dairytrack_refresh_token', 't')
+    localStorage.setItem('dairytrack_user', JSON.stringify(u))
+  }, USER)
+  await page.route('**/api/**', route =>
+    route.request().url().includes('/auth/me') ? route.fulfill({ json: USER }) : route.fulfill({ json: { count: 0, results: [] } }))
+  await page.goto('/milk-entry')
+  await expect(page.getByText('Cows in Active Milking')).toHaveCount(0)
+  await page.getByRole('button', { name: /Per-cow breakdown/ }).click()
+  await expect(page.getByText(/Cows in Active Milking/i)).toBeVisible()
 })

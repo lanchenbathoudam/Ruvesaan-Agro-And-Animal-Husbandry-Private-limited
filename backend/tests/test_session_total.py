@@ -39,3 +39,40 @@ class SessionTotalTests(TestCase):
         self.client.force_authenticate(self.viewer)
         r = self.client.post(self.URL, {'collection_date': '2026-12-04', 'session': 'MORNING', 'measured_total_litres': '5'}, format='json')
         self.assertEqual(r.status_code, 403)
+
+
+class EffectiveTotalsTests(TestCase):
+    """Whole-herd totals feed analytics/dashboard; per-cow sums are the fallback."""
+
+    def setUp(self):
+        from apps.cows.models import Cow
+        from apps.production.models import MilkRecord
+        from django.utils import timezone
+        self.today = timezone.localdate()
+        self.user = User.objects.create_user(username='adm', password='Password123!', role='ADMIN')
+        cow = Cow.objects.create(cow_code='C1', display_name='One', breed='Jersey', status='ACTIVE', joined_on=self.today)
+        MilkRecord.objects.create(cow=cow, production_date=self.today, session='MORNING', quantity_litres=Decimal('10.00'))
+        self.client = APIClient()
+        self.client.force_authenticate(self.user)
+
+    def test_dashboard_falls_back_then_prefers_total(self):
+        r = self.client.get('/api/analytics/dashboard/')
+        self.assertEqual(Decimal(r.data['production']['today_morning_litres']), Decimal('10.00'))
+        self.client.post('/api/production/collections/set-total/',
+                         {'collection_date': str(self.today), 'session': 'MORNING', 'measured_total_litres': '150'}, format='json')
+        self.client.post('/api/production/collections/set-total/',
+                         {'collection_date': str(self.today), 'session': 'EVENING', 'measured_total_litres': '120.5'}, format='json')
+        r = self.client.get('/api/analytics/dashboard/')
+        self.assertEqual(Decimal(r.data['production']['today_morning_litres']), Decimal('150.00'))
+        self.assertEqual(Decimal(r.data['production']['today_evening_litres']), Decimal('120.50'))
+        self.assertEqual(Decimal(r.data['production']['today_total_litres']), Decimal('270.50'))
+
+    def test_daily_summary_and_period_analytics_use_total(self):
+        self.client.post('/api/production/collections/set-total/',
+                         {'collection_date': str(self.today), 'session': 'MORNING', 'measured_total_litres': '150'}, format='json')
+        r = self.client.get('/api/production/records/summary/daily/', {'date': str(self.today)})
+        self.assertEqual(Decimal(r.data['morning_litres']), Decimal('150.00'))
+        self.assertEqual(r.data['missing_morning_cows'], [])
+        from apps.analytics.views import build_period_analytics
+        out = build_period_analytics('daily', self.today, self.today)
+        self.assertEqual(Decimal(str(out['summary']['total_litres'])) if 'summary' in out else Decimal(str(out['total_litres'])), Decimal('150.00'))

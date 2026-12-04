@@ -16,12 +16,17 @@ import {
   supplyApi,
   financeApi,
   analyticsApi,
+  type SessionTotal,
 } from '../services/dairyApi'
 import { useAuth } from './AuthContext'
 
 interface FarmContextType {
   cows: Cow[]
   records: MilkRecord[]
+  /** Whole-herd totals recorded per (date, session) */
+  sessionTotals: SessionTotal[]
+  /** Herd litres for a session: whole-herd total if recorded, otherwise the sum of per-cow entries */
+  getSessionLitres: (date: string, session: 'MORNING' | 'EVENING') => number
   supply: SupplyRecord[]
   payments: Payment[]
   buyer: Buyer
@@ -83,6 +88,12 @@ export const FarmProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const recordsQuery = useQuery({
     queryKey: ['production', 'records'],
     queryFn: () => productionApi.listRecords(),
+    enabled,
+  })
+
+  const collectionsQuery = useQuery({
+    queryKey: ['production', 'collections'],
+    queryFn: productionApi.listCollections,
     enabled,
   })
 
@@ -212,6 +223,14 @@ export const FarmProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const cows = cowsQuery.data ?? []
   const records = recordsQuery.data ?? []
+  const sessionTotals = collectionsQuery.data ?? []
+  const getSessionLitres = (date: string, session: 'MORNING' | 'EVENING') => {
+    const measured = sessionTotals.find(t => t.date === date && t.session === session)
+    if (measured) return measured.litres
+    return records
+      .filter(r => r.production_date === date && r.session === session)
+      .reduce((sum, r) => sum + r.quantity_litres, 0)
+  }
   const supply = supplyQuery.data ?? []
   const payments = paymentsQuery.data ?? []
   const buyers = buyersQuery.data ?? []
@@ -283,6 +302,8 @@ export const FarmProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         cows,
         records,
+        sessionTotals,
+        getSessionLitres,
         supply,
         payments,
         buyer: activeBuyer,

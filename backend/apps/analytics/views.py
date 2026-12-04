@@ -10,6 +10,7 @@ from rest_framework import permissions, status
 
 from apps.cows.models import Cow
 from apps.production.models import MilkRecord
+from apps.production.services import effective_session_litres, sum_litres
 from apps.supply.models import SupplyRecord
 from apps.finance.models import Payment
 
@@ -47,9 +48,14 @@ def build_period_analytics(
     if session_filter in ('MORNING', 'EVENING'):
         base_qs = base_qs.filter(session=session_filter)
 
-    total_litres = base_qs.aggregate(Sum('quantity_litres'))['quantity_litres__sum'] or Decimal('0.00')
-    morning_litres = base_qs.filter(session='MORNING').aggregate(Sum('quantity_litres'))['quantity_litres__sum'] or Decimal('0.00')
-    evening_litres = base_qs.filter(session='EVENING').aggregate(Sum('quantity_litres'))['quantity_litres__sum'] or Decimal('0.00')
+    # Whole-herd measured totals take precedence over per-cow sums (herd-wide views only).
+    if cow_id:
+        rows = [(r.production_date, r.session, r.quantity_litres) for r in base_qs]
+    else:
+        rows = [(d, sess, v) for (d, sess), v in effective_session_litres(start_date, end_date, session_filter).items()]
+    total_litres = sum((v for _d, _s, v in rows), Decimal('0.00'))
+    morning_litres = sum((v for _d, sess, v in rows if sess == 'MORNING'), Decimal('0.00'))
+    evening_litres = sum((v for _d, sess, v in rows if sess == 'EVENING'), Decimal('0.00'))
 
     if total_litres > Decimal('0.00'):
         morning_pct = ((morning_litres / total_litres) * Decimal('100')).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)
@@ -75,15 +81,15 @@ def build_period_analytics(
         'records_count': 0,
         'sessions': set(),
     })
-    for rec in base_qs:
-        entry = daily_map[rec.production_date]
-        if rec.session == 'MORNING':
-            entry['morning'] += rec.quantity_litres
+    for d, sess, qty in rows:
+        entry = daily_map[d]
+        if sess == 'MORNING':
+            entry['morning'] += qty
         else:
-            entry['evening'] += rec.quantity_litres
-        entry['total'] += rec.quantity_litres
+            entry['evening'] += qty
+        entry['total'] += qty
         entry['records_count'] += 1
-        entry['sessions'].add(rec.session)
+        entry['sessions'].add(sess)
 
     total_calendar_days = (end_date - start_date).days + 1
     days_with_records = len(daily_map)
@@ -116,16 +122,17 @@ def build_period_analytics(
     # Period-over-period change against equal-length preceding window
     prev_end = start_date - timedelta(days=1)
     prev_start = prev_end - timedelta(days=total_calendar_days - 1)
-    prev_qs = MilkRecord.objects.filter(
-        production_date__gte=prev_start,
-        production_date__lte=prev_end,
-    )
     if cow_id:
-        prev_qs = prev_qs.filter(cow_id=cow_id)
-    if session_filter in ('MORNING', 'EVENING'):
-        prev_qs = prev_qs.filter(session=session_filter)
-
-    previous_period_litres = prev_qs.aggregate(Sum('quantity_litres'))['quantity_litres__sum'] or Decimal('0.00')
+        prev_qs = MilkRecord.objects.filter(
+            production_date__gte=prev_start,
+            production_date__lte=prev_end,
+            cow_id=cow_id,
+        )
+        if session_filter in ('MORNING', 'EVENING'):
+            prev_qs = prev_qs.filter(session=session_filter)
+        previous_period_litres = prev_qs.aggregate(Sum('quantity_litres'))['quantity_litres__sum'] or Decimal('0.00')
+    else:
+        previous_period_litres = sum_litres(effective_session_litres(prev_start, prev_end, session_filter))
     if previous_period_litres > Decimal('0.00'):
         change_pct = (((total_litres - previous_period_litres) / previous_period_litres) * Decimal('100')).quantize(
             Decimal('0.1'), rounding=ROUND_HALF_UP
@@ -161,8 +168,7 @@ def build_period_analytics(
             'total': Decimal('0.00'),
             'days': set(),
         })
-        for rec in base_qs.order_by('production_date'):
-            d = rec.production_date
+        for d, sess, qty in sorted(rows, key=lambda r: (r[0], r[1])):
             if period == 'weekly':
                 iso_year, iso_week, _ = d.isocalendar()
                 key = f"{iso_year}-W{iso_week:02d}"
@@ -175,11 +181,11 @@ def build_period_analytics(
                 label = str(d.year)
             g = grouped[key]
             g['label'] = label
-            if rec.session == 'MORNING':
-                g['morning'] += rec.quantity_litres
+            if sess == 'MORNING':
+                g['morning'] += qty
             else:
-                g['evening'] += rec.quantity_litres
-            g['total'] += rec.quantity_litres
+                g['evening'] += qty
+            g['total'] += qty
             g['days'].add(d)
 
         for key in sorted(grouped.keys()):
@@ -364,14 +370,14 @@ class DashboardSummaryView(APIView):
         dry_cows = Cow.objects.filter(status='DRY').count()
         sick_cows = Cow.objects.filter(status='SICK').count()
 
-        today_recs = MilkRecord.objects.filter(production_date=today)
-        m_today = today_recs.filter(session='MORNING').aggregate(Sum('quantity_litres'))['quantity_litres__sum'] or Decimal('0.00')
-        e_today = today_recs.filter(session='EVENING').aggregate(Sum('quantity_litres'))['quantity_litres__sum'] or Decimal('0.00')
+        eff = effective_session_litres(min(first_of_month, seven_days_ago, yesterday), today)
+        m_today = eff.get((today, 'MORNING'), Decimal('0.00'))
+        e_today = eff.get((today, 'EVENING'), Decimal('0.00'))
         today_total = m_today + e_today
 
-        yest_total = MilkRecord.objects.filter(production_date=yesterday).aggregate(Sum('quantity_litres'))['quantity_litres__sum'] or Decimal('0.00')
-        week_total = MilkRecord.objects.filter(production_date__gte=seven_days_ago).aggregate(Sum('quantity_litres'))['quantity_litres__sum'] or Decimal('0.00')
-        month_total = MilkRecord.objects.filter(production_date__gte=first_of_month).aggregate(Sum('quantity_litres'))['quantity_litres__sum'] or Decimal('0.00')
+        yest_total = sum((v for (d, _s), v in eff.items() if d == yesterday), Decimal('0.00'))
+        week_total = sum((v for (d, _s), v in eff.items() if d >= seven_days_ago), Decimal('0.00'))
+        month_total = sum((v for (d, _s), v in eff.items() if d >= first_of_month), Decimal('0.00'))
 
         total_billed = SupplyRecord.objects.aggregate(Sum('total_amount'))['total_amount__sum'] or Decimal('0.00')
         total_paid = Payment.objects.aggregate(Sum('amount'))['amount__sum'] or Decimal('0.00')

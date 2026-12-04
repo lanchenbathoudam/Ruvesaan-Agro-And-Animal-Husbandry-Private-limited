@@ -20,7 +20,7 @@ import StatCard from '../components/StatCard'
 import IntelPanel from '../components/IntelPanel'
 
 export const Dashboard: React.FC = () => {
-  const { cows, records, supply, payments, rate } = useFarm()
+  const { cows, records, sessionTotals, getSessionLitres, supply, payments, rate } = useFarm()
 
   // Calculate dynamic dashboard stats
   const activeCows = cows.filter(c => c.status === 'ACTIVE')
@@ -28,26 +28,22 @@ export const Dashboard: React.FC = () => {
   const sickCows = cows.filter(c => c.status === 'SICK')
 
   // Group latest production records by date
-  const latestDate = records.length > 0
-    ? [...new Set(records.map(r => r.production_date))].sort().reverse()[0]
+  const allDates = [...new Set([...records.map(r => r.production_date), ...sessionTotals.map(t => t.date)])].sort()
+  const latestDate = allDates.length > 0
+    ? allDates[allDates.length - 1]
     : new Date().toISOString().split('T')[0]
 
   const todayRecords = records.filter(r => r.production_date === latestDate)
-  const todayMorningLitres = todayRecords
-    .filter(r => r.session === 'MORNING')
-    .reduce((sum, r) => sum + r.quantity_litres, 0)
-  const todayEveningLitres = todayRecords
-    .filter(r => r.session === 'EVENING')
-    .reduce((sum, r) => sum + r.quantity_litres, 0)
+  const todayMorningLitres = getSessionLitres(latestDate, 'MORNING')
+  const todayEveningLitres = getSessionLitres(latestDate, 'EVENING')
   const todayTotalLitres = todayMorningLitres + todayEveningLitres
 
   // 7-day trend data for chart
   const trendData = useMemo(() => {
-    const dates = [...new Set(records.map(r => r.production_date))].sort().slice(-7)
+    const dates = [...new Set([...records.map(r => r.production_date), ...sessionTotals.map(t => t.date)])].sort().slice(-7)
     return dates.map(d => {
-      const dayRecs = records.filter(r => r.production_date === d)
-      const m = dayRecs.filter(r => r.session === 'MORNING').reduce((acc, r) => acc + r.quantity_litres, 0)
-      const e = dayRecs.filter(r => r.session === 'EVENING').reduce((acc, r) => acc + r.quantity_litres, 0)
+      const m = getSessionLitres(d, 'MORNING')
+      const e = getSessionLitres(d, 'EVENING')
       return {
         date: d.slice(5), // MM-DD
         Morning: Number(m.toFixed(1)),
@@ -55,7 +51,7 @@ export const Dashboard: React.FC = () => {
         Total: Number((m + e).toFixed(1)),
       }
     })
-  }, [records])
+  }, [records, sessionTotals]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Financial calculations
   const totalSuppliedLitres = supply.reduce((sum, s) => sum + s.quantity_litres, 0)
