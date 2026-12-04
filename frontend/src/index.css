@@ -1,0 +1,390 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   AERO-GROUND PALETTE LOCK — black / white / sky blue only.
+   Every legacy colour scale used by the pages is remapped here so
+   emerald / amber / violet / blue -> sky, and rose / red -> black.
+   ============================================================ */
+@theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Rajdhani', 'Inter', ui-sans-serif, sans-serif;
+  --font-display: 'Cinzel', 'Times New Roman', serif;
+  --font-subtitle: 'IM Fell English', Georgia, serif;
+
+  /* sky scale (positive / primary / accent) */
+  --color-emerald-50: #f0f9ff;  --color-emerald-100: #e0f2fe; --color-emerald-200: #bae6fd;
+  --color-emerald-300: #7dd3fc; --color-emerald-400: #38bdf8; --color-emerald-500: #0ea5e9;
+  --color-emerald-600: #0284c7; --color-emerald-700: #0369a1; --color-emerald-800: #075985;
+  --color-emerald-900: #0c4a6e; --color-emerald-950: #082f49;
+
+  --color-amber-50: #f0f9ff;  --color-amber-100: #e0f2fe; --color-amber-200: #bae6fd;
+  --color-amber-300: #7dd3fc; --color-amber-400: #38bdf8; --color-amber-500: #0ea5e9;
+  --color-amber-600: #0369a1; --color-amber-700: #075985; --color-amber-800: #0c4a6e;
+  --color-amber-900: #0c4a6e; --color-amber-950: #082f49;
+
+  --color-blue-50: #f0f9ff;  --color-blue-100: #e0f2fe; --color-blue-200: #bae6fd;
+  --color-blue-300: #7dd3fc; --color-blue-400: #38bdf8; --color-blue-500: #0ea5e9;
+  --color-blue-600: #0284c7; --color-blue-700: #0369a1; --color-blue-800: #075985;
+  --color-blue-900: #0c4a6e; --color-blue-950: #082f49;
+
+  --color-violet-50: #f0f9ff;  --color-violet-100: #e0f2fe; --color-violet-200: #bae6fd;
+  --color-violet-300: #7dd3fc; --color-violet-400: #38bdf8; --color-violet-500: #0ea5e9;
+  --color-violet-600: #0284c7; --color-violet-700: #0369a1; --color-violet-800: #075985;
+  --color-violet-900: #0c4a6e; --color-violet-950: #082f49;
+
+  --color-orange-50: #f0f9ff;  --color-orange-100: #e0f2fe; --color-orange-200: #bae6fd;
+  --color-orange-300: #7dd3fc; --color-orange-400: #38bdf8; --color-orange-500: #0ea5e9;
+  --color-orange-600: #0284c7; --color-orange-700: #0369a1; --color-orange-800: #075985;
+  --color-orange-900: #0c4a6e; --color-orange-950: #082f49;
+
+  /* black scale (errors / destructive / danger) */
+  --color-rose-50: #fafafa;  --color-rose-100: #f5f5f5; --color-rose-200: #e5e5e5;
+  --color-rose-300: #d4d4d4; --color-rose-400: #a3a3a3; --color-rose-500: #262626;
+  --color-rose-600: #171717; --color-rose-700: #0a0a0a; --color-rose-800: #0a0a0a;
+  --color-rose-900: #0a0a0a; --color-rose-950: #000000;
+  --color-red-500: #171717;  --color-red-600: #0a0a0a;  --color-red-700: #000000;
+}
+
+@keyframes pulse-ring {
+  0%   { transform: scale(1);   opacity: 0.7; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #0f172a;
+  min-height: 100vh;
+  transition: background 0.4s ease, color 0.4s ease;
+  background: linear-gradient(160deg, #a8d4ff 0%, #8dc3fb 25%, #7fb8fa 48%, #9ecdfb 70%, #c3e0fc 100%);
+  background-attachment: fixed;
+}
+
+.dark body {
+  color: #e5e7eb;
+  background: radial-gradient(ellipse 1400px 900px at 20% -10%, #1a1a1a 0%, #101010 45%, #060606 100%);
+  background-attachment: fixed;
+}
+
+/* ---------- Typography ---------- */
+h1, h2, h3 {
+  font-family: 'Cinzel', 'Times New Roman', serif;
+  letter-spacing: 0.02em;
+}
+.subtitle {
+  font-family: 'IM Fell English', Georgia, serif;
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+.font-tele {
+  font-family: 'Rajdhani', 'Inter', sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Aero-Ground Glassmorphism Core Tokens ---------- */
+:root {
+  --chart-a: #0a0a0a;   /* black series (light mode) */
+  --chart-b: #0ea5e9;   /* sky series */
+  --chart-axis: #475569;
+}
+.dark {
+  --chart-a: #ffffff;   /* white series (dark mode) */
+  --chart-b: #38bdf8;
+  --chart-axis: #a3a3a3;
+}
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.8);
+  --glass-border-outer: rgba(15, 23, 42, 0.06);
+  --glass-shadow: 0 20px 50px -14px rgba(30, 41, 59, 0.2);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-specular: rgba(255, 255, 255, 0.95);
+}
+
+.dark {
+  --glass-bg: rgba(255, 255, 255, 0.025);
+  --glass-bg-strong: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-border-outer: rgba(0, 0, 0, 0.5);
+  --glass-shadow: 0 24px 60px -14px rgba(0, 0, 0, 0.8);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+  --glass-specular: rgba(255, 255, 255, 0.1);
+}
+
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    0 1px 0 0 var(--glass-border-outer),
+    inset 0 1.5px 0 0 var(--glass-highlight),
+    inset 0 -12px 20px -14px rgba(0, 0, 0, 0.06);
+  isolation: isolate;
+}
+
+/* Convex specular highlight in the top-left */
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(120% 60% at 16% -12%, var(--glass-specular), transparent 55%);
+  opacity: 0.7;
+  mix-blend-mode: overlay;
+}
+
+.dark .glass::before {
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+
+.glass-strong {
+  position: relative;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1.5px 0 0 var(--glass-highlight);
+}
+
+.glass-interactive {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+.glass-interactive:hover {
+  transform: translateY(-3px);
+  border-color: rgba(59, 130, 246, 0.4);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-shadow), 0 18px 38px rgba(30, 41, 59, 0.16), inset 0 1.5px 0 0 var(--glass-highlight);
+}
+.dark .glass-interactive:hover {
+  box-shadow: var(--glass-shadow), 0 18px 38px rgba(0, 0, 0, 0.55), inset 0 1.5px 0 0 var(--glass-highlight);
+}
+.glass-interactive:active {
+  transform: translateY(-1px) scale(0.99);
+  transition: transform 0.1s ease;
+}
+
+/* Topbar glass */
+.glass-topbar {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 1.5px 0 0 var(--glass-highlight) inset, 0 16px 32px -14px rgba(15, 23, 42, 0.18);
+}
+.dark .glass-topbar {
+  box-shadow: 0 1.5px 0 0 var(--glass-highlight) inset, 0 16px 32px -14px rgba(0, 0, 0, 0.65);
+}
+
+/* Pill-shaped glass */
+.glass-pill {
+  position: relative;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: 9999px;
+  box-shadow: var(--glass-shadow), inset 0 1.5px 0 0 var(--glass-highlight);
+}
+
+/* 3D Glossy Icon Squircles */
+.icon-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 1rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -6px 10px -4px rgba(0, 0, 0, 0.2),
+    0 6px 16px var(--chip-glow, transparent);
+}
+.icon-chip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 80% at 25% -10%, rgba(255, 255, 255, 0.55), transparent 55%);
+  pointer-events: none;
+}
+.icon-chip svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Chip colourways — restricted to sky / black / white */
+.icon-chip-blue    { background: linear-gradient(155deg, #3b9eea, #0369a1); --chip-glow: rgba(14,165,233,0.45); color: #fff; }
+.icon-chip-emerald { background: linear-gradient(155deg, #38bdf8, #0284c7); --chip-glow: rgba(14,165,233,0.45); color: #fff; }
+.icon-chip-amber   { background: linear-gradient(155deg, #bae6fd, #38bdf8); --chip-glow: rgba(56,189,248,0.45); color: #082f49; }
+.icon-chip-rose    { background: linear-gradient(155deg, #404040, #0a0a0a); --chip-glow: rgba(0,0,0,0.4);        color: #fff; }
+.icon-chip-violet  { background: linear-gradient(155deg, #262626, #0369a1); --chip-glow: rgba(3,105,161,0.45);  color: #fff; }
+.icon-chip-sky     { background: linear-gradient(155deg, #38bdf8, #0369a1); --chip-glow: rgba(14,165,233,0.45); color: #fff; }
+.icon-chip-indigo  { background: linear-gradient(155deg, #ffffff, #bae6fd); --chip-glow: rgba(255,255,255,0.5);  color: #0369a1; }
+
+/* Live status dot with radar ping */
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  animation: pulse-ring 1.8s ease-out infinite;
+}
+
+/* Weather Sky & Drifting Clouds */
+.weather-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(160deg, rgba(125,190,255,0.35) 0%, rgba(180,215,255,0.18) 55%, transparent 100%);
+  pointer-events: none;
+}
+.dark .weather-sky {
+  background: linear-gradient(160deg, rgba(59,130,246,0.16) 0%, rgba(59,130,246,0.05) 55%, transparent 100%);
+}
+.weather-cloud {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%);
+  filter: blur(3px);
+  animation: weather-drift 16s ease-in-out infinite;
+}
+.dark .weather-cloud {
+  background: radial-gradient(ellipse, rgba(255,255,255,0.28), rgba(255,255,255,0) 70%);
+}
+.weather-cloud--a {
+  top: -10%;
+  left: -8%;
+  width: 9rem;
+  height: 3.2rem;
+  animation-delay: 0s;
+}
+.weather-cloud--b {
+  top: 28%;
+  right: -10%;
+  width: 7rem;
+  height: 2.6rem;
+  animation-delay: -8s;
+}
+.weather-cloud--c {
+  bottom: -6%;
+  left: 24%;
+  width: 8rem;
+  height: 2.8rem;
+  animation-delay: -4s;
+  animation-duration: 20s;
+}
+@keyframes weather-drift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(22px); }
+}
+
+/* Ambient Floating Blobs behind App Shell */
+.liquid-blob {
+  position: fixed;
+  border-radius: 9999px;
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.65;
+  animation: drift 22s ease-in-out infinite;
+}
+.dark .liquid-blob {
+  opacity: 0.18;
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(3%, -4%) scale(1.08); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+
+/* Sparklines */
+.sparkline-fade {
+  mask-image: linear-gradient(to right, transparent, black 15%, black 100%);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(2, 132, 199, 0.4); border-radius: 9999px; }
+.dark ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); }
+
+/* Native Controls Dark Mode Fix */
+select, option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+.dark select,
+.dark option {
+  background-color: #262626;
+  color: #f5f5f5;
+}
+
+
+/* ============================================================
+   LANDING / PUBLIC MODE — deep carbon, dot matrix, sky auroras
+   ============================================================ */
+.landing-canvas {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background-color: #171717;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 30px 30px;
+  color: #e5e5e5;
+  z-index: 0;
+}
+.landing-aurora {
+  position: fixed;
+  border-radius: 9999px;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+  animation: drift 26s ease-in-out infinite;
+}
+.landing-aurora--sky   { background: radial-gradient(ellipse, rgba(56, 189, 248, 0.38), transparent 70%); }
+.landing-aurora--white { background: radial-gradient(ellipse, rgba(255, 255, 255, 0.16), transparent 70%); }
+.landing-aurora--pale  { background: radial-gradient(ellipse, rgba(186, 230, 253, 0.26), transparent 70%); }
