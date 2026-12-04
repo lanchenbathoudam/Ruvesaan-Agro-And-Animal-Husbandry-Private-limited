@@ -122,7 +122,7 @@ export const PaymentsPage: React.FC = () => {
         </h3>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="stack-table w-full text-left text-xs">
             <thead>
               <tr className="border-b border-black/5 dark:border-white/10 text-neutral-400 font-medium pb-3">
                 <th className="pb-3">Payment Date</th>
@@ -136,20 +136,20 @@ export const PaymentsPage: React.FC = () => {
             <tbody className="divide-y divide-black/5 dark:divide-white/5">
               {payments.map(p => (
                 <tr key={p.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                  <td className="py-3 font-semibold text-neutral-900 dark:text-white">{p.payment_date}</td>
-                  <td className="py-3 font-medium text-neutral-800 dark:text-neutral-200">{buyer.name}</td>
-                  <td className="py-3">
+                  <td data-label="Payment Date" className="py-3 font-semibold text-neutral-900 dark:text-white">{p.payment_date}</td>
+                  <td data-label="Buyer" className="py-3 font-medium text-neutral-800 dark:text-neutral-200">{buyer.name}</td>
+                  <td data-label="Payment Channel" className="py-3">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300">
                       {p.method}
                     </span>
                   </td>
-                  <td className="py-3 font-mono text-neutral-600 dark:text-neutral-300">
+                  <td data-label="Transaction Reference" className="py-3 font-mono text-neutral-600 dark:text-neutral-300">
                     {p.reference_no}
                   </td>
-                  <td className="py-3 text-right font-black text-emerald-600 dark:text-emerald-400 text-sm">
+                  <td data-label="Amount Cleared" className="py-3 text-right font-black text-emerald-600 dark:text-emerald-400 text-sm">
                     ₹{p.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </td>
-                  <td className="py-3 text-neutral-500 dark:text-neutral-400 italic">
+                  <td data-label="Notes" className="py-3 text-neutral-500 dark:text-neutral-400 italic">
                     {p.notes || '—'}
                   </td>
                 </tr>

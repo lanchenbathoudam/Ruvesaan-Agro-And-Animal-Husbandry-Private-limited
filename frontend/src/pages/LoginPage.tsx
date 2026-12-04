@@ -64,8 +64,8 @@ export const LoginPage: React.FC = () => {
       <div className="landing-aurora landing-aurora--white" style={{ top: '30%', right: '-12%', width: '40rem', height: '28rem', animationDelay: '-9s' }} />
       <div className="landing-aurora landing-aurora--pale"  style={{ bottom: '-20%', left: '25%', width: '44rem', height: '26rem', animationDelay: '-16s' }} />
 
-      <div className="min-h-full flex items-center justify-center p-4 relative z-10">
-      <div className="relative z-10 w-full max-w-md glass rounded-[26px] p-8 space-y-6">
+      <div className="min-h-full flex items-center justify-center p-4 pt-[max(1rem,var(--sat))] pb-[max(1rem,var(--sab))] relative z-10">
+      <div className="relative z-10 w-full max-w-md glass rounded-[26px] p-5 sm:p-8 space-y-6">
         <div className="text-center space-y-2">
           <div className="icon-chip icon-chip-emerald !w-14 !h-14 !rounded-[1.25rem] mx-auto">
             <Milk size={28} className="text-white" />

@@ -304,7 +304,7 @@ export const MilkEntryPage: React.FC = () => {
                       placeholder="Missing"
                       value={val}
                       onChange={e => handleInputChange(cow.id, e.target.value)}
-                      className="w-full text-right pr-8 pl-3 py-2 rounded-xl glass font-bold text-base text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+                      className="w-full min-h-12 text-right pr-8 pl-3 py-2 rounded-xl glass font-bold text-base text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                     />
                     <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-400 pointer-events-none">
                       L
@@ -314,7 +314,7 @@ export const MilkEntryPage: React.FC = () => {
                     type="button"
                     title="Record explicit 0.00 L yield"
                     onClick={() => handleInputChange(cow.id, '0')}
-                    className="px-2.5 py-2 rounded-xl glass hover:bg-neutral-500/15 text-[11px] font-bold text-neutral-600 dark:text-neutral-300 cursor-pointer shrink-0"
+                    className="min-h-12 min-w-12 px-2.5 py-2 rounded-xl glass hover:bg-neutral-500/15 text-[11px] font-bold text-neutral-600 dark:text-neutral-300 cursor-pointer shrink-0"
                   >
                     0 L
                   </button>

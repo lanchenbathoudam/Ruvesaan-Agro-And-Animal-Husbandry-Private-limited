@@ -260,7 +260,7 @@ export const AnalyticsPage: React.FC = () => {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-              <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
+              <XAxis dataKey="label" interval="preserveStartEnd" minTickGap={24} tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
               <YAxis tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
               <Tooltip
                 contentStyle={{

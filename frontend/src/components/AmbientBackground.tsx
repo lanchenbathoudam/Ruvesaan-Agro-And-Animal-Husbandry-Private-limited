@@ -37,7 +37,7 @@ export const AmbientBackground: React.FC = () => {
         }}
       />
       <div
-        className="liquid-blob"
+        className="liquid-blob blob-extra"
         style={{
           bottom: '-16%',
           left: '28%',
@@ -48,7 +48,7 @@ export const AmbientBackground: React.FC = () => {
         }}
       />
       <div
-        className="liquid-blob"
+        className="liquid-blob blob-extra"
         style={{
           bottom: '10%',
           right: '4%',
@@ -59,7 +59,7 @@ export const AmbientBackground: React.FC = () => {
         }}
       />
       <div
-        className="liquid-blob"
+        className="liquid-blob blob-extra"
         style={{
           top: '40%',
           left: '-12%',

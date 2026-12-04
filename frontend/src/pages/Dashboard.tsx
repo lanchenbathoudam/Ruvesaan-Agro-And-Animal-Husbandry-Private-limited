@@ -206,7 +206,7 @@ export const Dashboard: React.FC = () => {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
+                <XAxis dataKey="date" interval="preserveStartEnd" minTickGap={24} tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
                 <YAxis tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
                 <Tooltip
                   contentStyle={{
@@ -364,7 +364,7 @@ export const Dashboard: React.FC = () => {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="stack-table w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-black/5 dark:border-white/10 text-neutral-400 font-medium pb-2">
                   <th className="pb-2">Cow Code</th>
@@ -382,22 +382,22 @@ export const Dashboard: React.FC = () => {
                   const t = m + e
                   return (
                     <tr key={cow.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                      <td className="py-2.5 font-mono font-bold text-neutral-900 dark:text-white">
+                      <td data-label="Cow Code" className="py-2.5 font-mono font-bold text-neutral-900 dark:text-white">
                         {cow.cow_code}
                       </td>
-                      <td className="py-2.5 font-semibold text-neutral-800 dark:text-neutral-200">
+                      <td data-label="Name" className="py-2.5 font-semibold text-neutral-800 dark:text-neutral-200">
                         {cow.display_name}
                       </td>
-                      <td className="py-2.5 text-neutral-500 dark:text-neutral-400">
+                      <td data-label="Breed" className="py-2.5 text-neutral-500 dark:text-neutral-400">
                         {cow.breed}
                       </td>
-                      <td className="py-2.5 text-right font-semibold text-amber-600 dark:text-amber-400">
+                      <td data-label="Morning Yield" className="py-2.5 text-right font-semibold text-amber-600 dark:text-amber-400">
                         {m > 0 ? `${m.toFixed(1)} L` : '—'}
                       </td>
-                      <td className="py-2.5 text-right font-semibold text-sky-600 dark:text-sky-400">
+                      <td data-label="Evening Yield" className="py-2.5 text-right font-semibold text-sky-600 dark:text-sky-400">
                         {e > 0 ? `${e.toFixed(1)} L` : '—'}
                       </td>
-                      <td className="py-2.5 text-right font-bold text-emerald-600 dark:text-emerald-400">
+                      <td data-label="Total" className="py-2.5 text-right font-bold text-emerald-600 dark:text-emerald-400">
                         {t > 0 ? `${t.toFixed(1)} L` : '—'}
                       </td>
                     </tr>

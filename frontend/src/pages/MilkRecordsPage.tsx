@@ -340,7 +340,7 @@ export const MilkRecordsPage: React.FC = () => {
       {/* Records Table */}
       <div className="glass rounded-3xl p-5 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="stack-table w-full text-left text-xs">
             <thead>
               <tr className="border-b border-black/5 dark:border-white/10 text-neutral-400 font-medium pb-3">
                 <th className="pb-3">Date</th>
@@ -356,10 +356,10 @@ export const MilkRecordsPage: React.FC = () => {
             <tbody className="divide-y divide-black/5 dark:divide-white/5">
               {filteredRecords.map(r => (
                 <tr key={r.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                  <td className="py-3 font-semibold text-neutral-900 dark:text-white">
+                  <td data-label="Date" className="py-3 font-semibold text-neutral-900 dark:text-white">
                     {r.production_date}
                   </td>
-                  <td className="py-3">
+                  <td data-label="Session" className="py-3">
                     <span
                       className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                         r.session === 'MORNING'
@@ -371,13 +371,13 @@ export const MilkRecordsPage: React.FC = () => {
                       {r.session}
                     </span>
                   </td>
-                  <td className="py-3 font-mono font-bold text-neutral-800 dark:text-neutral-200">
+                  <td data-label="Cow Code" className="py-3 font-mono font-bold text-neutral-800 dark:text-neutral-200">
                     {r.cow_code}
                   </td>
-                  <td className="py-3 text-neutral-700 dark:text-neutral-300 font-medium">
+                  <td data-label="Cow Name" className="py-3 text-neutral-700 dark:text-neutral-300 font-medium">
                     {r.cow_name}
                   </td>
-                  <td className="py-3 text-right">
+                  <td data-label="Yield (Litres)" className="py-3 text-right">
                     {r.quantity_litres === 0 ? (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-neutral-500/15 text-neutral-600 dark:text-neutral-300 font-bold text-xs">
                         0.00 L · Zero Yield
@@ -388,14 +388,14 @@ export const MilkRecordsPage: React.FC = () => {
                       </span>
                     )}
                   </td>
-                  <td className="py-3 text-neutral-500 dark:text-neutral-400 italic max-w-[180px] truncate">
+                  <td data-label="Notes" className="py-3 text-neutral-500 dark:text-neutral-400 italic max-w-[180px] truncate">
                     {r.notes || '—'}
                   </td>
-                  <td className="py-3 text-right text-neutral-400">
+                  <td data-label="Recorded By" className="py-3 text-right text-neutral-400">
                     {r.entered_by || 'Staff'}
                   </td>
                   {canWrite && (
-                    <td className="py-3 text-right">
+                    <td data-label="Action" className="py-3 text-right">
                       <button
                         onClick={() => openCorrectionModal(r)}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass hover:bg-emerald-500/15 text-neutral-700 dark:text-neutral-200 font-semibold cursor-pointer"

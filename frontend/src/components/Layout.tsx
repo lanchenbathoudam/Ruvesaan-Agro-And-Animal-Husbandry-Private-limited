@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import React, { useEffect, useState } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Milk,
@@ -15,6 +15,7 @@ import {
   Sparkles,
   AlertTriangle,
   RefreshCw,
+  MoreHorizontal,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useFarm } from '../context/FarmContext'
@@ -33,6 +34,29 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const { cows, isLoading, isError, errorMessage, refetchAll } = useFarm()
   const navigate = useNavigate()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const location = useLocation()
+
+  // Close the drawer on route change
+  useEffect(() => {
+    setMobileMenuOpen(false)
+  }, [location.pathname])
+
+  // Lock body scroll while the drawer is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [mobileMenuOpen])
+
+  const tabs = [
+    { to: '/', label: 'Home', icon: LayoutDashboard, end: true },
+    { to: '/milk-entry', label: 'Milk', icon: Sparkles },
+    { to: '/cows', label: 'Cows', icon: Milk },
+    { to: '/records', label: 'Records', icon: ClipboardList },
+  ]
 
   const navItems: NavItem[] = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -52,7 +76,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   }
 
   return (
-    <div className="app-shell min-h-screen relative flex bg-transparent">
+    <div className="app-shell min-h-dvh relative flex bg-transparent">
       {/* Dynamic Fluid Glass Ambient Blobs */}
       <AmbientBackground />
 
@@ -66,7 +90,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
       {/* Glass Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 p-3 transition-transform duration-300 ease-in-out shrink-0 ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-dvh w-64 max-w-[85vw] p-3 pl-[max(0.75rem,var(--sal))] pt-[max(0.75rem,var(--sat))] pb-[max(0.75rem,var(--sab))] transition-transform duration-300 ease-in-out shrink-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -88,7 +112,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </div>
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+              aria-label="Close menu"
+              className="lg:hidden w-11 h-11 -mr-2 flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
             >
               <X size={20} />
             </button>
@@ -180,7 +205,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </aside>
 
       {/* Main Content Area */}
-      <main className="relative z-10 flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <main className="relative z-10 flex-1 flex flex-col min-w-0 overflow-y-auto pb-[calc(var(--bottom-nav-h)+var(--sab))] lg:pb-0">
         <Topbar />
         {/* Mobile Header Toggle */}
         <div className="lg:hidden px-4 py-2 flex items-center justify-between border-b border-black/5 dark:border-white/10 glass">
@@ -192,13 +217,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </div>
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="p-1.5 rounded-xl glass text-neutral-700 dark:text-neutral-200"
+            aria-label="Open menu"
+            className="w-11 h-11 flex items-center justify-center rounded-xl glass text-neutral-700 dark:text-neutral-200"
           >
             <Menu size={20} />
           </button>
         </div>
 
-        <div className="p-4 sm:p-6 lg:p-8 flex-1 max-w-7xl w-full mx-auto space-y-6">
+        <div className="p-4 pl-[max(1rem,var(--sal))] pr-[max(1rem,var(--sar))] sm:p-6 lg:p-8 flex-1 max-w-7xl w-full mx-auto space-y-6">
           {isError && (
             <div className="p-4 rounded-2xl glass border border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 text-xs">
@@ -228,6 +254,40 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           )}
         </div>
       </main>
+
+      {/* Mobile bottom tab bar */}
+      <nav
+        aria-label="Primary"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-topbar border-t border-black/5 dark:border-white/10 border-b-0 grid grid-cols-5 pb-[var(--sab)] pl-[var(--sal)] pr-[var(--sar)]"
+        style={{ height: 'calc(var(--bottom-nav-h) + var(--sab))' }}
+      >
+        {tabs.map(t => {
+          const Icon = t.icon
+          return (
+            <NavLink
+              key={t.to}
+              to={t.to}
+              end={t.end}
+              className={({ isActive }) =>
+                `flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+                  isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-500 dark:text-neutral-400'
+                }`
+              }
+            >
+              <Icon size={22} />
+              <span>{t.label}</span>
+            </NavLink>
+          )
+        })}
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 cursor-pointer"
+        >
+          <MoreHorizontal size={22} />
+          <span>More</span>
+        </button>
+      </nav>
     </div>
   )
 }

@@ -35,7 +35,7 @@ export const Topbar: React.FC = () => {
   const isMorning = currentHour < 14
 
   return (
-    <div className="sticky top-0 z-30 glass-topbar px-5 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+    <div className="sticky top-0 z-30 glass-topbar px-4 sm:px-8 py-2.5 sm:py-3.5 pt-[max(0.625rem,var(--sat))] pl-[max(1rem,var(--sal))] pr-[max(1rem,var(--sar))] flex items-center justify-between gap-4">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 min-w-0 text-sm">
         <span className="text-neutral-400 dark:text-neutral-500 font-medium hidden sm:inline">DairyTrack</span>
@@ -61,7 +61,7 @@ export const Topbar: React.FC = () => {
 
         {/* User Role Badge */}
         {user && (
-          <span className="glass-pill font-tele text-xs font-bold uppercase tracking-wider px-2.5 py-1 text-emerald-800 dark:text-emerald-200 bg-emerald-500/10 border-emerald-500/30">
+          <span className="glass-pill font-tele hidden sm:inline text-xs font-bold uppercase tracking-wider px-2.5 py-1 text-emerald-800 dark:text-emerald-200 bg-emerald-500/10 border-emerald-500/30">
             {user.role}
           </span>
         )}
@@ -70,7 +70,7 @@ export const Topbar: React.FC = () => {
         <button
           onClick={toggleTheme}
           aria-label="Toggle theme"
-          className="glass-pill glass-interactive flex items-center justify-center w-9 h-9 text-neutral-600 dark:text-neutral-300 cursor-pointer"
+          className="glass-pill glass-interactive flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 text-neutral-600 dark:text-neutral-300 cursor-pointer"
         >
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
         </button>

@@ -158,7 +158,7 @@ export const SupplyPage: React.FC = () => {
         </h3>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="stack-table w-full text-left text-xs">
             <thead>
               <tr className="border-b border-black/5 dark:border-white/10 text-neutral-400 font-medium pb-3">
                 <th className="pb-3">Supply Date</th>
@@ -173,23 +173,23 @@ export const SupplyPage: React.FC = () => {
             <tbody className="divide-y divide-black/5 dark:divide-white/5">
               {supply.map(s => (
                 <tr key={s.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                  <td className="py-3 font-semibold text-neutral-900 dark:text-white">{s.supply_date}</td>
-                  <td className="py-3 font-medium text-neutral-800 dark:text-neutral-200">{s.buyer_name}</td>
-                  <td className="py-3">
+                  <td data-label="Supply Date" className="py-3 font-semibold text-neutral-900 dark:text-white">{s.supply_date}</td>
+                  <td data-label="Buyer" className="py-3 font-medium text-neutral-800 dark:text-neutral-200">{s.buyer_name}</td>
+                  <td data-label="Session" className="py-3">
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-500/10 text-neutral-600 dark:text-neutral-300">
                       {s.session}
                     </span>
                   </td>
-                  <td className="py-3 text-right font-black text-neutral-900 dark:text-white">
+                  <td data-label="Volume (Litres)" className="py-3 text-right font-black text-neutral-900 dark:text-white">
                     {s.quantity_litres.toFixed(2)} L
                   </td>
-                  <td className="py-3 text-right font-semibold text-neutral-600 dark:text-neutral-400">
+                  <td data-label="Applied Rate" className="py-3 text-right font-semibold text-neutral-600 dark:text-neutral-400">
                     ₹{s.rate_per_litre_applied.toFixed(2)}
                   </td>
-                  <td className="py-3 text-right font-black text-emerald-600 dark:text-emerald-400">
+                  <td data-label="Total Billing Value" className="py-3 text-right font-black text-emerald-600 dark:text-emerald-400">
                     ₹{s.total_amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </td>
-                  <td className="py-3 text-neutral-500 dark:text-neutral-400 italic">
+                  <td data-label="Dispatch Notes" className="py-3 text-neutral-500 dark:text-neutral-400 italic">
                     {s.notes || '—'}
                   </td>
                 </tr>

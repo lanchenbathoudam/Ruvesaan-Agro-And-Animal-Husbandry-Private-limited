@@ -22,7 +22,7 @@ export const PillTabs: React.FC<PillTabsProps> = ({
   size = 'md',
 }) => {
   return (
-    <div className="glass inline-flex items-center gap-1.5 rounded-[26px] p-1.5 flex-wrap">
+    <div className="glass flex max-w-full items-center gap-1.5 rounded-[26px] p-1.5 overflow-x-auto no-scrollbar sm:inline-flex sm:flex-wrap">
       {tabs.map((tab) => {
         const Icon = tab.icon
         const isActive = active === tab.key
@@ -30,7 +30,7 @@ export const PillTabs: React.FC<PillTabsProps> = ({
           <button
             key={tab.key}
             onClick={() => onChange(tab.key)}
-            className={`flex items-center gap-2 font-medium transition-all duration-200 cursor-pointer ${
+            className={`flex items-center gap-2 shrink-0 whitespace-nowrap font-medium transition-all duration-200 cursor-pointer ${
               size === 'sm' ? 'px-3 py-1.5 text-xs rounded-full' : 'px-4 py-2 text-sm rounded-full'
             } ${
               isActive
