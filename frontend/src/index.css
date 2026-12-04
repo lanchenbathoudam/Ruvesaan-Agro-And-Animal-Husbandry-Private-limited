@@ -388,3 +388,6 @@ select, option {
 .landing-aurora--sky   { background: radial-gradient(ellipse, rgba(56, 189, 248, 0.38), transparent 70%); }
 .landing-aurora--white { background: radial-gradient(ellipse, rgba(255, 255, 255, 0.16), transparent 70%); }
 .landing-aurora--pale  { background: radial-gradient(ellipse, rgba(186, 230, 253, 0.26), transparent 70%); }
+
+.app-shell, .app-shell *, .app-shell h1, .app-shell h2, .app-shell h3, .app-shell .font-tele, .app-shell .font-mono, .app-shell .subtitle, .app-shell input, .app-shell select, .app-shell textarea, .app-shell button { font-family: 'Times New Roman', Times, serif; }
+.app-shell h1, .app-shell h2, .app-shell h3 { letter-spacing: 0; }

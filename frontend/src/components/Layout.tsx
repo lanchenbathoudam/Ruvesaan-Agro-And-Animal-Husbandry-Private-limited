@@ -52,7 +52,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   }
 
   return (
-    <div className="min-h-screen relative flex bg-transparent">
+    <div className="app-shell min-h-screen relative flex bg-transparent">
       {/* Dynamic Fluid Glass Ambient Blobs */}
       <AmbientBackground />
 
