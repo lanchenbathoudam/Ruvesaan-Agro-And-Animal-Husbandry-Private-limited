@@ -222,6 +222,10 @@ export const cowsApi = {
     const res = await apiClient.patch<RawCow>(`/cows/${id}/`, body)
     return mapCow(res.data)
   },
+  async update(id: number, fields: Partial<Pick<Cow, 'cow_code' | 'display_name' | 'breed' | 'joined_on' | 'status' | 'notes'>>): Promise<Cow> {
+    const res = await apiClient.patch<RawCow>(`/cows/${id}/`, fields)
+    return mapCow(res.data)
+  },
   async history(id: number, dateFrom?: string, dateTo?: string): Promise<CowHistoryItem[]> {
     const params: Record<string, string> = {}
     if (dateFrom) params.date_from = dateFrom
@@ -339,6 +343,36 @@ export const supplyApi = {
     notes?: string
   }): Promise<SupplyRecord> {
     const res = await apiClient.post<RawSupplyRecord>('/supply/records/', payload)
+    return mapSupplyRecord(res.data)
+  },
+  async updateBuyer(
+    id: number,
+    fields: Partial<Pick<Buyer, 'name' | 'contact_person' | 'phone' | 'email' | 'address'>>
+  ): Promise<Buyer> {
+    const res = await apiClient.patch<RawBuyer>(`/supply/buyers/${id}/`, fields)
+    return mapBuyer(res.data)
+  },
+  async updateRate(
+    id: number,
+    fields: { rate_per_litre?: string; effective_from?: string; notes?: string }
+  ): Promise<MilkRate> {
+    const res = await apiClient.patch<RawMilkRate>(`/supply/rates/${id}/`, fields)
+    return mapMilkRate(res.data)
+  },
+  async createRate(fields: { rate_per_litre: string; effective_from: string; notes?: string }): Promise<MilkRate> {
+    const res = await apiClient.post<RawMilkRate>('/supply/rates/', fields)
+    return mapMilkRate(res.data)
+  },
+  async updateSupply(
+    id: number,
+    fields: {
+      supply_date?: string
+      session?: 'MORNING' | 'EVENING' | 'FULL_DAY'
+      quantity_litres?: string
+      notes?: string
+    }
+  ): Promise<SupplyRecord> {
+    const res = await apiClient.patch<RawSupplyRecord>(`/supply/records/${id}/`, fields)
     return mapSupplyRecord(res.data)
   },
 }

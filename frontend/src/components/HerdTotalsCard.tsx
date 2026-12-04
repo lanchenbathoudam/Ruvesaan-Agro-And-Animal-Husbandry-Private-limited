@@ -11,6 +11,8 @@ interface Props {
   canWrite: boolean
   /** Sum of per-cow entries already saved for this date, by session (for the difference hint). */
   perCowSaved: Record<MilkingSession, number>
+  /** When set, only this session's total is shown. */
+  session?: MilkingSession
 }
 
 const SESSIONS: { key: MilkingSession; label: string; icon: typeof Sunrise }[] = [
@@ -20,7 +22,7 @@ const SESSIONS: { key: MilkingSession; label: string; icon: typeof Sunrise }[] =
 
 const NUMBER = /^\d{0,6}(\.\d{0,2})?$/
 
-export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved }) => {
+export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved, session }) => {
   const queryClient = useQueryClient()
   const { sessionTotals } = useFarm()
   const data = {
@@ -82,8 +84,8 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved })
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {SESSIONS.map(({ key, label, icon: Icon }) => {
+      <div className={`grid grid-cols-1 gap-3 ${session ? '' : 'sm:grid-cols-2'}`}>
+        {SESSIONS.filter(s => !session || s.key === session).map(({ key, label, icon: Icon }) => {
           const saved = data[key]
           const raw = inputs[key]
           const dirty = raw !== (saved != null ? String(saved) : '')

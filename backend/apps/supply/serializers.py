@@ -69,3 +69,9 @@ class SupplyRecordSerializer(serializers.ModelSerializer):
         validated_data['total_amount'] = (qty * rate_val).quantize(Decimal('0.01'))
 
         return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        # Keep the rate frozen at dispatch time; only the billed total follows the new quantity.
+        qty = validated_data.get('quantity_litres', instance.quantity_litres)
+        validated_data['total_amount'] = (qty * instance.rate_per_litre_applied).quantize(Decimal('0.01'))
+        return super().update(instance, validated_data)

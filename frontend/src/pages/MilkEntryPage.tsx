@@ -183,7 +183,7 @@ export const MilkEntryPage: React.FC = () => {
       )}
 
       {/* Control Strip: Date, Session Toggle, Live Running Total */}
-      <div className={`glass rounded-3xl p-5 grid grid-cols-1 gap-4 items-center ${showPerCow ? 'md:grid-cols-3' : 'md:grid-cols-1'}`}>
+      <div className={`glass rounded-3xl p-5 grid grid-cols-1 gap-4 items-center ${showPerCow ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
         {/* Date Selector */}
         <div>
           <label className="block text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
@@ -198,8 +198,6 @@ export const MilkEntryPage: React.FC = () => {
           />
         </div>
 
-        {showPerCow && (
-          <>
         {/* Session Toggle */}
         <div>
           <label className="block text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5">
@@ -233,6 +231,8 @@ export const MilkEntryPage: React.FC = () => {
           </div>
         </div>
 
+        {showPerCow && (
+          <>
         {/* Live Running Total Badge */}
         <div className="flex flex-col justify-center items-start md:items-end p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
           <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
@@ -250,7 +250,7 @@ export const MilkEntryPage: React.FC = () => {
       </div>
 
       {/* Whole-herd morning / evening totals */}
-      <HerdTotalsCard date={date} canWrite={canWrite} perCowSaved={perCowSaved} />
+      <HerdTotalsCard date={date} canWrite={canWrite} perCowSaved={perCowSaved} session={session} />
 
       {/* Optional per-cow breakdown */}
       <button

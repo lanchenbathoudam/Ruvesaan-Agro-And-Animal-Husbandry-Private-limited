@@ -1,31 +1,21 @@
 import React, { useState } from 'react'
-import {
-  RefreshCw,
-  UserCheck,
-  AlertCircle,
-} from 'lucide-react'
+import { RefreshCw, UserCheck, ShieldCheck } from 'lucide-react'
 import { useFarm } from '../context/FarmContext'
 import { useAuth } from '../context/AuthContext'
 
 export const SettingsPage: React.FC = () => {
   const { rate, buyer, refetchAll } = useFarm()
-  const { user, loginAsRole } = useAuth()
+  const { user } = useAuth()
   const [backupStatus, setBackupStatus] = useState('Idle')
-  const [switchingRole, setSwitchingRole] = useState<string | null>(null)
-  const [roleError, setRoleError] = useState<string | null>(null)
-
-  const handleRoleSwitch = async (role: 'ADMIN' | 'RECORDER' | 'VIEWER') => {
-    setRoleError(null)
-    setSwitchingRole(role)
-    try {
-      await loginAsRole(role)
-      refetchAll()
-    } catch (err) {
-      setRoleError(err instanceof Error ? err.message : 'Failed to switch session role.')
-    } finally {
-      setSwitchingRole(null)
-    }
-  }
+  const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username || 'Guest'
+  const roleLabel =
+    user?.role === 'ADMIN' ? 'Farm Administrator' : user?.role === 'RECORDER' ? 'Milking Recorder' : 'Read-Only Viewer'
+  const roleAccess =
+    user?.role === 'ADMIN'
+      ? 'Full control: manage cows, milk records, wholesale supply, payments, contract pricing and reports.'
+      : user?.role === 'RECORDER'
+      ? 'Can add and edit cows, milk, supply and payment records. Cannot change the contract rate.'
+      : 'Read-only access to dashboards, records and reports.'
 
   const triggerBackup = () => {
     setBackupStatus('Refreshing live server cache...')
@@ -43,47 +33,49 @@ export const SettingsPage: React.FC = () => {
           Farm System Settings
         </h2>
         <p className="subtitle text-sm sm:text-base text-neutral-700 dark:text-neutral-400 mt-0.5">
-          Configure farm parameters, active wholesale pricing contracts, sync status, and access roles
+          Your signed-in account, farm parameters, active wholesale pricing and sync status
         </p>
       </div>
 
-      {/* Role Switcher Card */}
-      <div className="glass rounded-3xl p-5 space-y-3">
+      {/* Signed-in Account */}
+      <div className="glass rounded-3xl p-5 space-y-4">
         <div className="flex items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
           <UserCheck size={14} className="text-emerald-500" />
-          <span>Active Session Role (JWT Role Switcher)</span>
+          <span>Signed-in Account</span>
         </div>
-        <p className="text-xs text-neutral-600 dark:text-neutral-300">
-          Switch authenticated accounts to verify real server-side permissions between Farm Owner, Recorder, and Viewer.
-        </p>
-        {roleError && (
-          <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
-            <AlertCircle size={14} />
-            <span>{roleError}</span>
+
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl icon-chip icon-chip-emerald text-xl font-black shrink-0">
+            {fullName.charAt(0).toUpperCase()}
           </div>
-        )}
-        <div className="flex flex-wrap gap-2 pt-1">
-          {(['ADMIN', 'RECORDER', 'VIEWER'] as const).map(role => (
-            <button
-              key={role}
-              disabled={Boolean(switchingRole)}
-              onClick={() => handleRoleSwitch(role)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all ${
-                user?.role === role
-                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
-                  : 'glass text-neutral-700 dark:text-neutral-300 hover:bg-black/5'
-              }`}
-            >
-              {switchingRole === role
-                ? 'Switching...'
-                : role === 'ADMIN'
-                ? 'Farm Administrator (Full Control)'
-                : role === 'RECORDER'
-                ? 'Milking Recorder (Barn Hands)'
-                : 'Read-Only Viewer'}
-            </button>
-          ))}
+          <div className="min-w-0">
+            <h3 className="text-base font-bold text-neutral-900 dark:text-white truncate">{fullName}</h3>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+              <ShieldCheck size={12} /> {roleLabel}
+            </span>
+          </div>
         </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
+            <span className="text-neutral-400 block text-[10px] uppercase font-medium">Username</span>
+            <span className="font-semibold text-neutral-900 dark:text-white break-all">{user?.username}</span>
+          </div>
+          <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
+            <span className="text-neutral-400 block text-[10px] uppercase font-medium">Email</span>
+            <span className="font-semibold text-neutral-900 dark:text-white break-all">{user?.email || 'Not provided'}</span>
+          </div>
+          <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
+            <span className="text-neutral-400 block text-[10px] uppercase font-medium">Role</span>
+            <span className="font-semibold text-neutral-900 dark:text-white break-all">{user?.role}</span>
+          </div>
+          <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
+            <span className="text-neutral-400 block text-[10px] uppercase font-medium">Account ID</span>
+            <span className="font-semibold text-neutral-900 dark:text-white break-all">{user?.id}</span>
+          </div>
+        </div>
+
+        <p className="text-xs text-neutral-600 dark:text-neutral-300">{roleAccess}</p>
       </div>
 
       {/* Pricing & Units */}

@@ -9,16 +9,19 @@ import {
   Mail,
   MapPin,
   CheckCircle2,
+  Pencil,
 } from 'lucide-react'
 import { useFarm } from '../context/FarmContext'
 import { useAuth } from '../context/AuthContext'
 import { extractApiError } from '../services/api'
 import Modal from '../components/Modal'
+import { SupplyRecord } from '../types'
 
 export const SupplyPage: React.FC = () => {
-  const { supply, buyer, rate, records, recordSupply } = useFarm()
+  const { supply, buyer, rate, records, recordSupply, updateBuyer, saveRate, updateSupply } = useFarm()
   const { user } = useAuth()
   const canWrite = user?.role === 'ADMIN' || user?.role === 'RECORDER'
+  const isAdmin = user?.role === 'ADMIN'
   const [isSupplyModalOpen, setIsSupplyModalOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
@@ -27,6 +30,19 @@ export const SupplyPage: React.FC = () => {
   const [session, setSession] = useState<'FULL_DAY' | 'MORNING' | 'EVENING'>('FULL_DAY')
   const [litres, setLitres] = useState('')
   const [notes, setNotes] = useState('')
+
+  // Edit state: buyer details, contract rate, dispatch rows
+  const [isBuyerModalOpen, setIsBuyerModalOpen] = useState(false)
+  const [buyerForm, setBuyerForm] = useState({ name: '', contact_person: '', phone: '', email: '', address: '' })
+  const [isRateModalOpen, setIsRateModalOpen] = useState(false)
+  const [rateForm, setRateForm] = useState({ rate_per_litre: '', effective_from: '', notes: '' })
+  const [editingSupply, setEditingSupply] = useState<SupplyRecord | null>(null)
+  const [supplyForm, setSupplyForm] = useState<{
+    supply_date: string
+    session: SupplyRecord['session']
+    quantity: string
+    notes: string
+  }>({ supply_date: '', session: 'FULL_DAY', quantity: '', notes: '' })
 
   // Calculate produced vs supplied on latest date
   const latestDate = supply.length > 0 ? supply[0].supply_date : new Date().toISOString().split('T')[0]
@@ -62,6 +78,111 @@ export const SupplyPage: React.FC = () => {
     }
   }
 
+  const openBuyerEdit = () => {
+    setFormError(null)
+    setBuyerForm({
+      name: buyer.name,
+      contact_person: buyer.contact_person,
+      phone: buyer.phone,
+      email: buyer.email,
+      address: buyer.address,
+    })
+    setIsBuyerModalOpen(true)
+  }
+
+  const handleSaveBuyer = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!buyerForm.name.trim()) {
+      setFormError('Buyer name is required.')
+      return
+    }
+    setFormError(null)
+    setIsSubmitting(true)
+    try {
+      await updateBuyer(buyer.id, {
+        name: buyerForm.name.trim(),
+        contact_person: buyerForm.contact_person.trim(),
+        phone: buyerForm.phone.trim(),
+        email: buyerForm.email.trim(),
+        address: buyerForm.address.trim(),
+      })
+      setIsBuyerModalOpen(false)
+    } catch (err) {
+      setFormError(extractApiError(err, 'Failed to update buyer.'))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const openRateEdit = () => {
+    setFormError(null)
+    setRateForm({
+      rate_per_litre: rate.rate_per_litre ? String(rate.rate_per_litre) : '',
+      effective_from: rate.effective_from || new Date().toISOString().split('T')[0],
+      notes: rate.notes || '',
+    })
+    setIsRateModalOpen(true)
+  }
+
+  const handleSaveRate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const value = parseFloat(rateForm.rate_per_litre)
+    if (isNaN(value) || value <= 0) {
+      setFormError('Rate per litre must be greater than zero.')
+      return
+    }
+    setFormError(null)
+    setIsSubmitting(true)
+    try {
+      await saveRate({
+        rate_per_litre: value.toFixed(2),
+        effective_from: rateForm.effective_from,
+        notes: rateForm.notes.trim(),
+      })
+      setIsRateModalOpen(false)
+    } catch (err) {
+      setFormError(extractApiError(err, 'Failed to update contract rate.'))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const openSupplyEdit = (s: SupplyRecord) => {
+    setFormError(null)
+    setEditingSupply(s)
+    setSupplyForm({
+      supply_date: s.supply_date,
+      session: s.session,
+      quantity: String(s.quantity_litres),
+      notes: s.notes || '',
+    })
+  }
+
+  const handleSaveSupply = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingSupply) return
+    const vol = parseFloat(supplyForm.quantity)
+    if (isNaN(vol) || vol <= 0) {
+      setFormError('Quantity must be greater than zero.')
+      return
+    }
+    setFormError(null)
+    setIsSubmitting(true)
+    try {
+      await updateSupply(editingSupply.id, {
+        supply_date: supplyForm.supply_date,
+        session: supplyForm.session,
+        quantity_litres: vol.toFixed(2),
+        notes: supplyForm.notes,
+      })
+      setEditingSupply(null)
+    } catch (err) {
+      setFormError(extractApiError(err, 'Failed to update dispatch.'))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -92,9 +213,16 @@ export const SupplyPage: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Buyer Profile Card */}
         <div className="glass rounded-3xl p-5 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-            <Building size={14} className="text-emerald-500" />
-            <span>Designated Wholesale Buyer</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+              <Building size={14} className="text-emerald-500" />
+              <span>Designated Wholesale Buyer</span>
+            </div>
+            {canWrite && (
+              <button type="button" onClick={openBuyerEdit} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
+                <Pencil size={12} /> Edit
+              </button>
+            )}
           </div>
           <div>
             <h3 className="text-base font-bold text-neutral-900 dark:text-white">{buyer.name}</h3>
@@ -105,6 +233,12 @@ export const SupplyPage: React.FC = () => {
               <Phone size={13} className="text-neutral-400" />
               <span>{buyer.phone}</span>
             </div>
+            {buyer.email && (
+              <div className="flex items-center gap-2">
+                <Mail size={13} className="text-neutral-400" />
+                <span className="truncate">{buyer.email}</span>
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <MapPin size={13} className="text-neutral-400" />
               <span className="truncate">{buyer.address}</span>
@@ -114,9 +248,16 @@ export const SupplyPage: React.FC = () => {
 
         {/* Pricing Agreement Card */}
         <div className="glass rounded-3xl p-5 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-            <Receipt size={14} className="text-amber-500" />
-            <span>Active Contract Pricing</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+              <Receipt size={14} className="text-amber-500" />
+              <span>Active Contract Pricing</span>
+            </div>
+            {isAdmin && (
+              <button type="button" onClick={openRateEdit} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
+                <Pencil size={12} /> Edit
+              </button>
+            )}
           </div>
           <div>
             <span className="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400">
@@ -167,7 +308,8 @@ export const SupplyPage: React.FC = () => {
                 <th className="pb-3 text-right">Volume (Litres)</th>
                 <th className="pb-3 text-right">Applied Rate</th>
                 <th className="pb-3 text-right">Total Billing Value</th>
-                <th className="pb-3">Dispatch Notes</th>
+                <th className="pb-3 md:pl-6">Dispatch Notes</th>
+                {canWrite && <th className="pb-3 text-right">Action</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-black/5 dark:divide-white/5">
@@ -189,9 +331,16 @@ export const SupplyPage: React.FC = () => {
                   <td data-label="Total Billing Value" className="py-3 text-right font-black text-emerald-600 dark:text-emerald-400">
                     ₹{s.total_amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </td>
-                  <td data-label="Dispatch Notes" className="py-3 text-neutral-500 dark:text-neutral-400 italic">
+                  <td data-label="Dispatch Notes" className="py-3 md:pl-6 text-neutral-500 dark:text-neutral-400 italic">
                     {s.notes || '—'}
                   </td>
+                  {canWrite && (
+                    <td data-label="Action" className="py-3 text-right">
+                      <button type="button" onClick={() => openSupplyEdit(s)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
+                        <Pencil size={12} /> Edit
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -270,6 +419,161 @@ export const SupplyPage: React.FC = () => {
               className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold shadow-md shadow-emerald-600/30 cursor-pointer"
             >
               {isSubmitting ? 'Saving...' : 'Confirm Dispatch'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal: Edit Buyer */}
+      <Modal isOpen={isBuyerModalOpen} onClose={() => setIsBuyerModalOpen(false)} title="Edit Wholesale Buyer">
+        <form onSubmit={handleSaveBuyer} className="space-y-4 text-xs">
+          {formError && (
+            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300">
+              {formError}
+            </div>
+          )}
+          <div>
+            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Buyer / Cooperative Name</label>
+            <input type="text" required value={buyerForm.name} onChange={e => setBuyerForm(p => ({ ...p, name: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Contact Person</label>
+              <input type="text" value={buyerForm.contact_person} onChange={e => setBuyerForm(p => ({ ...p, contact_person: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Phone</label>
+              <input type="text" value={buyerForm.phone} onChange={e => setBuyerForm(p => ({ ...p, phone: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Email</label>
+            <input type="email" value={buyerForm.email} onChange={e => setBuyerForm(p => ({ ...p, email: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Address</label>
+            <textarea rows={2} value={buyerForm.address} onChange={e => setBuyerForm(p => ({ ...p, address: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div className="flex justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsBuyerModalOpen(false)}
+              className="px-4 py-2 rounded-xl glass text-neutral-600 dark:text-neutral-300 hover:bg-black/5"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold shadow-md shadow-emerald-600/30 cursor-pointer"
+            >
+              {isSubmitting ? 'Saving...' : 'Save Buyer'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal: Edit Contract Rate */}
+      <Modal isOpen={isRateModalOpen} onClose={() => setIsRateModalOpen(false)} title="Edit Contract Pricing">
+        <form onSubmit={handleSaveRate} className="space-y-4 text-xs">
+          {formError && (
+            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300">
+              {formError}
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Rate per Litre (₹)</label>
+              <input type="number" step="0.01" min="0.01" required value={rateForm.rate_per_litre} onChange={e => setRateForm(p => ({ ...p, rate_per_litre: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Effective From</label>
+              <input type="date" required value={rateForm.effective_from} onChange={e => setRateForm(p => ({ ...p, effective_from: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Contract Notes</label>
+            <input type="text" value={rateForm.notes} onChange={e => setRateForm(p => ({ ...p, notes: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+            Dispatches already logged keep the rate they were billed at. New dispatches use this rate.
+          </p>
+          <div className="flex justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsRateModalOpen(false)}
+              className="px-4 py-2 rounded-xl glass text-neutral-600 dark:text-neutral-300 hover:bg-black/5"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold shadow-md shadow-emerald-600/30 cursor-pointer"
+            >
+              {isSubmitting ? 'Saving...' : 'Save Rate'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal: Edit Dispatch */}
+      <Modal
+        isOpen={!!editingSupply}
+        onClose={() => setEditingSupply(null)}
+        title={`Edit Dispatch — ${editingSupply?.supply_date ?? ''}`}
+      >
+        <form onSubmit={handleSaveSupply} className="space-y-4 text-xs">
+          {formError && (
+            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300">
+              {formError}
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Dispatch Date</label>
+              <input type="date" required value={supplyForm.supply_date} onChange={e => setSupplyForm(p => ({ ...p, supply_date: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Session</label>
+              <select
+                value={supplyForm.session}
+                onChange={e => setSupplyForm(p => ({ ...p, session: e.target.value as SupplyRecord['session'] }))}
+                className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="FULL_DAY">Full Day Combined</option>
+                <option value="MORNING">Morning Tanker</option>
+                <option value="EVENING">Evening Tanker</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Quantity Handed Over (Litres)</label>
+            <input type="number" step="0.01" min="0.01" required value={supplyForm.quantity} onChange={e => setSupplyForm(p => ({ ...p, quantity: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            {editingSupply && supplyForm.quantity && (
+              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-1">
+                New billing value: ₹{(parseFloat(supplyForm.quantity || '0') * editingSupply.rate_per_litre_applied).toFixed(2)} (at the ₹{editingSupply.rate_per_litre_applied.toFixed(2)}/L this dispatch was billed at)
+              </p>
+            )}
+          </div>
+          <div>
+            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Dispatch / Tanker Notes</label>
+            <input type="text" value={supplyForm.notes} onChange={e => setSupplyForm(p => ({ ...p, notes: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div className="flex justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setEditingSupply(null)}
+              className="px-4 py-2 rounded-xl glass text-neutral-600 dark:text-neutral-300 hover:bg-black/5"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold shadow-md shadow-emerald-600/30 cursor-pointer"
+            >
+              {isSubmitting ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
         </form>

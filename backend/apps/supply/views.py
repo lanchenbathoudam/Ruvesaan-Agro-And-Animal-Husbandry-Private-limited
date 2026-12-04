@@ -76,6 +76,22 @@ class SupplyRecordViewSet(viewsets.ModelViewSet):
             }
         )
 
+    def perform_update(self, serializer):
+        rec = serializer.save()
+        log_audit_event(
+            self.request,
+            entity="SupplyRecord",
+            record_id=str(rec.id),
+            action="UPDATE",
+            change_summary={
+                "buyer": rec.buyer.name,
+                "date": str(rec.supply_date),
+                "litres": str(rec.quantity_litres),
+                "rate": str(rec.rate_per_litre_applied),
+                "amount": str(rec.total_amount)
+            }
+        )
+
     @action(detail=False, methods=['get'], url_path='reconciliation')
     def reconciliation(self, request):
         """

@@ -25,7 +25,7 @@ import PillTabs from '../components/PillTabs'
 import Modal from '../components/Modal'
 
 export const CowsPage: React.FC = () => {
-  const { cows, addCow, updateCowStatus } = useFarm()
+  const { cows, addCow, updateCow } = useFarm()
   const { user } = useAuth()
   const canWrite = user?.role === 'ADMIN' || user?.role === 'RECORDER'
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL')
@@ -58,6 +58,10 @@ export const CowsPage: React.FC = () => {
   const [newNotes, setNewNotes] = useState('')
 
   // Edit status modal state
+  const [editCode, setEditCode] = useState('')
+  const [editName, setEditName] = useState('')
+  const [editBreed, setEditBreed] = useState('')
+  const [editJoinedOn, setEditJoinedOn] = useState('')
   const [editStatus, setEditStatus] = useState<CowStatus>('ACTIVE')
   const [editNotes, setEditNotes] = useState('')
 
@@ -113,13 +117,24 @@ export const CowsPage: React.FC = () => {
   const handleUpdateStatus = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedCowForEdit) return
+    if (!editCode.trim() || !editName.trim()) {
+      setFormError('Ear tag code and display name are required.')
+      return
+    }
     setFormError(null)
     setIsSubmitting(true)
     try {
-      await updateCowStatus(selectedCowForEdit.id, editStatus, editNotes)
+      await updateCow(selectedCowForEdit.id, {
+        cow_code: editCode.trim().toUpperCase(),
+        display_name: editName.trim(),
+        breed: editBreed.trim(),
+        joined_on: editJoinedOn,
+        status: editStatus,
+        notes: editNotes,
+      })
       setSelectedCowForEdit(null)
     } catch (err) {
-      setFormError(extractApiError(err, 'Failed to update cow status.'))
+      setFormError(extractApiError(err, 'Failed to update cow.'))
     } finally {
       setIsSubmitting(false)
     }
@@ -128,6 +143,10 @@ export const CowsPage: React.FC = () => {
   const openEditModal = (cow: Cow) => {
     setFormError(null)
     setSelectedCowForEdit(cow)
+    setEditCode(cow.cow_code)
+    setEditName(cow.display_name)
+    setEditBreed(cow.breed)
+    setEditJoinedOn(cow.joined_on)
     setEditStatus(cow.status)
     setEditNotes(cow.notes || '')
   }
@@ -286,7 +305,7 @@ export const CowsPage: React.FC = () => {
                   onClick={() => openEditModal(cow)}
                   className="flex-1 py-2 px-3 text-xs font-semibold rounded-xl glass hover:bg-black/5 dark:hover:bg-white/10 text-neutral-700 dark:text-neutral-200 transition-colors cursor-pointer"
                 >
-                  Update Status
+                  Edit Cow
                 </button>
               )}
             </div>
@@ -406,7 +425,7 @@ export const CowsPage: React.FC = () => {
       <Modal
         isOpen={!!selectedCowForEdit}
         onClose={() => setSelectedCowForEdit(null)}
-        title={`Update ${selectedCowForEdit?.display_name} (${selectedCowForEdit?.cow_code})`}
+        title={`Edit ${selectedCowForEdit?.display_name} (${selectedCowForEdit?.cow_code})`}
       >
         <form onSubmit={handleUpdateStatus} className="space-y-4 text-xs">
           {formError && (
@@ -414,6 +433,58 @@ export const CowsPage: React.FC = () => {
               {formError}
             </div>
           )}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Ear Tag Code</label>
+              <input
+                type="text"
+                required
+                value={editCode}
+                onChange={e => setEditCode(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Display / Barn Name</label>
+              <input
+                type="text"
+                required
+                value={editName}
+                onChange={e => setEditName(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Breed</label>
+              <input
+                type="text"
+                list="breed-options"
+                value={editBreed}
+                onChange={e => setEditBreed(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+              <datalist id="breed-options">
+                <option value="Holstein Friesian Cross" />
+                <option value="Jersey Cross" />
+                <option value="Jersey" />
+                <option value="Sahiwal" />
+                <option value="Gir" />
+                <option value="Gir Cross" />
+                <option value="Red Sindhi" />
+              </datalist>
+            </div>
+            <div>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Joined Farm Date</label>
+              <input
+                type="date"
+                value={editJoinedOn}
+                onChange={e => setEditJoinedOn(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
           <div>
             <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Operational Status</label>
             <select
@@ -450,7 +521,7 @@ export const CowsPage: React.FC = () => {
               disabled={isSubmitting}
               className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold shadow-md shadow-emerald-600/30 cursor-pointer"
             >
-              {isSubmitting ? 'Updating...' : 'Update Status'}
+              {isSubmitting ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
         </form>

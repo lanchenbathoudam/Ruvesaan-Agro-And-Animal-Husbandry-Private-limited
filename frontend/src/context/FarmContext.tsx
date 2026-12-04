@@ -39,6 +39,7 @@ interface FarmContextType {
   refetchAll: () => void
   addCow: (cow: Omit<Cow, 'id'>) => Promise<Cow>
   updateCowStatus: (cowId: number, status: Cow['status'], notes?: string) => Promise<Cow>
+  updateCow: (cowId: number, fields: Partial<Pick<Cow, 'cow_code' | 'display_name' | 'breed' | 'joined_on' | 'status' | 'notes'>>) => Promise<Cow>
   recordMilkingSession: (
     date: string,
     session: 'MORNING' | 'EVENING',
@@ -52,6 +53,20 @@ interface FarmContextType {
     notes?: string
   ) => Promise<SupplyRecord>
   recordPayment: (payment: Omit<Payment, 'id'>) => Promise<Payment>
+  updateBuyer: (
+    buyerId: number,
+    fields: Partial<Pick<Buyer, 'name' | 'contact_person' | 'phone' | 'email' | 'address'>>
+  ) => Promise<Buyer>
+  saveRate: (fields: { rate_per_litre: string; effective_from: string; notes: string }) => Promise<MilkRate>
+  updateSupply: (
+    supplyId: number,
+    fields: {
+      supply_date?: string
+      session?: 'MORNING' | 'EVENING' | 'FULL_DAY'
+      quantity_litres?: string
+      notes?: string
+    }
+  ) => Promise<SupplyRecord>
 }
 
 const FALLBACK_BUYER: Buyer = {
@@ -150,6 +165,16 @@ export const FarmProvider: React.FC<{ children: React.ReactNode }> = ({ children
     },
   })
 
+  const updateCowMutation = useMutation({
+    mutationFn: ({ cowId, fields }: { cowId: number; fields: Partial<Pick<Cow, 'cow_code' | 'display_name' | 'breed' | 'joined_on' | 'status' | 'notes'>> }) =>
+      cowsApi.update(cowId, fields),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['cows'] })
+      queryClient.invalidateQueries({ queryKey: ['production'] })
+      queryClient.invalidateQueries({ queryKey: ['analytics'] })
+    },
+  })
+
   const batchSessionMutation = useMutation({
     mutationFn: (payload: {
       date: string
@@ -182,6 +207,34 @@ export const FarmProvider: React.FC<{ children: React.ReactNode }> = ({ children
       queryClient.invalidateQueries({ queryKey: ['cows'] })
       queryClient.invalidateQueries({ queryKey: ['analytics'] })
     },
+  })
+
+  const invalidateSupply = () => {
+    queryClient.invalidateQueries({ queryKey: ['supply'] })
+    queryClient.invalidateQueries({ queryKey: ['finance'] })
+    queryClient.invalidateQueries({ queryKey: ['analytics'] })
+  }
+
+  const updateBuyerMutation = useMutation({
+    mutationFn: ({ buyerId, fields }: { buyerId: number; fields: Parameters<typeof supplyApi.updateBuyer>[1] }) =>
+      supplyApi.updateBuyer(buyerId, fields),
+    onSuccess: invalidateSupply,
+  })
+
+  const saveRateMutation = useMutation({
+    mutationFn: (fields: { rate_per_litre: string; effective_from: string; notes: string }) => {
+      const current = rateQuery.data
+      return current && current.effective_from
+        ? supplyApi.updateRate(current.id, fields)
+        : supplyApi.createRate(fields)
+    },
+    onSuccess: invalidateSupply,
+  })
+
+  const updateSupplyMutation = useMutation({
+    mutationFn: ({ supplyId, fields }: { supplyId: number; fields: Parameters<typeof supplyApi.updateSupply>[1] }) =>
+      supplyApi.updateSupply(supplyId, fields),
+    onSuccess: invalidateSupply,
   })
 
   const createSupplyMutation = useMutation({
@@ -263,6 +316,9 @@ export const FarmProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateCowStatus = (cowId: number, status: Cow['status'], notes?: string) =>
     updateCowStatusMutation.mutateAsync({ cowId, status, notes })
 
+  const updateCow = (cowId: number, fields: Partial<Pick<Cow, 'cow_code' | 'display_name' | 'breed' | 'joined_on' | 'status' | 'notes'>>) =>
+    updateCowMutation.mutateAsync({ cowId, fields })
+
   const recordMilkingSession = async (
     date: string,
     session: 'MORNING' | 'EVENING',
@@ -291,6 +347,15 @@ export const FarmProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const recordPayment = (payment: Omit<Payment, 'id'>) =>
     createPaymentMutation.mutateAsync(payment)
 
+  const updateBuyer = (buyerId: number, fields: Parameters<typeof supplyApi.updateBuyer>[1]) =>
+    updateBuyerMutation.mutateAsync({ buyerId, fields })
+
+  const saveRate = (fields: { rate_per_litre: string; effective_from: string; notes: string }) =>
+    saveRateMutation.mutateAsync(fields)
+
+  const updateSupply = (supplyId: number, fields: Parameters<typeof supplyApi.updateSupply>[1]) =>
+    updateSupplyMutation.mutateAsync({ supplyId, fields })
+
   const limits: ProductionLimits = limitsQuery.data ?? {
     min_session_litres: 0,
     warning_session_litres: 20,
@@ -316,10 +381,14 @@ export const FarmProvider: React.FC<{ children: React.ReactNode }> = ({ children
         refetchAll,
         addCow,
         updateCowStatus,
+        updateCow,
         recordMilkingSession,
         updateMilkRecord,
         recordSupply,
         recordPayment,
+        updateBuyer,
+        saveRate,
+        updateSupply,
       }}
     >
       {children}
