@@ -38,6 +38,14 @@ class MilkCollection(models.Model):
         default='',
         help_text="Session-level weather or barn conditions",
     )
+    measured_total_litres = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal('0.00'))],
+        help_text="Whole-herd milk total measured for this session (e.g. bulk tank / cans); independent of per-cow entries",
+    )
 
     class Meta:
         ordering = ['-collection_date', 'session']

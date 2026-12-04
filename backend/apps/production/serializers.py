@@ -50,7 +50,8 @@ class MilkCollectionSerializer(serializers.ModelSerializer):
         model = MilkCollection
         fields = [
             'id', 'collection_date', 'session', 'recorded_at',
-            'notes', 'status', 'total_litres', 'recorded_cows_count'
+            'notes', 'status', 'total_litres', 'recorded_cows_count',
+            'measured_total_litres',
         ]
         read_only_fields = ['id', 'recorded_at', 'total_litres', 'recorded_cows_count']
 
@@ -67,6 +68,16 @@ class MilkCollectionSerializer(serializers.ModelSerializer):
             production_date=obj.collection_date,
             session=obj.session
         ).count()
+
+
+class SessionTotalSerializer(serializers.Serializer):
+    """Whole-herd total for one (date, session). Null clears the stored total."""
+    collection_date = serializers.DateField()
+    session = serializers.ChoiceField(choices=['MORNING', 'EVENING'])
+    measured_total_litres = serializers.DecimalField(
+        max_digits=8, decimal_places=2, min_value=Decimal('0.00'),
+        max_value=Decimal('100000.00'), allow_null=True,
+    )
 
 
 class BatchSessionEntrySerializer(serializers.Serializer):

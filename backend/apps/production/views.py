@@ -13,7 +13,7 @@ import django_filters
 from .models import MilkRecord, MilkCollection
 from .serializers import (
     MilkRecordSerializer, MilkCollectionSerializer,
-    BatchSessionSubmissionSerializer, get_max_session_litres
+    BatchSessionSubmissionSerializer, SessionTotalSerializer, get_max_session_litres
 )
 from apps.cows.models import Cow
 from apps.accounts.permissions import IsRecorderOrAdmin
@@ -216,3 +216,38 @@ class MilkCollectionViewSet(viewsets.ModelViewSet):
     permission_classes = [IsRecorderOrAdmin]
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
     filterset_fields = ['collection_date', 'session', 'status']
+
+    @action(detail=False, methods=['post'], url_path='set-total')
+    def set_total(self, request):
+        """
+        Create-or-update the whole-herd measured total for one (date, session).
+        Send measured_total_litres = null to clear it.
+        """
+        serializer = SessionTotalSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        with transaction.atomic():
+            collection, _ = MilkCollection.objects.get_or_create(
+                collection_date=data['collection_date'],
+                session=data['session'],
+            )
+            old = collection.measured_total_litres
+            collection.measured_total_litres = data['measured_total_litres']
+            collection.save(update_fields=['measured_total_litres'])
+
+        log_audit_event(
+            request,
+            entity="MilkCollection",
+            record_id=str(collection.id),
+            action="UPDATE",
+            change_summary={
+                "date": str(collection.collection_date),
+                "session": collection.session,
+                "measured_total_litres": {
+                    "old": str(old) if old is not None else None,
+                    "new": str(collection.measured_total_litres) if collection.measured_total_litres is not None else None,
+                },
+            },
+        )
+        return Response(MilkCollectionSerializer(collection).data, status=status.HTTP_200_OK)

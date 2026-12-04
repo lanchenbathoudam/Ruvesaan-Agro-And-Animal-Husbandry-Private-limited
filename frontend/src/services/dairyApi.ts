@@ -243,6 +243,25 @@ export const productionApi = {
     )
     return unwrapResults(res.data).map(mapMilkRecord)
   },
+  async getSessionTotals(date: string): Promise<Record<'MORNING' | 'EVENING', number | null>> {
+    const res = await apiClient.get<
+      PaginatedResponse<{ session: 'MORNING' | 'EVENING'; measured_total_litres: string | null }> |
+      Array<{ session: 'MORNING' | 'EVENING'; measured_total_litres: string | null }>
+    >('/production/collections/', { params: { collection_date: date, page_size: 10 } })
+    const out: Record<'MORNING' | 'EVENING', number | null> = { MORNING: null, EVENING: null }
+    unwrapResults(res.data).forEach(c => {
+      out[c.session] = c.measured_total_litres === null ? null : parseFloat(c.measured_total_litres)
+    })
+    return out
+  },
+  async setSessionTotal(payload: {
+    collection_date: string
+    session: 'MORNING' | 'EVENING'
+    measured_total_litres: string | null
+  }) {
+    const res = await apiClient.post('/production/collections/set-total/', payload)
+    return res.data
+  },
   async submitBatchSession(payload: {
     production_date: string
     session: 'MORNING' | 'EVENING'

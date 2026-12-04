@@ -13,6 +13,7 @@ import { useFarm } from '../context/FarmContext'
 import { useAuth } from '../context/AuthContext'
 import { extractApiError } from '../services/api'
 import { MilkingSession } from '../types'
+import HerdTotalsCard from '../components/HerdTotalsCard'
 
 export const MilkEntryPage: React.FC = () => {
   const { cows, records, limits, recordMilkingSession } = useFarm()
@@ -74,6 +75,15 @@ export const MilkEntryPage: React.FC = () => {
   }, [records, date, session])
 
   const dailyProjectedTotal = liveTotalLitres + otherSessionTotal
+
+  // Per-cow totals already saved in the database for the selected date
+  const perCowSaved = useMemo(() => {
+    const sum = (sess: MilkingSession) =>
+      records
+        .filter(r => r.production_date === date && r.session === sess)
+        .reduce((t, r) => t + r.quantity_litres, 0)
+    return { MORNING: sum('MORNING'), EVENING: sum('EVENING') }
+  }, [records, date])
 
   const hasOverLimit = useMemo(() => {
     return activeCows.some(cow => {
@@ -233,6 +243,9 @@ export const MilkEntryPage: React.FC = () => {
       </div>
 
       {/* Main Milk Entry Form Table */}
+      {/* Whole-herd morning / evening totals */}
+      <HerdTotalsCard date={date} canWrite={canWrite} perCowSaved={perCowSaved} />
+
       <form onSubmit={handleSubmit} className="glass rounded-3xl p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-black/5 dark:border-white/10">
           <div>
