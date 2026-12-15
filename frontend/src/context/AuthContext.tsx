@@ -12,14 +12,7 @@ interface AuthContextType {
   user: User | null
   isLoading: boolean
   loginWithCredentials: (username: string, password: string) => Promise<void>
-  loginAsRole: (role: 'ADMIN' | 'RECORDER' | 'VIEWER') => Promise<void>
   logout: () => Promise<void>
-}
-
-const DEMO_CREDENTIALS: Record<'ADMIN' | 'RECORDER' | 'VIEWER', { username: string; password: string }> = {
-  ADMIN: { username: 'owner', password: 'dairytrack123' },
-  RECORDER: { username: 'recorder', password: 'dairytrack123' },
-  VIEWER: { username: 'viewer', password: 'dairytrack123' },
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -92,11 +85,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }
 
-  const loginAsRole = async (role: 'ADMIN' | 'RECORDER' | 'VIEWER') => {
-    const creds = DEMO_CREDENTIALS[role]
-    await loginWithCredentials(creds.username, creds.password)
-  }
-
   const logout = async () => {
     const refresh = localStorage.getItem(REFRESH_TOKEN_KEY)
     try {
@@ -114,7 +102,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, loginWithCredentials, loginAsRole, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, loginWithCredentials, logout }}>
       {children}
     </AuthContext.Provider>
   )

@@ -1,7 +1,9 @@
 """Views for Accounts authentication & profile."""
+import logging
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -9,9 +11,13 @@ from .models import User
 from .serializers import UserSerializer, CustomTokenObtainPairSerializer, RegisterSerializer
 from .permissions import IsAdminRole
 
+logger = logging.getLogger(__name__)
+
+
 class CustomTokenObtainPairView(TokenObtainPairView):
     """POST /api/auth/login/ - returns access, refresh tokens and user info."""
     serializer_class = CustomTokenObtainPairSerializer
+    throttle_scope = 'login'
 
 
 class LogoutView(APIView):
@@ -19,14 +25,19 @@ class LogoutView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
+        refresh_token = request.data.get("refresh")
+        if not refresh_token:
+            return Response({"detail": "Refresh token is required."}, status=status.HTTP_400_BAD_REQUEST)
         try:
-            refresh_token = request.data.get("refresh")
-            if refresh_token:
-                token = RefreshToken(refresh_token)
-                token.blacklist()
+            token = RefreshToken(refresh_token)
+            token.blacklist()
             return Response({"detail": "Successfully logged out."}, status=status.HTTP_200_OK)
+        except TokenError as exc:
+            logger.warning("Logout token error for user %s: %s", request.user.username, exc)
+            return Response({"detail": "Invalid or expired refresh token."}, status=status.HTTP_400_BAD_REQUEST)
         except Exception:
-            return Response({"detail": "Logout processed."}, status=status.HTTP_200_OK)
+            logger.exception("Unexpected error during logout for user %s", request.user.username)
+            return Response({"detail": "Failed to process logout."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 class CurrentUserView(APIView):

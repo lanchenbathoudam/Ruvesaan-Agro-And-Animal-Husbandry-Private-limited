@@ -57,6 +57,11 @@ class Phase7AnalyticsReportsTestCase(TestCase):
         )
 
     def test_known_dataset_period_metrics_and_incomplete_detection(self):
+        self.assertEqual(
+            self.client.get('/api/analytics/summary/?period=daily&date_from=2026-11-03&date_to=2026-11-04').status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+        self.client.force_authenticate(user=self.viewer)
         resp = self.client.get('/api/analytics/summary/?period=daily&date_from=2026-11-03&date_to=2026-11-04')
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 

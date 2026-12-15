@@ -3,9 +3,12 @@ Management command to seed DairyTrack users and optional demo farm dataset.
 Keeps demo data cleanly separated behind the --demo flag.
 """
 import math
+import secrets
 from decimal import Decimal
 from datetime import date, timedelta
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.contrib.auth.password_validation import validate_password
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -40,17 +43,36 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument(
+            '--password',
+            type=str,
+            default=None,
+            help='Password for seeded accounts (required when DEBUG=False; random in DEBUG=True if omitted).',
+        )
+        parser.add_argument(
             '--demo',
             action='store_true',
-            help='Also populate 15 sample cows, 7-day production, buyer, supply, and payments.',
+            help='Also populate 15 sample cows, 7-day production, buyer, supply, and payments (DEBUG=True only).',
         )
 
     def handle(self, *args, **options):
+        if options['demo'] and not settings.DEBUG:
+            raise CommandError('Refusing to seed --demo farm data when DEBUG is False.')
+
+        seed_password = options['password']
+        generated_password = False
+        if not seed_password:
+            if not settings.DEBUG:
+                raise CommandError('Refusing to create accounts without --password when DEBUG is False.')
+            seed_password = secrets.token_urlsafe(14)
+            generated_password = True
+        else:
+            validate_password(seed_password)
+
         with transaction.atomic():
             users_spec = [
-                ('owner', 'dairytrack123', 'ADMIN', 'Farm', 'Owner', 'owner@dairyfarm.local'),
-                ('recorder', 'dairytrack123', 'RECORDER', 'Milking', 'Staff', 'recorder@dairyfarm.local'),
-                ('viewer', 'dairytrack123', 'VIEWER', 'Family', 'Viewer', 'viewer@dairyfarm.local'),
+                ('owner', seed_password, 'ADMIN', 'Farm', 'Owner', 'owner@dairyfarm.local'),
+                ('recorder', seed_password, 'RECORDER', 'Milking', 'Staff', 'recorder@dairyfarm.local'),
+                ('viewer', seed_password, 'VIEWER', 'Family', 'Viewer', 'viewer@dairyfarm.local'),
             ]
 
             for username, password, role, first_name, last_name, email in users_spec:
@@ -70,6 +92,9 @@ class Command(BaseCommand):
                     self.stdout.write(self.style.SUCCESS(f'Created user: {username} ({role})'))
                 else:
                     self.stdout.write(f'User already exists: {username}')
+
+            if generated_password:
+                self.stdout.write(self.style.WARNING(f'Generated one-time dev password for seeded accounts: {seed_password}'))
 
             if not options['demo']:
                 self.stdout.write(self.style.WARNING('Role accounts ready. Pass --demo to seed sample farm data.'))

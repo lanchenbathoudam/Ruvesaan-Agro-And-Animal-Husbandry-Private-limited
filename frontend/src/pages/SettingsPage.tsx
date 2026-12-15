@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext'
 export const SettingsPage: React.FC = () => {
   const { rate, buyer, refetchAll } = useFarm()
   const { user } = useAuth()
-  const [backupStatus, setBackupStatus] = useState('Idle')
+  const [syncStatus, setSyncStatus] = useState('Idle')
   const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username || 'Guest'
   const roleLabel =
     user?.role === 'ADMIN' ? 'Farm Administrator' : user?.role === 'RECORDER' ? 'Milking Recorder' : 'Read-Only Viewer'
@@ -17,11 +17,11 @@ export const SettingsPage: React.FC = () => {
       ? 'Can add and edit cows, milk, supply and payment records. Cannot change the contract rate.'
       : 'Read-only access to dashboards, records and reports.'
 
-  const triggerBackup = () => {
-    setBackupStatus('Refreshing live server cache...')
+  const triggerCacheRefresh = () => {
+    setSyncStatus('Refreshing live API cache...')
     refetchAll()
     setTimeout(() => {
-      setBackupStatus('Synced with live Django backend & SQLite/PostgreSQL database')
+      setSyncStatus('Client cache refreshed from Django API (server backups run in Phase 8)')
     }, 800)
   }
 
@@ -123,10 +123,10 @@ export const SettingsPage: React.FC = () => {
             </p>
           </div>
           <button
-            onClick={triggerBackup}
+            onClick={triggerCacheRefresh}
             className="px-4 py-2 rounded-xl glass hover:bg-emerald-600 hover:text-white text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-sm"
           >
-            <RefreshCw size={13} /> Sync Now
+            <RefreshCw size={13} /> Refresh Cache
           </button>
         </div>
 
@@ -136,8 +136,12 @@ export const SettingsPage: React.FC = () => {
             <span className="font-mono font-semibold">{user?.username} ({user?.role})</span>
           </div>
           <div className="flex justify-between text-neutral-600 dark:text-neutral-300">
-            <span>Current Status:</span>
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400">{backupStatus}</span>
+            <span>Cache Sync Status:</span>
+            <span className="font-semibold text-emerald-600 dark:text-emerald-400">{syncStatus}</span>
+          </div>
+          <div className="flex justify-between text-neutral-500 dark:text-neutral-400">
+            <span>Database Backups:</span>
+            <span>Managed at server/ops layer (automated backup status planned for Phase 8)</span>
           </div>
         </div>
       </div>

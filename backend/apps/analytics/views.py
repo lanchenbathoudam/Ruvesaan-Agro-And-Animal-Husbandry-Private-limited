@@ -266,7 +266,7 @@ class PeriodSummaryAnalyticsView(APIView):
     """
     GET /api/analytics/summary/?period=daily|weekly|monthly|yearly&date_from=YYYY-MM-DD&date_to=YYYY-MM-DD
     """
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
         period = request.query_params.get('period', 'daily').lower()
@@ -288,7 +288,7 @@ class DailyAnalyticsView(APIView):
     """
     GET /api/analytics/daily/?days=7
     """
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
         days = int(request.query_params.get('days', 7))
@@ -317,7 +317,7 @@ class DailyAnalyticsView(APIView):
 
 class MonthlyAnalyticsView(APIView):
     """GET /api/analytics/monthly/"""
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
         today = timezone.localdate()
@@ -328,7 +328,7 @@ class MonthlyAnalyticsView(APIView):
 
 class YearlyAnalyticsView(APIView):
     """GET /api/analytics/yearly/"""
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
         today = timezone.localdate()
@@ -342,7 +342,7 @@ class CowRankingView(APIView):
     GET /api/analytics/cow-ranking/?days=30
     Ranks cows by milk yield over the given time window.
     """
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
         days = int(request.query_params.get('days', 30))
@@ -357,7 +357,7 @@ class DashboardSummaryView(APIView):
     GET /api/analytics/dashboard/
     Single aggregate payload serving the main operational dashboard.
     """
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
         today = timezone.localdate()

@@ -17,9 +17,9 @@
 | **Phase 5** | **Frontend API Integration** | ✅ **Complete** | TanStack Query, Axios client, JWT auth, end-to-end form validation |
 | **Phase 6** | **Milk Production Operations** | ✅ **Complete** | Cow history, missing-record checks, configurable limits, audited corrections |
 | **Phase 7** | **Analytics & Reporting** | ✅ **Complete** | Period summaries, cow rankings, incomplete flags, PDF & Excel exports |
-| **Phase 8** | **Wholesale Supply & Finance** | ⏳ Scheduled | Buyer reconciliation, automated rate calculations, ledger |
-| **Phase 9** | **QA & Security Hardening** | ⏳ Scheduled | Automated tests, penetration checks, backup restore drills |
-| **Phase 10** | **Deployment & Maintenance** | ⏳ Scheduled | Production deployment with Nginx, Gunicorn, SSL |
+| **Phase 8** | **Wholesale Supply & Finance** | ✅ **Complete** | Buyer reconciliation, frozen rates, payments, PDF/Excel/CSV exports |
+| **Phase 9** | **QA & Security Hardening** | 🚧 **In Progress** | Remediation & hardening roadmap (`hardening` branch) |
+| **Phase 10** | **Deployment & Maintenance** | ⏳ Scheduled | Production deployment with PostgreSQL, Nginx, Gunicorn, SSL, backups |
 
 ---
 
@@ -64,7 +64,7 @@ dairy/
 │   │   │   ├── ReportsPage.tsx   # Report generation preview
 │   │   │   ├── SettingsPage.tsx  # Farm configuration, backup status, rates
 │   │   │   └── LoginPage.tsx     # Glass login screen
-│   │   ├── services/             # Mock data store & typed API client
+│   │   ├── services/             # Typed Axios API client & domain endpoints
 │   │   ├── types/                # TypeScript domain models
 │   │   ├── App.tsx               # Client router & page wrapper
 │   │   ├── index.css             # Aero-Ground liquid glassmorphism tokens & animations
