@@ -7,7 +7,7 @@ const THEMES = ['light', 'dark'] as const
 const USER = { id: 1, username: 'admin', first_name: 'Farm', last_name: 'Admin', role: 'ADMIN' }
 
 // Seed a session and stub the API so the suite runs without the Django backend.
-// Replace the empty-list fallback with fixtures (see src/services/mockData.ts) for fuller screenshots.
+// Replace the empty-list fallback with fixtures (see e2e/fixtures/mockData.ts) for fuller screenshots.
 async function seed(page: Page, theme: 'light' | 'dark') {
   await page.addInitScript(([user, t]) => {
     localStorage.setItem('dairytrack_access_token', 'test')

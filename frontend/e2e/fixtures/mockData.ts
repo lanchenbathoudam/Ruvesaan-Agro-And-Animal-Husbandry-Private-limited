@@ -1,4 +1,4 @@
-import { Cow, MilkRecord, Buyer, MilkRate, SupplyRecord, Payment } from '../types'
+import { Cow, MilkRecord, Buyer, MilkRate, SupplyRecord, Payment } from '../../src/types'
 
 export const INITIAL_COWS: Cow[] = [
   { id: 1, cow_code: 'COW-001', display_name: 'Lakshmi', breed: 'Holstein Friesian Cross', joined_on: '2023-01-15', status: 'ACTIVE', last_yield: 14.8, days_in_lactation: 110, notes: 'Highest yielding cow, calm temperament.' },
