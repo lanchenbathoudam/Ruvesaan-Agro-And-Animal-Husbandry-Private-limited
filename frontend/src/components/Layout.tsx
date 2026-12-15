@@ -90,7 +90,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
       {/* Glass Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-dvh w-64 max-w-[85vw] p-3 pl-[max(0.75rem,var(--sal))] pt-[max(0.75rem,var(--sat))] pb-[max(0.75rem,var(--sab))] transition-transform duration-300 ease-in-out shrink-0 ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-dvh w-72 max-w-[88vw] p-3 pl-[max(0.75rem,var(--sal))] pt-[max(0.75rem,var(--sat))] pb-[max(0.75rem,var(--sab))] transition-transform duration-300 ease-in-out shrink-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -98,14 +98,16 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           {/* Logo & Brand Header */}
           <div className="px-5 py-5 flex items-center justify-between border-b border-black/5 dark:border-white/10 shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl icon-chip icon-chip-emerald shrink-0">
-                <Milk size={20} className="text-white" />
-              </div>
+              <img
+                src="/ruvessan-logo.png"
+                alt="Ruvessan logo"
+                className="w-14 h-14 object-contain shrink-0 drop-shadow-md"
+              />
               <div>
-                <h1 className="text-base font-bold text-neutral-900 dark:text-white leading-tight tracking-tight">
+                <h1 className="text-lg font-bold text-neutral-900 dark:text-white leading-tight tracking-tight">
                   DairyTrack
                 </h1>
-                <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
                   Farm Ops & Production
                 </p>
               </div>
@@ -125,7 +127,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               to="/milk-entry"
               onClick={() => setMobileMenuOpen(false)}
               className={({ isActive }) =>
-                `group relative flex items-center justify-between px-3.5 py-2.5 rounded-2xl overflow-hidden transition-all duration-300 border ${
+                `group relative flex items-center justify-between px-4 py-3.5 rounded-2xl overflow-hidden transition-all duration-300 border ${
                   isActive
                     ? 'border-emerald-500/80 shadow-lg shadow-emerald-500/20 bg-emerald-500/15 text-emerald-900 dark:text-white font-semibold'
                     : 'border-white/40 dark:border-white/10 hover:shadow-md bg-white/50 dark:bg-white/5 hover:border-emerald-500/40 text-neutral-800 dark:text-neutral-200'
@@ -133,10 +135,10 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               }
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-emerald-500 text-white shadow-sm">
-                  <Sparkles size={14} />
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-emerald-500 text-white shadow-sm">
+                  <Sparkles size={18} />
                 </div>
-                <span className="text-xs font-semibold">Record Milking</span>
+                <span className="text-sm font-semibold">Record Milking</span>
               </div>
               <span className="font-tele inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300">
                 <span className="live-dot !w-1.5 !h-1.5" />
@@ -146,7 +148,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </div>
 
           {/* Main Navigation Links */}
-          <nav className="flex-1 min-h-0 overflow-y-auto px-3 py-1 space-y-1">
+          <nav className="flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-1.5">
             {navItems.map((item) => {
               const Icon = item.icon
               return (
@@ -155,19 +157,19 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   to={item.to}
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
-                    `group relative flex items-center justify-between px-3 py-2 rounded-2xl text-xs font-medium transition-all duration-200 overflow-hidden ${
+                    `group relative flex items-center justify-between px-4 py-3.5 rounded-2xl text-[15px] font-medium transition-all duration-200 overflow-hidden ${
                       isActive
                         ? 'bg-linear-to-br from-emerald-600 to-emerald-700 text-white shadow-md shadow-emerald-600/30'
                         : 'text-neutral-600 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/10 hover:text-neutral-900 dark:hover:text-white'
                     }`
                   }
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Icon size={17} />
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <Icon size={22} />
                     <span className="truncate">{item.label}</span>
                   </div>
                   {item.badge && (
-                    <span className="font-tele text-xs font-bold px-2 py-0.5 rounded-full bg-black/10 dark:bg-white/20">
+                    <span className="font-tele text-xs font-bold px-2.5 py-1 rounded-full bg-black/10 dark:bg-white/20">
                       {item.badge}
                     </span>
                   )}
@@ -180,23 +182,23 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           <div className="px-3 pb-3 pt-2 border-t border-black/5 dark:border-white/10 shrink-0">
             <div className="glass rounded-2xl p-2.5">
               <div className="flex items-center gap-2.5 mb-2">
-                <div className="w-8 h-8 rounded-xl icon-chip icon-chip-emerald shrink-0 text-xs font-bold">
+                <div className="w-10 h-10 rounded-xl icon-chip icon-chip-emerald shrink-0 text-sm font-bold">
                   {user?.first_name?.[0] || user?.username?.[0]?.toUpperCase() || 'F'}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 truncate">
+                  <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200 truncate">
                     {user?.first_name ? `${user.first_name} ${user.last_name}`.trim() : user?.username || 'Farm User'}
                   </p>
-                  <p className="text-[10px] text-neutral-500 dark:text-neutral-400 capitalize">
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400 capitalize">
                     {user?.role?.toLowerCase() || 'Admin'}
                   </p>
                 </div>
               </div>
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center justify-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 py-1.5 rounded-xl hover:bg-rose-500/10 border border-rose-500/20 transition-colors cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 text-sm font-medium text-rose-600 dark:text-rose-400 py-2.5 rounded-xl hover:bg-rose-500/10 border border-rose-500/20 transition-colors cursor-pointer"
               >
-                <LogOut size={13} />
+                <LogOut size={16} />
                 Sign Out
               </button>
             </div>
@@ -210,9 +212,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         {/* Mobile Header Toggle */}
         <div className="lg:hidden px-4 py-2 flex items-center justify-between border-b border-black/5 dark:border-white/10 glass">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg icon-chip icon-chip-emerald">
-              <Milk size={14} className="text-white" />
-            </div>
+            <img src="/ruvessan-logo.png" alt="Ruvessan logo" className="w-9 h-9 object-contain" />
             <span className="text-sm font-bold text-neutral-900 dark:text-white">DairyTrack</span>
           </div>
           <button

@@ -45,11 +45,8 @@ export const LoginPage: React.FC = () => {
   const { loginWithCredentials } = useAuth()
   const navigate = useNavigate()
   const [serverError, setServerError] = useState<string | null>(null)
-<<<<<<< HEAD
-=======
   const [notice, setNotice] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
->>>>>>> 4bd88cf (Update login page and assets)
 
   const {
     register,
@@ -57,11 +54,7 @@ export const LoginPage: React.FC = () => {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-<<<<<<< HEAD
-    defaultValues: { username: '', password: '' },
-=======
     defaultValues: { username: 'owner', password: '', remember: false },
->>>>>>> 4bd88cf (Update login page and assets)
   })
 
   const onSubmit = async (values: LoginFormValues) => {
@@ -75,8 +68,6 @@ export const LoginPage: React.FC = () => {
     }
   }
 
-<<<<<<< HEAD
-=======
   const showNotice = (msg: string) => {
     setServerError(null)
     setNotice(msg)
@@ -84,7 +75,6 @@ export const LoginPage: React.FC = () => {
 
   const busy = isSubmitting
 
->>>>>>> 4bd88cf (Update login page and assets)
   return (
     <div className="rv-login">
       <div className="rv-shell">
@@ -106,26 +96,10 @@ export const LoginPage: React.FC = () => {
           <h2>Welcome <span>Back</span></h2>
           <p className="rv-sub">Sign in to continue</p>
 
-<<<<<<< HEAD
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 text-xs">
-          <div>
-            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">
-              Username
-            </label>
-            <div className="relative">
-              <UserIcon size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-              <input
-                type="text"
-                placeholder="Enter username"
-                {...register('username')}
-                className="w-full pl-9 pr-3.5 py-2.5 rounded-2xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
-              />
-=======
           {serverError && (
             <div className="rv-alert" role="alert">
               <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
               <span>{serverError}</span>
->>>>>>> 4bd88cf (Update login page and assets)
             </div>
           )}
           {notice && (
@@ -135,23 +109,6 @@ export const LoginPage: React.FC = () => {
             </div>
           )}
 
-<<<<<<< HEAD
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-white font-bold text-sm shadow-lg shadow-emerald-500/30 transition-all hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2"
-          >
-            {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : null}
-            <span>Sign In to DairyTrack</span>
-            <ArrowRight size={16} />
-          </button>
-        </form>
-
-        <p className="text-[10px] text-center text-neutral-400">
-          Protected with JWT authentication & exact Decimal ledger accounting.
-        </p>
-      </div>
-=======
           <form onSubmit={handleSubmit(onSubmit)} className="rv-form" noValidate>
             <div>
               <div className="rv-field">
@@ -234,7 +191,6 @@ export const LoginPage: React.FC = () => {
             </button>
           </p>
         </section>
->>>>>>> 4bd88cf (Update login page and assets)
       </div>
     </div>
   )
