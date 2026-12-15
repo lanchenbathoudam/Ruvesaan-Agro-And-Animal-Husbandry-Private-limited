@@ -206,7 +206,7 @@ class MilkRecordViewSet(viewsets.ModelViewSet):
             "missing_evening_cows": missing_evening,
         })
 
-    @action(detail=False, methods=['get'], url_path='limits', permission_classes=[permissions.AllowAny])
+    @action(detail=False, methods=['get'], url_path='limits', permission_classes=[permissions.IsAuthenticated])
     def limits(self, request):
         """Returns configurable milk yield validation & warning thresholds."""
         warning_limit = str(getattr(settings, 'DAIRYTRACK_WARNING_SESSION_LITRES', '20.00'))

@@ -24,12 +24,11 @@ class IsRecorderOrAdmin(permissions.BasePermission):
 
 class IsReadOnlyOrRecorderAdmin(permissions.BasePermission):
     """
-    VIEWER can read; RECORDER and ADMIN can write.
-    Unauthenticated can read if public read is desired or authenticated read only.
+    Authenticated VIEWER can read; RECORDER and ADMIN can write.
     """
     def has_permission(self, request, view):
-        if request.method in permissions.SAFE_METHODS:
-            return True
         if not request.user or not request.user.is_authenticated:
             return False
+        if request.method in permissions.SAFE_METHODS:
+            return True
         return request.user.role in ['ADMIN', 'RECORDER'] or request.user.is_superuser

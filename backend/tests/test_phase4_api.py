@@ -207,6 +207,10 @@ class Phase4APITestCase(TestCase):
 
     # --- 8. Analytics Dashboard & Reports CSV ---
     def test_analytics_dashboard_aggregate(self):
+        unauth_resp = self.client.get('/api/analytics/dashboard/')
+        self.assertEqual(unauth_resp.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        self.client.force_authenticate(user=self.admin_user)
         resp = self.client.get('/api/analytics/dashboard/')
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertIn('production', resp.data)

@@ -14,7 +14,7 @@ const PAGE_TITLES: Record<string, string> = {
   supply: 'Wholesale Buyer Dispatch',
   payments: 'Financial Ledger & Payments',
   reports: 'Farm Performance Reports',
-  settings: 'Farm Settings & Backups',
+  settings: 'Farm Settings & Sync',
 }
 
 export const Topbar: React.FC = () => {

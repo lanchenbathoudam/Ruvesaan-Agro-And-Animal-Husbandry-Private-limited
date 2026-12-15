@@ -14,19 +14,17 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>
 
 export const LoginPage: React.FC = () => {
-  const { loginWithCredentials, loginAsRole } = useAuth()
+  const { loginWithCredentials } = useAuth()
   const navigate = useNavigate()
   const [serverError, setServerError] = useState<string | null>(null)
-  const [quickLoadingRole, setQuickLoadingRole] = useState<string | null>(null)
 
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { username: 'owner', password: '' },
+    defaultValues: { username: '', password: '' },
   })
 
   const onSubmit = async (values: LoginFormValues) => {
@@ -36,24 +34,6 @@ export const LoginPage: React.FC = () => {
       navigate('/')
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Login failed. Check your credentials.')
-    }
-  }
-
-  const handleQuickDemoLogin = async (role: 'ADMIN' | 'RECORDER' | 'VIEWER', username: string) => {
-    setServerError(null)
-    setQuickLoadingRole(role)
-    setValue('username', username)
-    try {
-      await loginAsRole(role)
-      navigate('/')
-    } catch (err) {
-      setServerError(
-        err instanceof Error
-          ? err.message
-          : 'Could not sign in. Make sure the Django server is running and seeded.'
-      )
-    } finally {
-      setQuickLoadingRole(null)
     }
   }
 
@@ -94,7 +74,7 @@ export const LoginPage: React.FC = () => {
               <UserIcon size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
               <input
                 type="text"
-                placeholder="owner"
+                placeholder="Enter username"
                 {...register('username')}
                 className="w-full pl-9 pr-3.5 py-2.5 rounded-2xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
               />
@@ -124,7 +104,7 @@ export const LoginPage: React.FC = () => {
 
           <button
             type="submit"
-            disabled={isSubmitting || Boolean(quickLoadingRole)}
+            disabled={isSubmitting}
             className="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-white font-bold text-sm shadow-lg shadow-emerald-500/30 transition-all hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2"
           >
             {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : null}
@@ -132,30 +112,6 @@ export const LoginPage: React.FC = () => {
             <ArrowRight size={16} />
           </button>
         </form>
-
-        <div className="pt-2 border-t border-black/5 dark:border-white/10 space-y-2">
-          <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider text-center">
-            Quick Role Demo Sign-In
-          </p>
-          <div className="grid grid-cols-3 gap-2 text-[11px]">
-            {[
-              { role: 'ADMIN' as const, user: 'owner', label: 'Owner (Admin)' },
-              { role: 'RECORDER' as const, user: 'recorder', label: 'Staff (Recorder)' },
-              { role: 'VIEWER' as const, user: 'viewer', label: 'Family (Viewer)' },
-            ].map(item => (
-              <button
-                key={item.role}
-                type="button"
-                disabled={isSubmitting || Boolean(quickLoadingRole)}
-                onClick={() => handleQuickDemoLogin(item.role, item.user)}
-                className="p-2 rounded-xl glass hover:bg-emerald-500/15 border border-white/40 dark:border-white/10 font-semibold text-neutral-700 dark:text-neutral-200 cursor-pointer transition-all flex items-center justify-center gap-1"
-              >
-                {quickLoadingRole === item.role ? <Loader2 size={12} className="animate-spin" /> : null}
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
 
         <p className="text-[10px] text-center text-neutral-400">
           Protected with JWT authentication & exact Decimal ledger accounting.
