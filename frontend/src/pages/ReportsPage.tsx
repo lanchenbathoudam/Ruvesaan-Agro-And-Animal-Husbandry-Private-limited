@@ -205,7 +205,7 @@ export const ReportsPage: React.FC = () => {
               OFFICIAL FARM SUMMARY
             </span>
             <h3 className="text-xl font-black text-neutral-900 dark:text-white">
-              DairyTrack Operational Statement
+              Ruvessan Operational Statement
             </h3>
             <p className="text-xs text-neutral-500">
               Period: {dateFrom} to {dateTo}

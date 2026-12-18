@@ -61,7 +61,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const navItems: NavItem[] = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/cows', label: 'Cows Register', icon: CowIcon, badge: cows.length > 0 ? String(cows.length) : undefined },
-    { to: '/milk-entry', label: 'Milking Session', icon: Milk, badge: 'New' },
+    { to: '/milk-entry', label: 'Milking Session', icon: Milk },
     { to: '/records', label: 'Milk Records', icon: ClipboardList },
     { to: '/analytics', label: 'Analytics', icon: LineChart },
     { to: '/supply', label: 'Wholesale Supply', icon: Truck },
@@ -69,7 +69,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     { to: '/store', label: 'Farm Store', icon: Store },
     { to: '/expenses', label: 'Expenses', icon: Receipt },
     { to: '/reports', label: 'Reports', icon: FileSpreadsheet },
-    { to: '/assistant', label: 'AI Assistant', icon: Sparkles, badge: 'AI' },
+    { to: '/assistant', label: 'AI Assistant', icon: Sparkles },
     { to: '/settings', label: 'Settings', icon: Settings },
   ]
 
@@ -99,20 +99,17 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       >
         <div className="glass h-full rounded-4xl flex flex-col overflow-hidden">
           {/* Logo & Brand Header */}
-          <div className="px-5 py-5 flex items-center justify-between border-b border-black/5 dark:border-white/10 shrink-0">
+          <div className="px-5 pt-8 pb-5 flex items-center justify-between border-b border-black/5 dark:border-white/10 shrink-0">
             <div className="flex items-center gap-3">
               <img
-                src="/ruvessan-logo.png"
+                src="/ruvessan-logo-r.png"
                 alt="Ruvessan logo"
                 className="w-14 h-14 object-contain shrink-0 drop-shadow-md"
               />
               <div>
                 <h1 className="text-lg font-bold text-neutral-900 dark:text-white leading-tight tracking-tight">
-                  DairyTrack
+                  Ruvessan
                 </h1>
-                <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                  Farm Ops & Production
-                </p>
               </div>
             </div>
             <button
@@ -122,32 +119,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             >
               <X size={20} />
             </button>
-          </div>
-
-          {/* Quick Barn Milk Entry Highlight Button */}
-          <div className="px-3 pt-3 pb-2 shrink-0">
-            <NavLink
-              to="/milk-entry"
-              onClick={() => setMobileMenuOpen(false)}
-              className={({ isActive }) =>
-                `group relative flex items-center justify-between px-4 py-3.5 rounded-2xl overflow-hidden transition-all duration-300 border ${
-                  isActive
-                    ? 'border-emerald-500/80 shadow-lg shadow-emerald-500/20 bg-emerald-500/15 text-emerald-900 dark:text-white font-semibold'
-                    : 'border-white/40 dark:border-white/10 hover:shadow-md bg-white/50 dark:bg-white/5 hover:border-emerald-500/40 text-neutral-800 dark:text-neutral-200'
-                }`
-              }
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-emerald-500 text-white shadow-sm">
-                  <Milk size={18} />
-                </div>
-                <span className="text-sm font-semibold">Record Milking</span>
-              </div>
-              <span className="font-tele inline-flex items-center gap-1.5 text-mini font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300">
-                <span className="live-dot !w-1.5 !h-1.5" />
-                LIVE
-              </span>
-            </NavLink>
           </div>
 
           {/* Main Navigation Links */}
@@ -220,7 +191,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 <AlertTriangle size={18} className="text-rose-500 shrink-0" />
                 <div>
                   <span className="font-bold">Backend API Sync Error: </span>
-                  <span>{errorMessage || 'Could not reach the DairyTrack server. Ensure Django backend is running.'}</span>
+                  <span>{errorMessage || 'Could not reach the Ruvessan server. Ensure Django backend is running.'}</span>
                 </div>
               </div>
               <button

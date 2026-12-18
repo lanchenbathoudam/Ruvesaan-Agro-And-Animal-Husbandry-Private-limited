@@ -47,7 +47,7 @@ const ProtectedLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="glass rounded-3xl px-6 py-4 text-sm font-semibold text-neutral-700 dark:text-neutral-200 animate-pulse">
-          Verifying DairyTrack session...
+          Verifying Ruvessan session...
         </div>
       </div>
     )

@@ -5,7 +5,7 @@ import {
   TrendingUp,
   Sunrise,
   Sunset,
-  DollarSign,
+  IndianRupee,
   Truck,
   Sparkles,
   ArrowRight,
@@ -155,7 +155,7 @@ export const Dashboard: React.FC = () => {
           seed={0}
         />
         <StatCard
-          icon={DollarSign}
+          icon={IndianRupee}
           chip="icon-chip-rose"
           label="Balance Due"
           value={`₹${outstandingBalance.toLocaleString('en-IN')}`}

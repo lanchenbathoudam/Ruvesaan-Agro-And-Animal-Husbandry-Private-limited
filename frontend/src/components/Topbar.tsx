@@ -41,8 +41,8 @@ export const Topbar: React.FC<{ onOpenMenu?: () => void }> = ({ onOpenMenu }) =>
     <div className="app-topbar sticky top-0 z-30 glass-topbar px-3 sm:px-8 py-[5px] sm:py-3.5 pt-[max(0.3125rem,var(--sat))] pl-[max(0.75rem,var(--sal))] pr-[max(0.75rem,var(--sar))] flex items-center justify-between gap-3">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 min-w-0 text-sm">
-        <img src="/ruvessan-logo.png" alt="" width={32} height={32} className="w-8 h-8 object-contain shrink-0 xl:hidden" />
-        <span className="text-neutral-400 dark:text-neutral-500 font-medium hidden sm:inline">DairyTrack</span>
+        <img src="/ruvessan-logo-r.png" alt="" width={32} height={32} className="w-8 h-8 object-contain shrink-0 xl:hidden" />
+        <span className="text-neutral-400 dark:text-neutral-500 font-medium hidden sm:inline">Ruvessan</span>
         <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 shrink-0 hidden sm:inline" />
         <span className="font-semibold text-neutral-900 dark:text-white truncate">{title}</span>
       </div>
