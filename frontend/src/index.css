@@ -468,3 +468,49 @@ select, option {
 /* Hide scrollbar utility (horizontal filter tabs) */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+
+/* ============================================================
+   PHASE 2 — layout fixes
+   ============================================================ */
+
+/* 2.3 Grid / flex children may shrink below their content width */
+.app-shell .grid > * { min-width: 0; }
+
+/* 2.3 Date / time inputs: same look and size in Safari and Chrome */
+.app-shell input[type="date"],
+.app-shell input[type="time"],
+.app-shell input[type="month"],
+.app-shell input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+  line-height: 1.25;
+  text-align: left;
+}
+.app-shell input[type="date"]::-webkit-date-and-time-value,
+.app-shell input[type="time"]::-webkit-date-and-time-value,
+.app-shell input[type="month"]::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.25em;
+  margin: 0;
+}
+
+/* 2.8 Low-priority table columns: hidden on tablets (640-1023px).
+   Phones keep them in the stacked-card layout; desktop shows the full table. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .col-lowpri { display: none; }
+}
+
+/* 2.5 Landscape phones: short bottom nav, icon-only labels, header scrolls away */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --bottom-nav-h: 2.75rem; }
+  .app-bottom-nav .nav-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .app-topbar { position: static; }
+}

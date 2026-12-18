@@ -365,7 +365,7 @@ export const Dashboard: React.FC = () => {
                 <tr className="border-b border-black/5 dark:border-white/10 text-neutral-400 font-medium pb-2">
                   <th className="pb-2">Cow Code</th>
                   <th className="pb-2">Name</th>
-                  <th className="pb-2">Breed</th>
+                  <th className="pb-2 col-lowpri">Breed</th>
                   <th className="pb-2 text-right">Morning Yield</th>
                   <th className="pb-2 text-right">Evening Yield</th>
                   <th className="pb-2 text-right">Total</th>
@@ -384,7 +384,7 @@ export const Dashboard: React.FC = () => {
                       <td data-label="Name" className="py-2.5 font-semibold text-neutral-800 dark:text-neutral-200">
                         {cow.display_name}
                       </td>
-                      <td data-label="Breed" className="py-2.5 text-neutral-500 dark:text-neutral-400">
+                      <td data-label="Breed" className="col-lowpri py-2.5 text-neutral-500 dark:text-neutral-400">
                         {cow.breed}
                       </td>
                       <td data-label="Morning Yield" className="py-2.5 text-right font-semibold text-amber-600 dark:text-amber-400">

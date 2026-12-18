@@ -128,9 +128,9 @@ export const PaymentsPage: React.FC = () => {
                 <th className="pb-3">Payment Date</th>
                 <th className="pb-3">Buyer</th>
                 <th className="pb-3">Payment Channel</th>
-                <th className="pb-3">Transaction Reference</th>
+                <th className="pb-3 col-lowpri">Transaction Reference</th>
                 <th className="pb-3 text-right">Amount Cleared</th>
-                <th className="pb-3">Notes</th>
+                <th className="pb-3 col-lowpri">Notes</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/5 dark:divide-white/5">
@@ -143,13 +143,13 @@ export const PaymentsPage: React.FC = () => {
                       {p.method}
                     </span>
                   </td>
-                  <td data-label="Transaction Reference" className="py-3 font-mono text-neutral-600 dark:text-neutral-300">
+                  <td data-label="Transaction Reference" className="col-lowpri py-3 font-mono text-neutral-600 dark:text-neutral-300">
                     {p.reference_no}
                   </td>
                   <td data-label="Amount Cleared" className="py-3 text-right font-black text-emerald-600 dark:text-emerald-400 text-sm">
                     ₹{p.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </td>
-                  <td data-label="Notes" className="py-3 text-neutral-500 dark:text-neutral-400 italic">
+                  <td data-label="Notes" className="col-lowpri py-3 text-neutral-500 dark:text-neutral-400 italic">
                     {p.notes || '—'}
                   </td>
                 </tr>

@@ -10,7 +10,6 @@ import {
   FileSpreadsheet,
   Settings,
   LogOut,
-  Menu,
   X,
   AlertTriangle,
   RefreshCw,
@@ -89,15 +88,15 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       {/* Mobile Menu Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm xl:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
       {/* Glass Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-dvh w-72 max-w-[88vw] p-3 pl-[max(0.75rem,var(--sal))] pt-[max(0.75rem,var(--sat))] pb-[max(0.75rem,var(--sab))] transition-transform duration-300 ease-in-out shrink-0 ${
-          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        className={`fixed xl:sticky top-0 left-0 z-50 h-dvh w-72 max-w-[88vw] p-3 pl-[max(0.75rem,var(--sal))] pt-[max(0.75rem,var(--sat))] pb-[max(0.75rem,var(--sab))] transition-transform duration-300 ease-in-out shrink-0 ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'
         }`}
       >
         <div className="glass h-full rounded-4xl flex flex-col overflow-hidden">
@@ -121,7 +120,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             <button
               onClick={() => setMobileMenuOpen(false)}
               aria-label="Close menu"
-              className="lg:hidden w-11 h-11 -mr-2 flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+              className="xl:hidden w-11 h-11 -mr-2 flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
             >
               <X size={20} />
             </button>
@@ -213,23 +212,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </aside>
 
       {/* Main Content Area */}
-      <main className="relative z-10 flex-1 flex flex-col min-w-0 overflow-y-auto pb-[calc(var(--bottom-nav-h)+var(--sab))] lg:pb-0">
-        <Topbar />
-        {/* Mobile Header Toggle */}
-        <div className="lg:hidden px-4 py-2 flex items-center justify-between border-b border-black/5 dark:border-white/10 glass">
-          <div className="flex items-center gap-2">
-            <img src="/ruvessan-logo.png" alt="Ruvessan logo" className="w-9 h-9 object-contain" />
-            <span className="text-sm font-bold text-neutral-900 dark:text-white">DairyTrack</span>
-          </div>
-          <button
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open menu"
-            className="w-11 h-11 flex items-center justify-center rounded-xl glass text-neutral-700 dark:text-neutral-200"
-          >
-            <Menu size={20} />
-          </button>
-        </div>
-
+      <main className="relative z-10 flex-1 flex flex-col min-w-0 overflow-y-auto pb-[calc(var(--bottom-nav-h)+var(--sab))] xl:pb-0">
+        <Topbar onOpenMenu={() => setMobileMenuOpen(true)} />
         <div className="p-4 pl-[max(1rem,var(--sal))] pr-[max(1rem,var(--sar))] sm:p-6 lg:p-8 flex-1 max-w-7xl w-full mx-auto space-y-6">
           {isError && (
             <div className="p-4 rounded-2xl glass border border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
@@ -264,8 +248,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       {/* Mobile bottom tab bar */}
       <nav
         aria-label="Primary"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-topbar border-t border-black/5 dark:border-white/10 border-b-0 grid grid-cols-5 pb-[var(--sab)] pl-[var(--sal)] pr-[var(--sar)]"
-        style={{ height: 'calc(var(--bottom-nav-h) + var(--sab))' }}
+        className="app-bottom-nav xl:hidden fixed bottom-0 inset-x-0 z-40 glass-topbar border-t border-black/5 dark:border-white/10 border-b-0 grid grid-cols-5 pb-[var(--sab)] pl-[var(--sal)] pr-[var(--sar)]"
+        style={{ minHeight: 'calc(var(--bottom-nav-h) + var(--sab))' }}
       >
         {tabs.map(t => {
           const Icon = t.icon
@@ -274,24 +258,26 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               key={t.to}
               to={t.to}
               end={t.end}
+              aria-label={t.label}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+                `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-semibold transition-colors ${
                   isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-500 dark:text-neutral-400'
                 }`
               }
             >
               <Icon size={22} />
-              <span>{t.label}</span>
+              <span className="nav-label text-center leading-tight">{t.label}</span>
             </NavLink>
           )
         })}
         <button
           type="button"
+          aria-label="More"
           onClick={() => setMobileMenuOpen(true)}
-          className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 cursor-pointer"
+          className="flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 cursor-pointer"
         >
           <MoreHorizontal size={22} />
-          <span>More</span>
+          <span className="nav-label text-center leading-tight">More</span>
         </button>
       </nav>
     </div>

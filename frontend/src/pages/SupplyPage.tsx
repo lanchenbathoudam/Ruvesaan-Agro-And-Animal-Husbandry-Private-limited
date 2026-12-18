@@ -308,7 +308,7 @@ export const SupplyPage: React.FC = () => {
                 <th className="pb-3 text-right">Volume (Litres)</th>
                 <th className="pb-3 text-right">Applied Rate</th>
                 <th className="pb-3 text-right">Total Billing Value</th>
-                <th className="pb-3 md:pl-6">Dispatch Notes</th>
+                <th className="pb-3 md:pl-6 col-lowpri">Dispatch Notes</th>
                 {canWrite && <th className="pb-3 text-right">Action</th>}
               </tr>
             </thead>
@@ -331,7 +331,7 @@ export const SupplyPage: React.FC = () => {
                   <td data-label="Total Billing Value" className="py-3 text-right font-black text-emerald-600 dark:text-emerald-400">
                     ₹{s.total_amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </td>
-                  <td data-label="Dispatch Notes" className="py-3 md:pl-6 text-neutral-500 dark:text-neutral-400 italic">
+                  <td data-label="Dispatch Notes" className="col-lowpri py-3 md:pl-6 text-neutral-500 dark:text-neutral-400 italic">
                     {s.notes || '—'}
                   </td>
                   {canWrite && (
@@ -436,7 +436,7 @@ export const SupplyPage: React.FC = () => {
             <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Buyer / Cooperative Name</label>
             <input type="text" required value={buyerForm.name} onChange={e => setBuyerForm(p => ({ ...p, name: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Contact Person</label>
               <input type="text" value={buyerForm.contact_person} onChange={e => setBuyerForm(p => ({ ...p, contact_person: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -481,7 +481,7 @@ export const SupplyPage: React.FC = () => {
               {formError}
             </div>
           )}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Rate per Litre (₹)</label>
               <input type="number" step="0.01" min="0.01" required value={rateForm.rate_per_litre} onChange={e => setRateForm(p => ({ ...p, rate_per_litre: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -529,7 +529,7 @@ export const SupplyPage: React.FC = () => {
               {formError}
             </div>
           )}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Dispatch Date</label>
               <input type="date" required value={supplyForm.supply_date} onChange={e => setSupplyForm(p => ({ ...p, supply_date: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />

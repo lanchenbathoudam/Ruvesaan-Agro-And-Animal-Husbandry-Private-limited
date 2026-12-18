@@ -26,11 +26,14 @@ test('whole-herd totals load and save', async ({ page }) => {
 
   await page.goto('/milk-entry')
   await expect(page.getByText('Whole-herd milk total')).toBeVisible()
+  // The page shows one session at a time (default depends on the clock), so pick each explicitly.
+  await page.getByRole('button', { name: 'Morning', exact: true }).click()
   await expect(page.locator('#herd-total-MORNING')).toHaveValue('120.5')
+  await page.getByRole('button', { name: 'Evening', exact: true }).click()
   await expect(page.locator('#herd-total-EVENING')).toHaveValue('')
 
   await page.locator('#herd-total-EVENING').fill('98.25')
-  await page.getByRole('button', { name: 'Save' }).nth(1).click()
+  await page.locator('#herd-total-EVENING').locator('xpath=../..').getByRole('button', { name: 'Save' }).click()
   await expect(page.getByText('Evening total saved: 98.25 L.')).toBeVisible()
   expect(posted).toMatchObject({ session: 'EVENING', measured_total_litres: '98.25' })
   await expect(page.getByText('Day total (morning + evening)')).toBeVisible()
@@ -54,6 +57,7 @@ test('no NaN and fields stay editable when the backend has no total yet', async 
     return route.fulfill({ json: { count: 0, results: [] } })
   })
   await page.goto('/milk-entry')
+  await page.getByRole('button', { name: 'Morning', exact: true }).click()
   const morning = page.locator('#herd-total-MORNING')
   await expect(morning).toHaveValue('')
   await morning.fill('150')

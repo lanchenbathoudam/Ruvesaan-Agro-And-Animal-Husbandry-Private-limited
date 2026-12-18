@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Sun, Moon, ChevronRight, Sunrise, Sunset, Milk } from 'lucide-react'
+import { Sun, Moon, ChevronRight, Sunrise, Sunset, Menu } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { useAuth } from '../context/AuthContext'
 
@@ -20,7 +20,7 @@ const PAGE_TITLES: Record<string, string> = {
   settings: 'Farm Settings & Sync',
 }
 
-export const Topbar: React.FC = () => {
+export const Topbar: React.FC<{ onOpenMenu?: () => void }> = ({ onOpenMenu }) => {
   const { theme, toggleTheme } = useTheme()
   const { user } = useAuth()
   const location = useLocation()
@@ -38,16 +38,17 @@ export const Topbar: React.FC = () => {
   const isMorning = currentHour < 14
 
   return (
-    <div className="sticky top-0 z-30 glass-topbar px-4 sm:px-8 py-2.5 sm:py-3.5 pt-[max(0.625rem,var(--sat))] pl-[max(1rem,var(--sal))] pr-[max(1rem,var(--sar))] flex items-center justify-between gap-4">
+    <div className="app-topbar sticky top-0 z-30 glass-topbar px-3 sm:px-8 py-[5px] sm:py-3.5 pt-[max(0.3125rem,var(--sat))] pl-[max(0.75rem,var(--sal))] pr-[max(0.75rem,var(--sar))] flex items-center justify-between gap-3">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 min-w-0 text-sm">
+        <img src="/ruvessan-logo.png" alt="" width={32} height={32} className="w-8 h-8 object-contain shrink-0 xl:hidden" />
         <span className="text-neutral-400 dark:text-neutral-500 font-medium hidden sm:inline">DairyTrack</span>
         <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 shrink-0 hidden sm:inline" />
         <span className="font-semibold text-neutral-900 dark:text-white truncate">{title}</span>
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-2.5 shrink-0">
+      <div className="flex items-center gap-2 shrink-0">
         {/* Session Indicator Pill */}
         <span className="glass-pill font-tele hidden sm:inline-flex items-center gap-2 text-sm font-semibold px-3 py-1 text-emerald-700 dark:text-emerald-300 border-emerald-500/25">
           <span className="live-dot" />
@@ -77,6 +78,17 @@ export const Topbar: React.FC = () => {
         >
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
         </button>
+
+        {/* Menu button (drawer) below xl */}
+        {onOpenMenu && (
+          <button
+            onClick={onOpenMenu}
+            aria-label="Open menu"
+            className="xl:hidden glass-pill glass-interactive flex items-center justify-center w-11 h-11 text-neutral-700 dark:text-neutral-200 cursor-pointer"
+          >
+            <Menu size={18} />
+          </button>
+        )}
       </div>
     </div>
   )

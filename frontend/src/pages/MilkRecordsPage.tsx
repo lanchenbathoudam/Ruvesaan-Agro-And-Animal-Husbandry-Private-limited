@@ -348,8 +348,8 @@ export const MilkRecordsPage: React.FC = () => {
                 <th className="pb-3">Cow Code</th>
                 <th className="pb-3">Cow Name</th>
                 <th className="pb-3 text-right">Yield (Litres)</th>
-                <th className="pb-3">Notes</th>
-                <th className="pb-3 text-right">Recorded By</th>
+                <th className="pb-3 col-lowpri">Notes</th>
+                <th className="pb-3 text-right col-lowpri">Recorded By</th>
                 {canWrite && <th className="pb-3 text-right">Action</th>}
               </tr>
             </thead>
@@ -388,10 +388,10 @@ export const MilkRecordsPage: React.FC = () => {
                       </span>
                     )}
                   </td>
-                  <td data-label="Notes" className="py-3 text-neutral-500 dark:text-neutral-400 italic max-w-[180px] truncate">
+                  <td data-label="Notes" className="col-lowpri py-3 text-neutral-500 dark:text-neutral-400 italic max-w-[180px] truncate">
                     {r.notes || '—'}
                   </td>
-                  <td data-label="Recorded By" className="py-3 text-right text-neutral-400">
+                  <td data-label="Recorded By" className="col-lowpri py-3 text-right text-neutral-400">
                     {r.entered_by || 'Staff'}
                   </td>
                   {canWrite && (

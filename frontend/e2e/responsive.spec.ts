@@ -23,7 +23,15 @@ for (const theme of THEMES) {
         await expect(page.locator('main')).toContainText(/\S{3,}/)
         expect(new URL(page.url()).pathname).toBe(path)
 
-        await page.screenshot({ path: `e2e/screenshots/${info.project.name}/${theme}-${slug(path)}.png`, fullPage: true, animations: 'disabled' })
+        // Chromium cannot take screenshots over 32767px tall (a long stacked-card list on a phone),
+        // so for very tall pages capture the top of the page only.
+        // The limit is in device pixels, so multiply by the pixel ratio (iPhone 14 renders at 3x).
+        const fullHeight = await page.evaluate(() => document.documentElement.scrollHeight * window.devicePixelRatio)
+        await page.screenshot({
+          path: `e2e/screenshots/${info.project.name}/${theme}-${slug(path)}.png`,
+          fullPage: fullHeight <= 30000,
+          animations: 'disabled',
+        })
 
         const { pageOverflow, hits } = await findOverflow(page)
         expect.soft(hits, `elements sticking out past the screen edge:\n${JSON.stringify(hits, null, 2)}`).toEqual([])
@@ -53,7 +61,7 @@ test.describe('navigation', () => {
     const expected: [string, string][] = [
       ['/store', 'Farm Store'], ['/expenses', 'Expenses'], ['/assistant', 'AI Assistant'],
     ]
-    const desktopSidebar = (viewport?.width ?? 0) >= 1024
+    const desktopSidebar = (viewport?.width ?? 0) >= 1280
     for (const [href, label] of expected) {
       if (!desktopSidebar) {
         await page.getByRole('button', { name: 'More' }).or(page.getByRole('button', { name: 'Open menu' })).first().click()
@@ -69,12 +77,12 @@ test.describe('navigation', () => {
     await seed(page, 'light')
     await page.goto('/')
     const nav = page.getByRole('navigation', { name: 'Primary' })
-    if ((viewport?.width ?? 0) < 1024) await expect(nav).toBeVisible()
+    if ((viewport?.width ?? 0) < 1280) await expect(nav).toBeVisible()
     else await expect(nav).toBeHidden()
   })
 
   test('drawer locks scroll and closes on navigation', async ({ page, viewport }) => {
-    test.skip((viewport?.width ?? 0) >= 1024, 'drawer only exists below the desktop breakpoint')
+    test.skip((viewport?.width ?? 0) >= 1280, 'drawer only exists below the desktop breakpoint')
     await seed(page, 'light')
     await page.goto('/')
     await page.getByRole('button', { name: 'More' }).click()

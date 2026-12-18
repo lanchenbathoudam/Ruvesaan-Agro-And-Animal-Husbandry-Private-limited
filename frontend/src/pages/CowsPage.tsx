@@ -221,7 +221,7 @@ export const CowsPage: React.FC = () => {
           size="sm"
         />
 
-        <div className="relative min-w-[240px]">
+        <div className="relative w-full sm:w-60 min-w-0">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
           <input
             type="text"
@@ -353,7 +353,7 @@ export const CowsPage: React.FC = () => {
               className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Breed</label>
               <select
@@ -433,7 +433,7 @@ export const CowsPage: React.FC = () => {
               {formError}
             </div>
           )}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Ear Tag Code</label>
               <input
@@ -455,7 +455,7 @@ export const CowsPage: React.FC = () => {
               />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Breed</label>
               <input
@@ -553,7 +553,7 @@ export const CowsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label className="block text-[10px] font-bold text-neutral-400 uppercase mb-1">From Date</label>
               <input

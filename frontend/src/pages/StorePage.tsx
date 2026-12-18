@@ -390,7 +390,7 @@ export const StorePage: React.FC = () => {
                 <tr className="border-b border-black/5 dark:border-white/10 text-neutral-400 font-medium">
                   <th className="pb-3">Date</th>
                   <th className="pb-3">Product</th>
-                  <th className="pb-3">Customer</th>
+                  <th className="pb-3 col-lowpri">Customer</th>
                   <th className="pb-3 text-right">Qty</th>
                   <th className="pb-3 text-right">Rate</th>
                   <th className="pb-3 text-right">Total</th>
@@ -409,7 +409,7 @@ export const StorePage: React.FC = () => {
                   <tr key={s.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
                     <td data-label="Date" className="py-3 font-semibold text-neutral-900 dark:text-white">{s.sale_date}</td>
                     <td data-label="Product" className="py-3 text-neutral-800 dark:text-neutral-200">{s.product_name}</td>
-                    <td data-label="Customer" className="py-3 text-neutral-600 dark:text-neutral-300">
+                    <td data-label="Customer" className="col-lowpri py-3 text-neutral-600 dark:text-neutral-300">
                       {s.customer_name || '—'}
                       {s.customer_phone && <span className="block text-[10px] text-neutral-400">{s.customer_phone}</span>}
                     </td>
@@ -521,7 +521,7 @@ export const StorePage: React.FC = () => {
             <label className={labelCls}>Product name</label>
             <input required value={pForm.name} onChange={e => setPForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Cow dung (gobar)" className={inputCls} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={labelCls}>Price (₹)</label>
               <input required type="number" step="0.01" min="0.01" value={pForm.unit_price} onChange={e => setPForm(f => ({ ...f, unit_price: e.target.value }))} className={inputCls} />
@@ -599,7 +599,7 @@ export const StorePage: React.FC = () => {
               ))}
             </select>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className={labelCls}>Date</label>
               <input required type="date" value={sDate} onChange={e => setSDate(e.target.value)} className={inputCls} />
@@ -617,7 +617,7 @@ export const StorePage: React.FC = () => {
             <span className="font-semibold text-neutral-700 dark:text-neutral-200">Total</span>
             <span className="text-lg font-black text-emerald-700 dark:text-emerald-300">{inr(saleTotal, 2)}</span>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={labelCls}>Customer</label>
               <input value={sCustomer} onChange={e => setSCustomer(e.target.value)} placeholder="Name" className={inputCls} />
@@ -627,7 +627,7 @@ export const StorePage: React.FC = () => {
               <input value={sPhone} onChange={e => setSPhone(e.target.value)} className={inputCls} />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={labelCls}>Payment</label>
               <select value={sStatus} onChange={e => setSStatus(e.target.value as PaymentStatus)} className={inputCls}>
