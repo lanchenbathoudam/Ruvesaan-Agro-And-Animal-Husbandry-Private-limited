@@ -85,9 +85,6 @@ export const Dashboard: React.FC = () => {
           <h2 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-white">
             Farm Operations Control
           </h2>
-          <p className="subtitle text-sm sm:text-base text-neutral-700 dark:text-neutral-400 mt-0.5">
-            Real-time dairy telemetry for {cows.length} cows · Collection date: {latestDate}
-          </p>
         </div>
         <div className="flex items-center gap-2.5">
           <Link
@@ -174,9 +171,6 @@ export const Dashboard: React.FC = () => {
               <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
                 7-Day Production Curve (Litres)
               </h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Session comparison between morning and evening milking
-              </p>
             </div>
             <div className="flex items-center gap-3 text-xs font-semibold">
               <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
