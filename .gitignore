@@ -55,3 +55,11 @@ Thumbs.db
 
 frontend/test-results
 frontend/e2e/screenshots
+
+# Editor / backup files
+*.bak
+
+# Playwright output
+frontend/e2e/screenshots/
+frontend/test-results/
+frontend/playwright-report/

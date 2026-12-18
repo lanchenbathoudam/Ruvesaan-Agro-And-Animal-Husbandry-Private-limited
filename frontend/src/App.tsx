@@ -16,6 +16,9 @@ import PaymentsPage from './pages/PaymentsPage'
 import ReportsPage from './pages/ReportsPage'
 import SettingsPage from './pages/SettingsPage'
 import AssistantPage from './pages/AssistantPage'
+import StorePage from './pages/StorePage'
+import ExpensesPage from './pages/ExpensesPage'
+import ExpenseInsightsPage from './pages/ExpenseInsightsPage'
 import LoginPage from './pages/LoginPage'
 
 const queryClient = new QueryClient({
@@ -115,6 +118,30 @@ export const App: React.FC = () => {
                   element={
                     <ProtectedLayout>
                       <ReportsPage />
+                    </ProtectedLayout>
+                  }
+                />
+                <Route
+                  path="/store"
+                  element={
+                    <ProtectedLayout>
+                      <StorePage />
+                    </ProtectedLayout>
+                  }
+                />
+                <Route
+                  path="/expenses"
+                  element={
+                    <ProtectedLayout>
+                      <ExpensesPage />
+                    </ProtectedLayout>
+                  }
+                />
+                <Route
+                  path="/expenses/ai"
+                  element={
+                    <ProtectedLayout>
+                      <ExpenseInsightsPage />
                     </ProtectedLayout>
                   }
                 />

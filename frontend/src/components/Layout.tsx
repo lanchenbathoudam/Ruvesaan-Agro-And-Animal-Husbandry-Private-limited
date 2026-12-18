@@ -16,6 +16,8 @@ import {
   RefreshCw,
   MoreHorizontal,
   Sparkles,
+  Store,
+  Receipt,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useFarm } from '../context/FarmContext'
@@ -67,6 +69,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     { to: '/analytics', label: 'Analytics', icon: LineChart },
     { to: '/supply', label: 'Wholesale Supply', icon: Truck },
     { to: '/payments', label: 'Payments Ledger', icon: Wallet },
+    { to: '/store', label: 'Farm Store', icon: Store },
+    { to: '/expenses', label: 'Expenses', icon: Receipt },
     { to: '/reports', label: 'Reports', icon: FileSpreadsheet },
     { to: '/assistant', label: 'AI Assistant', icon: Sparkles, badge: 'AI' },
     { to: '/settings', label: 'Settings', icon: Settings },

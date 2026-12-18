@@ -13,6 +13,9 @@ const PAGE_TITLES: Record<string, string> = {
   analytics: 'Production Trends & Yields',
   supply: 'Wholesale Buyer Dispatch',
   payments: 'Financial Ledger & Payments',
+  store: 'Farm Store & Sales',
+  expenses: 'Farm Expenses',
+  assistant: 'Farm AI Assistant',
   reports: 'Farm Performance Reports',
   settings: 'Farm Settings & Sync',
 }

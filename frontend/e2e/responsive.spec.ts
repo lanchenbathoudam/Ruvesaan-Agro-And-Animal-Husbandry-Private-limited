@@ -1,62 +1,80 @@
-import { test, expect, Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
+import { seed } from './fixtures/mockApi'
+import { findOverflow } from './helpers'
 
-const WIDTHS = [360, 390, 768, 1024, 1440]
-const PAGES = ['/', '/cows', '/milk-entry', '/records', '/analytics', '/supply', '/payments', '/reports', '/settings']
+const PAGES = [
+  '/', '/cows', '/milk-entry', '/records', '/analytics', '/supply', '/payments',
+  '/store', '/expenses', '/expenses/ai', '/reports', '/assistant', '/settings',
+]
 const THEMES = ['light', 'dark'] as const
 
-const USER = { id: 1, username: 'admin', first_name: 'Farm', last_name: 'Admin', role: 'ADMIN' }
+const slug = (path: string) => (path === '/' ? 'home' : path.replace(/^\//, '').replace(/\//g, '-'))
 
-// Seed a session and stub the API so the suite runs without the Django backend.
-// Replace the empty-list fallback with fixtures (see e2e/fixtures/mockData.ts) for fuller screenshots.
-async function seed(page: Page, theme: 'light' | 'dark') {
-  await page.addInitScript(([user, t]) => {
-    localStorage.setItem('dairytrack_access_token', 'test')
-    localStorage.setItem('dairytrack_refresh_token', 'test')
-    localStorage.setItem('dairytrack_user', JSON.stringify(user))
-    localStorage.setItem('theme', t as string)
-    localStorage.setItem('dairytrack_theme', t as string)
-    document.documentElement.classList.toggle('dark', t === 'dark')
-  }, [USER, theme] as const)
-  await page.route('**/api/**', route => {
-    const url = route.request().url()
-    if (url.includes('/auth/me')) return route.fulfill({ json: USER })
-    return route.fulfill({ json: { count: 0, results: [] } })
+// Each Playwright project (see playwright.config.ts) is a device size, so
+// this one spec runs on every phone, tablet and desktop we care about.
+for (const theme of THEMES) {
+  test.describe(`${theme} theme`, () => {
+    for (const path of PAGES) {
+      test(`${path} fits the screen`, async ({ page }, info) => {
+        await seed(page, theme)
+        await page.goto(path)
+        await page.waitForLoadState('networkidle')
+        // Landed on the page, not bounced to login or a blank shell.
+        await expect(page.locator('main')).toContainText(/\S{3,}/)
+        expect(new URL(page.url()).pathname).toBe(path)
+
+        await page.screenshot({ path: `e2e/screenshots/${info.project.name}/${theme}-${slug(path)}.png`, fullPage: true, animations: 'disabled' })
+
+        const { pageOverflow, hits } = await findOverflow(page)
+        expect.soft(hits, `elements sticking out past the screen edge:\n${JSON.stringify(hits, null, 2)}`).toEqual([])
+        expect(pageOverflow, 'page scrolls horizontally').toBeLessThanOrEqual(0)
+      })
+    }
   })
 }
 
-for (const theme of THEMES) {
-  for (const width of WIDTHS) {
-    test.describe(`${theme} @ ${width}px`, () => {
-      test.use({ viewport: { width, height: 800 } })
-      for (const path of PAGES) {
-        test(`${path} has no horizontal scroll`, async ({ page }) => {
-          await seed(page, theme)
-          await page.goto(path)
-          await page.waitForLoadState('networkidle')
-          const overflow = await page.evaluate(
-            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          )
-          await page.screenshot({
-            path: `e2e/screenshots/${theme}-${width}${path === '/' ? '-home' : path.replace('/', '-')}.png`,
-            fullPage: true,
-          })
-          expect(overflow, 'page scrolls horizontally').toBeLessThanOrEqual(0)
-        })
-      }
+test.describe('empty data', () => {
+  for (const path of PAGES) {
+    test(`${path} fits the screen with no data`, async ({ page }) => {
+      await seed(page, 'light', { empty: true })
+      await page.goto(path)
+      await page.waitForLoadState('networkidle')
+      const { pageOverflow, hits } = await findOverflow(page)
+      expect.soft(hits, JSON.stringify(hits, null, 2)).toEqual([])
+      expect(pageOverflow).toBeLessThanOrEqual(0)
     })
   }
-}
+})
 
-test.describe('phone shell', () => {
-  test.use({ viewport: { width: 390, height: 800 } })
-  test('bottom tab bar visible on phones, hidden on desktop', async ({ page }) => {
+test.describe('navigation', () => {
+  test('every page is reachable from the menu', async ({ page, isMobile, viewport }) => {
     await seed(page, 'light')
     await page.goto('/')
-    await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible()
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await expect(page.getByRole('navigation', { name: 'Primary' })).toBeHidden()
+    const expected: [string, string][] = [
+      ['/store', 'Farm Store'], ['/expenses', 'Expenses'], ['/assistant', 'AI Assistant'],
+    ]
+    const desktopSidebar = (viewport?.width ?? 0) >= 1024
+    for (const [href, label] of expected) {
+      if (!desktopSidebar) {
+        await page.getByRole('button', { name: 'More' }).or(page.getByRole('button', { name: 'Open menu' })).first().click()
+      }
+      await page.locator(`aside a[href="${href}"]`).first().click()
+      await expect(page).toHaveURL(new RegExp(`${href}$`))
+      await expect(page.locator('main')).toContainText(label.split(' ')[0], { ignoreCase: true })
+    }
+    void isMobile
   })
-  test('drawer locks scroll and closes on navigation', async ({ page }) => {
+
+  test('bottom tab bar shows on small screens and hides on large', async ({ page, viewport }) => {
+    await seed(page, 'light')
+    await page.goto('/')
+    const nav = page.getByRole('navigation', { name: 'Primary' })
+    if ((viewport?.width ?? 0) < 1024) await expect(nav).toBeVisible()
+    else await expect(nav).toBeHidden()
+  })
+
+  test('drawer locks scroll and closes on navigation', async ({ page, viewport }) => {
+    test.skip((viewport?.width ?? 0) >= 1024, 'drawer only exists below the desktop breakpoint')
     await seed(page, 'light')
     await page.goto('/')
     await page.getByRole('button', { name: 'More' }).click()
