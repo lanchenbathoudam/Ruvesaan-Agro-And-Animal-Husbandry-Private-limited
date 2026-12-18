@@ -56,6 +56,7 @@ def api_root(request):
                 "summary": "/api/reports/summary/",
             },
             "audit": "/api/audit/",
+            "assistant": "/api/assistant/chat/",
         }
     })
 
@@ -70,4 +71,5 @@ urlpatterns = [
     path('api/analytics/', include('apps.analytics.urls')),
     path('api/reports/', include('apps.reports.urls')),
     path('api/audit/', include('apps.audit.urls')),
+    path('api/assistant/', include('apps.assistant.urls')),
 ]

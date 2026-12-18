@@ -12,15 +12,16 @@ import {
   LogOut,
   Menu,
   X,
-  Sparkles,
   AlertTriangle,
   RefreshCw,
   MoreHorizontal,
+  Sparkles,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useFarm } from '../context/FarmContext'
 import AmbientBackground from './AmbientBackground'
 import Topbar from './Topbar'
+import CowIcon from './CowIcon'
 
 interface NavItem {
   to: string
@@ -53,20 +54,21 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
   const tabs = [
     { to: '/', label: 'Home', icon: LayoutDashboard, end: true },
-    { to: '/milk-entry', label: 'Milk', icon: Sparkles },
-    { to: '/cows', label: 'Cows', icon: Milk },
+    { to: '/milk-entry', label: 'Milk', icon: Milk },
+    { to: '/cows', label: 'Cows', icon: CowIcon },
     { to: '/records', label: 'Records', icon: ClipboardList },
   ]
 
   const navItems: NavItem[] = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/cows', label: 'Cows Register', icon: Milk, badge: cows.length > 0 ? String(cows.length) : undefined },
-    { to: '/milk-entry', label: 'Milking Session', icon: Sparkles, badge: 'New' },
+    { to: '/cows', label: 'Cows Register', icon: CowIcon, badge: cows.length > 0 ? String(cows.length) : undefined },
+    { to: '/milk-entry', label: 'Milking Session', icon: Milk, badge: 'New' },
     { to: '/records', label: 'Milk Records', icon: ClipboardList },
     { to: '/analytics', label: 'Analytics', icon: LineChart },
     { to: '/supply', label: 'Wholesale Supply', icon: Truck },
     { to: '/payments', label: 'Payments Ledger', icon: Wallet },
     { to: '/reports', label: 'Reports', icon: FileSpreadsheet },
+    { to: '/assistant', label: 'AI Assistant', icon: Sparkles, badge: 'AI' },
     { to: '/settings', label: 'Settings', icon: Settings },
   ]
 
@@ -136,7 +138,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             >
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-emerald-500 text-white shadow-sm">
-                  <Sparkles size={18} />
+                  <Milk size={18} />
                 </div>
                 <span className="text-sm font-semibold">Record Milking</span>
               </div>

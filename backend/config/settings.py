@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     'apps.analytics',
     'apps.reports',
     'apps.audit',
+    'apps.assistant',
 ]
 
 MIDDLEWARE = [
@@ -157,6 +158,7 @@ REST_FRAMEWORK = {
         'anon': os.getenv('DRF_THROTTLE_ANON', '20/min'),
         'user': os.getenv('DRF_THROTTLE_USER', '300/min'),
         'login': os.getenv('DRF_THROTTLE_LOGIN', '5/min'),
+        'assistant': os.getenv('DRF_THROTTLE_ASSISTANT', '20/min'),
     },
     'DEFAULT_FILTER_BACKENDS': (
         'django_filters.rest_framework.DjangoFilterBackend',
