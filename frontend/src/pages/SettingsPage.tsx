@@ -50,7 +50,7 @@ export const SettingsPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <h3 className="text-base font-bold text-neutral-900 dark:text-white truncate">{fullName}</h3>
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+            <span className="inline-flex items-center gap-1 text-mini font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
               <ShieldCheck size={12} /> {roleLabel}
             </span>
           </div>
@@ -58,19 +58,19 @@ export const SettingsPage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
-            <span className="text-neutral-400 block text-[10px] uppercase font-medium">Username</span>
+            <span className="text-neutral-400 block text-micro uppercase font-medium">Username</span>
             <span className="font-semibold text-neutral-900 dark:text-white break-all">{user?.username}</span>
           </div>
           <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
-            <span className="text-neutral-400 block text-[10px] uppercase font-medium">Email</span>
+            <span className="text-neutral-400 block text-micro uppercase font-medium">Email</span>
             <span className="font-semibold text-neutral-900 dark:text-white break-all">{user?.email || 'Not provided'}</span>
           </div>
           <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
-            <span className="text-neutral-400 block text-[10px] uppercase font-medium">Role</span>
+            <span className="text-neutral-400 block text-micro uppercase font-medium">Role</span>
             <span className="font-semibold text-neutral-900 dark:text-white break-all">{user?.role}</span>
           </div>
           <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
-            <span className="text-neutral-400 block text-[10px] uppercase font-medium">Account ID</span>
+            <span className="text-neutral-400 block text-micro uppercase font-medium">Account ID</span>
             <span className="font-semibold text-neutral-900 dark:text-white break-all">{user?.id}</span>
           </div>
         </div>

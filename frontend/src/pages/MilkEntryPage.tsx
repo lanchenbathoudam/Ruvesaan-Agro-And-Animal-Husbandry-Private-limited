@@ -186,7 +186,7 @@ export const MilkEntryPage: React.FC = () => {
       <div className={`glass rounded-3xl p-5 grid grid-cols-1 gap-4 items-center ${showPerCow ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
         {/* Date Selector */}
         <div>
-          <label className="block text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+          <label className="block text-mini font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
             <Calendar size={13} />
             Milking Date
           </label>
@@ -200,7 +200,7 @@ export const MilkEntryPage: React.FC = () => {
 
         {/* Session Toggle */}
         <div>
-          <label className="block text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5">
+          <label className="block text-mini font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5">
             Milking Session
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -235,13 +235,13 @@ export const MilkEntryPage: React.FC = () => {
           <>
         {/* Live Running Total Badge */}
         <div className="flex flex-col justify-center items-start md:items-end p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+          <span className="text-micro font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
             Session Total / Daily Projected
           </span>
           <span className="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-300">
             {liveTotalLitres.toFixed(1)} <span className="text-xs font-semibold">/ {dailyProjectedTotal.toFixed(1)} L</span>
           </span>
-          <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
+          <span className="text-mini text-neutral-500 dark:text-neutral-400">
             {enteredCount} logged · <span className={missingCount > 0 ? 'text-amber-600 dark:text-amber-400 font-semibold' : ''}>{missingCount} missing</span>
           </span>
         </div>
@@ -315,20 +315,20 @@ export const MilkEntryPage: React.FC = () => {
                     <h4 className="text-xs font-bold text-neutral-900 dark:text-white">
                       {cow.display_name}
                     </h4>
-                    <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono">
+                    <span className="text-micro text-neutral-500 dark:text-neutral-400 font-mono">
                       {cow.cow_code} · {cow.breed.split(' ')[0]}
                     </span>
                   </div>
                   {isBlank ? (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                    <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
                       Missing
                     </span>
                   ) : isZero ? (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-500/15 text-neutral-600 dark:text-neutral-300">
+                    <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-neutral-500/15 text-neutral-600 dark:text-neutral-300">
                       Zero (0 L)
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                    <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                       Logged
                     </span>
                   )}
@@ -353,19 +353,19 @@ export const MilkEntryPage: React.FC = () => {
                     title="Record explicit 0.00 L yield"
                     aria-label="Record explicit 0.00 litre yield"
                     onClick={() => handleInputChange(cow.id, '0')}
-                    className="min-h-12 min-w-12 px-2.5 py-2 rounded-xl glass hover:bg-neutral-500/15 text-[11px] font-bold text-neutral-600 dark:text-neutral-300 cursor-pointer shrink-0"
+                    className="min-h-12 min-w-12 px-2.5 py-2 rounded-xl glass hover:bg-neutral-500/15 text-mini font-bold text-neutral-600 dark:text-neutral-300 cursor-pointer shrink-0"
                   >
                     0 L
                   </button>
                 </div>
 
                 {isOverMax && (
-                  <span className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-1">
+                  <span className="text-micro text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-1">
                     <AlertCircle size={11} /> Exceeds max limit ({limits.max_session_litres} L)
                   </span>
                 )}
                 {isHighWarning && (
-                  <span className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
+                  <span className="text-micro text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
                     <AlertCircle size={11} /> Above high-yield threshold ({limits.warning_session_litres} L)
                   </span>
                 )}

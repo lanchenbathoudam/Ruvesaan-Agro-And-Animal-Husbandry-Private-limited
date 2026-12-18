@@ -83,6 +83,12 @@ body {
   background-attachment: fixed;
 }
 
+
+/* ---------- Small-text utilities (Phase 4.3) ----------
+   Never below 12px on phones; the original compact sizes return from sm (640px). */
+@utility text-micro { font-size: 0.75rem; @media (min-width: 640px) { font-size: 0.625rem; } }
+@utility text-mini  { font-size: 0.75rem; @media (min-width: 640px) { font-size: 0.6875rem; } }
+
 /* ---------- Typography ---------- */
 h1, h2, h3 {
   font-family: 'Cinzel', 'Times New Roman', serif;
@@ -449,7 +455,7 @@ select, option {
   }
   .stack-table td::before {
     content: attr(data-label); flex-shrink: 0; text-align: left;
-    font-size: 0.7rem; font-weight: 600; color: #64748b;
+    font-size: 0.75rem; font-weight: 600; color: #64748b;
   }
 }
 

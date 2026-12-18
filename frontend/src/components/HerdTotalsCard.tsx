@@ -120,7 +120,7 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved, s
                   Save
                 </button>
               </div>
-              <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+              <p className="text-mini text-neutral-500 dark:text-neutral-400">
                 {perCow > 0
                   ? <>Per-cow entries (optional): <span className="font-semibold">{perCow.toFixed(2)} L</span>
                       {diff !== null && Math.abs(diff) >= 0.005 && (

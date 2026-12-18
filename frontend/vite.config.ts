@@ -8,6 +8,19 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  build: {
+    // Phase 4.1: Tailwind v4 needs Safari 16.4+, Chrome 111+, Firefox 128+; target the same floor.
+    target: ['es2022', 'chrome111', 'safari16', 'firefox128'],
+    rollupOptions: {
+      output: {
+        // Charts are the heaviest dependency; keep them out of the first-load bundle.
+        manualChunks: {
+          charts: ['recharts'],
+          vendor: ['react', 'react-dom', 'react-router-dom', '@tanstack/react-query'],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {

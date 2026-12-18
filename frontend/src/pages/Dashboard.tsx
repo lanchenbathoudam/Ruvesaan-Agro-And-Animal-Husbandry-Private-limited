@@ -234,7 +234,7 @@ export const Dashboard: React.FC = () => {
           {/* Top Producing Cow Card */}
           <div className="glass rounded-3xl p-5 relative overflow-hidden">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+              <span className="text-mini font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                 Top Performer Today
               </span>
               <Award className="text-amber-500" size={18} />
@@ -256,7 +256,7 @@ export const Dashboard: React.FC = () => {
                     <span className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">
                       {topCow.total.toFixed(1)} L
                     </span>
-                    <span className="text-[11px] text-neutral-400">combined day yield</span>
+                    <span className="text-mini text-neutral-400">combined day yield</span>
                   </div>
                 </div>
               </div>

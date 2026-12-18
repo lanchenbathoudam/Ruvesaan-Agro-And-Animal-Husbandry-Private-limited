@@ -219,7 +219,7 @@ export const SupplyPage: React.FC = () => {
               <span>Designated Wholesale Buyer</span>
             </div>
             {canWrite && (
-              <button type="button" onClick={openBuyerEdit} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
+              <button type="button" onClick={openBuyerEdit} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass text-mini font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
                 <Pencil size={12} /> Edit
               </button>
             )}
@@ -254,7 +254,7 @@ export const SupplyPage: React.FC = () => {
               <span>Active Contract Pricing</span>
             </div>
             {isAdmin && (
-              <button type="button" onClick={openRateEdit} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
+              <button type="button" onClick={openRateEdit} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass text-mini font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
                 <Pencil size={12} /> Edit
               </button>
             )}
@@ -278,15 +278,15 @@ export const SupplyPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-2 text-xs pt-1">
             <div className="p-2 rounded-xl bg-black/5 dark:bg-white/5">
-              <span className="text-neutral-400 block text-[10px] uppercase">Produced</span>
+              <span className="text-neutral-400 block text-micro uppercase">Produced</span>
               <span className="font-bold text-neutral-900 dark:text-white">{producedOnLatestDate.toFixed(1)} L</span>
             </div>
             <div className="p-2 rounded-xl bg-black/5 dark:bg-white/5">
-              <span className="text-neutral-400 block text-[10px] uppercase">Supplied</span>
+              <span className="text-neutral-400 block text-micro uppercase">Supplied</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400">{suppliedOnLatestDate.toFixed(1)} L</span>
             </div>
           </div>
-          <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+          <p className="text-mini text-neutral-500 dark:text-neutral-400">
             Farm retention: <span className="font-semibold text-neutral-800 dark:text-neutral-200">{farmRetentionLitres.toFixed(1)} L</span> (home consumption / calf feeding)
           </p>
         </div>
@@ -318,7 +318,7 @@ export const SupplyPage: React.FC = () => {
                   <td data-label="Supply Date" className="py-3 font-semibold text-neutral-900 dark:text-white">{s.supply_date}</td>
                   <td data-label="Buyer" className="py-3 font-medium text-neutral-800 dark:text-neutral-200">{s.buyer_name}</td>
                   <td data-label="Session" className="py-3">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-500/10 text-neutral-600 dark:text-neutral-300">
+                    <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-neutral-500/10 text-neutral-600 dark:text-neutral-300">
                       {s.session}
                     </span>
                   </td>
@@ -336,7 +336,7 @@ export const SupplyPage: React.FC = () => {
                   </td>
                   {canWrite && (
                     <td data-label="Action" className="py-3 text-right">
-                      <button type="button" onClick={() => openSupplyEdit(s)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
+                      <button type="button" onClick={() => openSupplyEdit(s)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass text-mini font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
                         <Pencil size={12} /> Edit
                       </button>
                     </td>
@@ -390,7 +390,7 @@ export const SupplyPage: React.FC = () => {
               className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white font-bold text-sm focus:outline-none"
             />
             {litres && (
-              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-1">
+              <p className="text-mini text-emerald-600 dark:text-emerald-400 font-semibold mt-1">
                 Estimated Value: ₹{(parseFloat(litres) * rate.rate_per_litre).toFixed(2)} (at ₹{rate.rate_per_litre}/L)
               </p>
             )}
@@ -495,7 +495,7 @@ export const SupplyPage: React.FC = () => {
             <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Contract Notes</label>
             <input type="text" value={rateForm.notes} onChange={e => setRateForm(p => ({ ...p, notes: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-          <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+          <p className="text-mini text-neutral-500 dark:text-neutral-400">
             Dispatches already logged keep the rate they were billed at. New dispatches use this rate.
           </p>
           <div className="flex justify-end gap-2.5 pt-2">
@@ -551,7 +551,7 @@ export const SupplyPage: React.FC = () => {
             <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Quantity Handed Over (Litres)</label>
             <input type="number" inputMode="decimal" step="0.01" min="0.01" required value={supplyForm.quantity} onChange={e => setSupplyForm(p => ({ ...p, quantity: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             {editingSupply && supplyForm.quantity && (
-              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-1">
+              <p className="text-mini text-emerald-600 dark:text-emerald-400 font-semibold mt-1">
                 New billing value: ₹{(parseFloat(supplyForm.quantity || '0') * editingSupply.rate_per_litre_applied).toFixed(2)} (at the ₹{editingSupply.rate_per_litre_applied.toFixed(2)}/L this dispatch was billed at)
               </p>
             )}

@@ -108,7 +108,7 @@ export const ReportsPage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div>
-            <label className="block text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               Start Date
             </label>
             <input
@@ -120,7 +120,7 @@ export const ReportsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               End Date
             </label>
             <input
@@ -132,7 +132,7 @@ export const ReportsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               Cow Filter
             </label>
             <select
@@ -150,7 +150,7 @@ export const ReportsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               Session Filter
             </label>
             <select
@@ -201,7 +201,7 @@ export const ReportsPage: React.FC = () => {
       <div className="glass rounded-3xl p-6 sm:p-8 space-y-6 border border-white/60 dark:border-white/10 shadow-xl">
         <div className="flex items-center justify-between border-b border-black/10 dark:border-white/15 pb-4">
           <div>
-            <span className="text-[10px] font-black tracking-widest uppercase text-emerald-600 dark:text-emerald-400">
+            <span className="text-micro font-black tracking-widest uppercase text-emerald-600 dark:text-emerald-400">
               OFFICIAL FARM SUMMARY
             </span>
             <h3 className="text-xl font-black text-neutral-900 dark:text-white">
@@ -213,7 +213,7 @@ export const ReportsPage: React.FC = () => {
           </div>
           <div className="text-right">
             <span className="text-xs font-mono font-bold text-neutral-900 dark:text-white block">DOC-DT-LIVE</span>
-            <span className="text-[10px] text-neutral-400">Server Calculated Metrics</span>
+            <span className="text-micro text-neutral-400">Server Calculated Metrics</span>
           </div>
         </div>
 
@@ -228,25 +228,25 @@ export const ReportsPage: React.FC = () => {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs py-2 border-b border-black/5 dark:border-white/10">
           <div>
-            <span className="text-neutral-400 block text-[10px] uppercase font-bold">Total Produced</span>
+            <span className="text-neutral-400 block text-micro uppercase font-bold">Total Produced</span>
             <span className="text-base font-black text-neutral-900 dark:text-white">
               {prod?.total_litres ?? '0.00'} L
             </span>
           </div>
           <div>
-            <span className="text-neutral-400 block text-[10px] uppercase font-bold">Avg / Producing Cow</span>
+            <span className="text-neutral-400 block text-micro uppercase font-bold">Avg / Producing Cow</span>
             <span className="text-base font-black text-neutral-900 dark:text-white">
               {prod?.avg_per_producing_cow ?? '0.00'} L
             </span>
           </div>
           <div>
-            <span className="text-neutral-400 block text-[10px] uppercase font-bold">Total Supplied</span>
+            <span className="text-neutral-400 block text-micro uppercase font-bold">Total Supplied</span>
             <span className="text-base font-black text-emerald-600 dark:text-emerald-400">
               {wholesale?.total_supplied_litres ?? '0.00'} L
             </span>
           </div>
           <div>
-            <span className="text-neutral-400 block text-[10px] uppercase font-bold">Invoiced Value</span>
+            <span className="text-neutral-400 block text-micro uppercase font-bold">Invoiced Value</span>
             <span className="text-base font-black text-emerald-600 dark:text-emerald-400">
               ₹{Number(wholesale?.total_billed_inr ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </span>

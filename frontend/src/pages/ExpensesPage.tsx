@@ -244,7 +244,7 @@ export const ExpensesPage: React.FC = () => {
                     </select>
                   </div>
                   <input value={d.description} onChange={e => patchDraft(d.key, { description: e.target.value })} className={inputCls} />
-                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-mini">
                     <span className={d.confidence >= 0.5 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}>
                       {Math.round(d.confidence * 100)}% sure about category
                     </span>
@@ -295,12 +295,12 @@ export const ExpensesPage: React.FC = () => {
       {/* Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="glass rounded-3xl p-5 space-y-1">
-          <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">Total spent (selected dates)</span>
+          <span className="text-mini font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">Total spent (selected dates)</span>
           <p className="text-3xl font-black text-neutral-900 dark:text-white">{inr(summary?.total, 2)}</p>
           <p className="text-xs text-neutral-500">{summary?.count ?? 0} expenses</p>
         </div>
         <div className="glass rounded-3xl p-5 lg:col-span-2 space-y-2">
-          <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Where the money went</span>
+          <span className="text-mini font-bold text-neutral-400 uppercase tracking-wider">Where the money went</span>
           {(summary?.by_category ?? []).length === 0 ? (
             <p className="text-xs text-neutral-500">No expenses in this range.</p>
           ) : (
@@ -346,15 +346,15 @@ export const ExpensesPage: React.FC = () => {
                 <tr key={e.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
                   <td data-label="Date" className="py-3 font-semibold text-neutral-900 dark:text-white">{e.expense_date}</td>
                   <td data-label="Category" className="py-3">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">
+                    <span className="px-2.5 py-0.5 rounded-full text-micro font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">
                       {e.category_label}
                     </span>
                   </td>
                   <td data-label="Description" className="py-3 text-neutral-800 dark:text-neutral-200">
                     {e.description}
-                    {e.vendor && <span className="block text-[10px] text-neutral-400">{e.vendor}</span>}
+                    {e.vendor && <span className="block text-micro text-neutral-400">{e.vendor}</span>}
                     {e.ai_categorized && (
-                      <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400">
+                      <span className="inline-flex items-center gap-1 text-micro text-emerald-600 dark:text-emerald-400">
                         <Sparkles size={10} /> AI-categorised
                       </span>
                     )}
@@ -435,7 +435,7 @@ export const ExpensesPage: React.FC = () => {
               ))}
             </select>
             {suggestion && (
-              <p className="mt-1 text-[11px] text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
+              <p className="mt-1 text-mini text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
                 <Sparkles size={11} /> {suggestion}
               </p>
             )}

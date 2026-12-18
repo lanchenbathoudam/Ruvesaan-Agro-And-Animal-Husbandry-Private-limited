@@ -155,25 +155,25 @@ export const CowsPage: React.FC = () => {
     switch (status) {
       case 'ACTIVE':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 text-mini font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
             <ShieldCheck size={12} /> Active Milking
           </span>
         )
       case 'DRY':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+          <span className="inline-flex items-center gap-1 text-mini font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/20">
             <AlertTriangle size={12} /> Dry Period
           </span>
         )
       case 'SICK':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/20">
+          <span className="inline-flex items-center gap-1 text-mini font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/20">
             <HeartPulse size={12} /> Under Treatment
           </span>
         )
       case 'INACTIVE':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-neutral-500/15 text-neutral-600 dark:text-neutral-400 border border-neutral-500/20">
+          <span className="inline-flex items-center gap-1 text-mini font-bold px-2.5 py-0.5 rounded-full bg-neutral-500/15 text-neutral-600 dark:text-neutral-400 border border-neutral-500/20">
             <Ban size={12} /> Inactive
           </span>
         )
@@ -262,21 +262,21 @@ export const CowsPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2 text-xs py-2.5 my-2 border-y border-black/5 dark:border-white/10">
                 <div>
-                  <span className="text-neutral-400 block text-[10px] uppercase font-medium">Breed</span>
+                  <span className="text-neutral-400 block text-micro uppercase font-medium">Breed</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200">{cow.breed}</span>
                 </div>
                 <div>
-                  <span className="text-neutral-400 block text-[10px] uppercase font-medium">Lactation Day</span>
+                  <span className="text-neutral-400 block text-micro uppercase font-medium">Lactation Day</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200">
                     {cow.status === 'ACTIVE' ? `Day ${cow.days_in_lactation || 45}` : 'Resting'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-neutral-400 block text-[10px] uppercase font-medium">Joined Farm</span>
+                  <span className="text-neutral-400 block text-micro uppercase font-medium">Joined Farm</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200">{cow.joined_on}</span>
                 </div>
                 <div>
-                  <span className="text-neutral-400 block text-[10px] uppercase font-medium">Last Recorded Yield</span>
+                  <span className="text-neutral-400 block text-micro uppercase font-medium">Last Recorded Yield</span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400">
                     {cow.last_yield ? `${cow.last_yield} L` : '—'}
                   </span>
@@ -538,17 +538,17 @@ export const CowsPage: React.FC = () => {
         <div className="space-y-4 text-xs">
           <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-black/5 dark:bg-white/5">
             <div>
-              <span className="text-[10px] text-neutral-400 uppercase block">Breed</span>
+              <span className="text-micro text-neutral-400 uppercase block">Breed</span>
               <span className="font-semibold text-neutral-900 dark:text-white">{selectedCowForHistory?.breed}</span>
             </div>
             <div>
-              <span className="text-[10px] text-neutral-400 uppercase block">Weekly Avg</span>
+              <span className="text-micro text-neutral-400 uppercase block">Weekly Avg</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400">
                 {(selectedCowForHistory?.weekly_avg_litres || 0).toFixed(2)} L
               </span>
             </div>
             <div>
-              <span className="text-[10px] text-neutral-400 uppercase block">Records Shown</span>
+              <span className="text-micro text-neutral-400 uppercase block">Records Shown</span>
               <span className="font-bold text-neutral-900 dark:text-white">
                 {cowHistoryQuery.data?.length ?? 0}
               </span>
@@ -557,7 +557,7 @@ export const CowsPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label className="block text-[10px] font-bold text-neutral-400 uppercase mb-1">From Date</label>
+              <label className="block text-micro font-bold text-neutral-400 uppercase mb-1">From Date</label>
               <input
                 type="date"
                 value={historyDateFrom}
@@ -566,7 +566,7 @@ export const CowsPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold text-neutral-400 uppercase mb-1">To Date</label>
+              <label className="block text-micro font-bold text-neutral-400 uppercase mb-1">To Date</label>
               <input
                 type="date"
                 value={historyDateTo}
@@ -593,7 +593,7 @@ export const CowsPage: React.FC = () => {
                     <span className="font-semibold text-neutral-800 dark:text-neutral-200">
                       {item.production_date}
                     </span>
-                    <span className="text-[10px] uppercase text-neutral-400">{item.session}</span>
+                    <span className="text-micro uppercase text-neutral-400">{item.session}</span>
                   </div>
                   <span
                     className={`font-bold ${

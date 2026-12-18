@@ -24,6 +24,7 @@ import AmbientBackground from './AmbientBackground'
 import Topbar from './Topbar'
 import CowIcon from './CowIcon'
 import { useScrollLock } from '../hooks/useScrollLock'
+import OfflineBanner from './OfflineBanner'
 
 interface NavItem {
   to: string
@@ -142,7 +143,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </div>
                 <span className="text-sm font-semibold">Record Milking</span>
               </div>
-              <span className="font-tele inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+              <span className="font-tele inline-flex items-center gap-1.5 text-mini font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300">
                 <span className="live-dot !w-1.5 !h-1.5" />
                 LIVE
               </span>
@@ -211,6 +212,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       {/* Main Content Area */}
       <main className={`relative z-10 flex-1 flex flex-col min-w-0 min-h-0 pb-[calc(var(--bottom-nav-h)+var(--sab))] xl:pb-0 ${isChat ? 'overflow-hidden' : 'overflow-y-auto'}`}>
         <Topbar onOpenMenu={() => setMobileMenuOpen(true)} />
+        <OfflineBanner />
         <div className={`p-4 pl-[max(1rem,var(--sal))] pr-[max(1rem,var(--sar))] sm:p-6 lg:p-8 flex-1 max-w-7xl w-full mx-auto space-y-6 ${isChat ? 'min-h-0 flex flex-col' : ''}`}>
           {isError && (
             <div className="p-4 rounded-2xl glass border border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
@@ -257,7 +259,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               end={t.end}
               aria-label={t.label}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-semibold transition-colors ${
+                `flex flex-col items-center justify-center gap-0.5 py-1 text-mini font-semibold transition-colors ${
                   isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-500 dark:text-neutral-400'
                 }`
               }
@@ -271,7 +273,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           type="button"
           aria-label="More"
           onClick={() => setMobileMenuOpen(true)}
-          className="flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 cursor-pointer"
+          className="flex flex-col items-center justify-center gap-0.5 py-1 text-mini font-semibold text-neutral-500 dark:text-neutral-400 cursor-pointer"
         >
           <MoreHorizontal size={22} />
           <span className="nav-label text-center leading-tight">More</span>

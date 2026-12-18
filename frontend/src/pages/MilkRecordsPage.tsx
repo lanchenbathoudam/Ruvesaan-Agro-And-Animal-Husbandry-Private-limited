@@ -176,7 +176,7 @@ export const MilkRecordsPage: React.FC = () => {
               <h3 className="text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
                 Session Completeness Check ({completenessDate})
               </h3>
-              <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+              <p className="text-mini text-neutral-500 dark:text-neutral-400">
                 Active cows without an entry appear below. Explicit 0.00 L yields are counted as logged.
               </p>
             </div>
@@ -211,9 +211,9 @@ export const MilkRecordsPage: React.FC = () => {
                 </span>
               </div>
               {missingMorning.length === 0 ? (
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400">All active cows recorded.</span>
+                <span className="text-mini text-emerald-600 dark:text-emerald-400">All active cows recorded.</span>
               ) : (
-                <p className="text-[11px] text-neutral-600 dark:text-neutral-300 truncate">
+                <p className="text-mini text-neutral-600 dark:text-neutral-300 truncate">
                   {missingMorning.map(c => `${c.cow_code} (${c.display_name})`).join(', ')}
                 </p>
               )}
@@ -229,9 +229,9 @@ export const MilkRecordsPage: React.FC = () => {
                 </span>
               </div>
               {missingEvening.length === 0 ? (
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400">All active cows recorded.</span>
+                <span className="text-mini text-emerald-600 dark:text-emerald-400">All active cows recorded.</span>
               ) : (
-                <p className="text-[11px] text-neutral-600 dark:text-neutral-300 truncate">
+                <p className="text-mini text-neutral-600 dark:text-neutral-300 truncate">
                   {missingEvening.map(c => `${c.cow_code} (${c.display_name})`).join(', ')}
                 </p>
               )}
@@ -243,7 +243,7 @@ export const MilkRecordsPage: React.FC = () => {
       {/* Filter Bar */}
       <div className="glass rounded-3xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-[11px]">
+          <div className="flex items-center gap-2 text-mini">
             <span className="font-bold text-neutral-400 uppercase tracking-wider">Quick Range:</span>
             <button
               type="button"
@@ -269,17 +269,17 @@ export const MilkRecordsPage: React.FC = () => {
           </div>
 
           <div className="text-right">
-            <span className="text-[10px] font-bold text-neutral-400 uppercase mr-2">Filtered Total:</span>
+            <span className="text-micro font-bold text-neutral-400 uppercase mr-2">Filtered Total:</span>
             <span className="text-base font-black text-emerald-600 dark:text-emerald-400">
               {totalFilteredLitres.toFixed(2)} L
             </span>
-            <span className="text-[11px] text-neutral-500 ml-2">({filteredRecords.length} records)</span>
+            <span className="text-mini text-neutral-500 ml-2">({filteredRecords.length} records)</span>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 items-center">
           <div>
-            <label className="block text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               From Date
             </label>
             <input
@@ -291,7 +291,7 @@ export const MilkRecordsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               To Date
             </label>
             <input
@@ -303,7 +303,7 @@ export const MilkRecordsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               Filter by Cow
             </label>
             <select
@@ -321,7 +321,7 @@ export const MilkRecordsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               Milking Session
             </label>
             <select
@@ -361,7 +361,7 @@ export const MilkRecordsPage: React.FC = () => {
                   </td>
                   <td data-label="Session" className="py-3">
                     <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-mini font-bold ${
                         r.session === 'MORNING'
                           ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                           : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'

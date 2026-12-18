@@ -105,6 +105,13 @@ apiClient.interceptors.response.use(
 
 export function extractApiError(error: unknown, fallback = 'An unexpected error occurred.'): string {
   if (axios.isAxiosError(error)) {
+    // Phase 4.3: plain wording for weak or lost connections instead of "Network Error".
+    if (!error.response) {
+      if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+        return 'The server is taking too long to respond. Check your signal and try again.'
+      }
+      return 'Cannot reach the server. Check your internet connection and try again.'
+    }
     const data = error.response?.data as Record<string, unknown> | undefined
     if (data) {
       if (typeof data.detail === 'string') return data.detail

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/png" href="/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#0ea5e9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
@@ -13,13 +13,32 @@
     <meta name="apple-mobile-web-app-title" content="DairyTrack" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>DairyTrack — Dairy Farm Production & Management</title>
-    <!-- Aero-Ground Google Fonts -->
+    <!-- Fonts: Inter only (the app shell uses the system serif; Cinzel, IM Fell English and Rajdhani were never visible) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Phase 4.1: the styling engine (Tailwind v4) needs Safari 16.4+, Chrome 111+ or Firefox 128+.
+      // On an older phone the page would load but look broken, so say so plainly instead.
+      (function () {
+        try {
+          var ok = window.CSS && CSS.supports &&
+            CSS.supports('color', 'color-mix(in srgb, red, blue)') &&
+            CSS.supports('(--a: 1)') && 'IntersectionObserver' in window;
+          if (ok) return;
+        } catch (e) {}
+        document.addEventListener('DOMContentLoaded', function () {
+          var d = document.createElement('div');
+          d.setAttribute('role', 'alert');
+          d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;padding:14px 16px;background:#fef3c7;color:#78350f;font:600 15px/1.4 -apple-system,Roboto,sans-serif;border-bottom:2px solid #f59e0b';
+          d.textContent = 'This browser is out of date, so DairyTrack may look wrong. Please update your browser (Chrome 111+, Safari 16.4+ or Firefox 128+) or open this page in another one.';
+          document.body.appendChild(d);
+        });
+      })();
+    </script>
   </body>
 </html>

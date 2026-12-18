@@ -41,7 +41,7 @@ export const PillTabs: React.FC<PillTabsProps> = ({
             {Icon && <Icon size={size === 'sm' ? 14 : 16} />}
             <span>{tab.label}</span>
             {tab.count !== undefined && (
-              <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
+              <span className={`text-micro font-bold px-1.5 py-0.2 rounded-full ${
                 isActive ? 'bg-white/20 text-white' : 'bg-black/10 dark:bg-white/15 text-neutral-600 dark:text-neutral-300'
               }`}>
                 {tab.count}

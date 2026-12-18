@@ -227,7 +227,7 @@ export const StorePage: React.FC = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="glass rounded-3xl p-5 space-y-1">
-          <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
+          <span className="text-mini font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
             <IndianRupee size={12} /> Total Sales
           </span>
           <p className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
@@ -236,7 +236,7 @@ export const StorePage: React.FC = () => {
           <p className="text-xs text-neutral-500">{summary?.sales_count ?? 0} sales recorded</p>
         </div>
         <div className="glass rounded-3xl p-5 space-y-1">
-          <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider flex items-center gap-1.5">
+          <span className="text-mini font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider flex items-center gap-1.5">
             <Clock size={12} /> Payment Pending
           </span>
           <p className="text-2xl sm:text-3xl font-black text-rose-600 dark:text-rose-400">
@@ -245,7 +245,7 @@ export const StorePage: React.FC = () => {
           <p className="text-xs text-neutral-500">Sold but not yet paid</p>
         </div>
         <div className="glass rounded-3xl p-5 space-y-2">
-          <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Sales by product type</span>
+          <span className="text-mini font-bold text-neutral-400 uppercase tracking-wider">Sales by product type</span>
           {(summary?.by_category ?? []).length === 0 ? (
             <p className="text-xs text-neutral-500">No sales yet</p>
           ) : (
@@ -306,12 +306,12 @@ export const StorePage: React.FC = () => {
                       <div className="min-w-0">
                         <h3 className="text-sm font-bold text-neutral-900 dark:text-white truncate">{p.name}</h3>
                         {p.cow_code && (
-                          <p className="text-[11px] text-neutral-500 font-mono">
+                          <p className="text-mini text-neutral-500 font-mono">
                             {p.cow_code} · {p.cow_name}
                           </p>
                         )}
                       </div>
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${categoryBadge[p.category]}`}>
+                      <span className={`px-2.5 py-0.5 rounded-full text-micro font-bold shrink-0 ${categoryBadge[p.category]}`}>
                         {p.category_label.split(' (')[0]}
                       </span>
                     </div>
@@ -411,7 +411,7 @@ export const StorePage: React.FC = () => {
                     <td data-label="Product" className="py-3 text-neutral-800 dark:text-neutral-200">{s.product_name}</td>
                     <td data-label="Customer" className="col-lowpri py-3 text-neutral-600 dark:text-neutral-300">
                       {s.customer_name || '—'}
-                      {s.customer_phone && <span className="block text-[10px] text-neutral-400">{s.customer_phone}</span>}
+                      {s.customer_phone && <span className="block text-micro text-neutral-400">{s.customer_phone}</span>}
                     </td>
                     <td data-label="Qty" className="py-3 text-right">{s.quantity}</td>
                     <td data-label="Rate" className="py-3 text-right">{inr(s.unit_price, 2)}</td>
@@ -420,18 +420,18 @@ export const StorePage: React.FC = () => {
                     </td>
                     <td data-label="Payment" className="py-3">
                       {s.payment_status === 'PAID' ? (
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                        <span className="px-2.5 py-0.5 rounded-full text-micro font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                           Paid · {s.payment_method.replace('_', ' ')}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-2">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">
+                          <span className="px-2.5 py-0.5 rounded-full text-micro font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">
                             Pending
                           </span>
                           {canWrite && (
                             <button
                               onClick={() => markPaid.mutate(s.id)}
-                              className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 underline cursor-pointer"
+                              className="text-mini font-semibold text-emerald-600 dark:text-emerald-400 underline cursor-pointer"
                             >
                               Mark paid
                             </button>
@@ -467,7 +467,7 @@ export const StorePage: React.FC = () => {
                   type="button"
                   key={pr.label}
                   onClick={() => applyPreset(pr.values)}
-                  className="px-2.5 py-1 rounded-full glass text-[11px] font-semibold hover:bg-black/5 cursor-pointer"
+                  className="px-2.5 py-1 rounded-full glass text-mini font-semibold hover:bg-black/5 cursor-pointer"
                 >
                   {pr.label}
                 </button>
@@ -514,7 +514,7 @@ export const StorePage: React.FC = () => {
                   <option key={c.id} value={c.id}>{c.cow_code} · {c.display_name}</option>
                 ))}
               </select>
-              <p className="text-[11px] text-neutral-500 mt-1">When this cow is sold it is marked as sold in the Cows Register.</p>
+              <p className="text-mini text-neutral-500 mt-1">When this cow is sold it is marked as sold in the Cows Register.</p>
             </div>
           )}
           <div>
@@ -547,7 +547,7 @@ export const StorePage: React.FC = () => {
                   <input type="number" inputMode="decimal" step="0.01" min="0" value={pForm.stock_quantity} onChange={e => setPForm(f => ({ ...f, stock_quantity: e.target.value }))} className={inputCls} />
                 </div>
               )}
-              {!pForm.track_stock && <p className="text-[11px] text-neutral-500">Good for fresh milk: any quantity can be sold.</p>}
+              {!pForm.track_stock && <p className="text-mini text-neutral-500">Good for fresh milk: any quantity can be sold.</p>}
             </div>
           )}
           <div>

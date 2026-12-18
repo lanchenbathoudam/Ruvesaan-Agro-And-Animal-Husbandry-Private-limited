@@ -133,7 +133,7 @@ export const AnalyticsPage: React.FC = () => {
       <div className="glass rounded-3xl p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="grid grid-cols-2 gap-3 text-xs flex-1 max-w-md">
           <div>
-            <label className="block text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               From Date
             </label>
             <input
@@ -144,7 +144,7 @@ export const AnalyticsPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               To Date
             </label>
             <input
@@ -192,7 +192,7 @@ export const AnalyticsPage: React.FC = () => {
       {/* 4 Phase 7 KPI Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="glass rounded-3xl p-5 space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Total Period Production</span>
+          <span className="text-micro font-bold uppercase tracking-wider text-neutral-400">Total Period Production</span>
           <p className="text-2xl font-black text-neutral-900 dark:text-white">
             {summary?.total_litres ?? '0.00'} <span className="text-xs font-semibold">L</span>
           </p>
@@ -212,7 +212,7 @@ export const AnalyticsPage: React.FC = () => {
         </div>
 
         <div className="glass rounded-3xl p-5 space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Average per Producing Cow</span>
+          <span className="text-micro font-bold uppercase tracking-wider text-neutral-400">Average per Producing Cow</span>
           <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
             {summary?.avg_per_producing_cow ?? '0.00'} <span className="text-xs font-semibold">L</span>
           </p>
@@ -222,7 +222,7 @@ export const AnalyticsPage: React.FC = () => {
         </div>
 
         <div className="glass rounded-3xl p-5 space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Highest Yielding Day</span>
+          <span className="text-micro font-bold uppercase tracking-wider text-neutral-400">Highest Yielding Day</span>
           <p className="text-2xl font-black text-amber-600 dark:text-amber-400">
             {summary?.highest_day ? `${summary.highest_day.total_litres} L` : '—'}
           </p>
@@ -232,7 +232,7 @@ export const AnalyticsPage: React.FC = () => {
         </div>
 
         <div className="glass rounded-3xl p-5 space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Lowest Recorded Day</span>
+          <span className="text-micro font-bold uppercase tracking-wider text-neutral-400">Lowest Recorded Day</span>
           <p className="text-2xl font-black text-sky-600 dark:text-sky-400">
             {summary?.lowest_day ? `${summary.lowest_day.total_litres} L` : '—'}
           </p>
@@ -307,18 +307,18 @@ export const AnalyticsPage: React.FC = () => {
                     </span>
                     <div>
                       <h4 className="text-xs font-bold text-neutral-900 dark:text-white">{c.display_name}</h4>
-                      <span className="text-[10px] text-neutral-500 font-mono">
+                      <span className="text-micro text-neutral-500 font-mono">
                         {c.cow_code} · {c.recorded_sessions} sessions
                       </span>
                     </div>
                   </div>
                   <div className="flex items-center gap-4 text-xs">
                     <div className="text-right">
-                      <span className="text-neutral-400 block text-[10px]">Avg/Session</span>
+                      <span className="text-neutral-400 block text-micro">Avg/Session</span>
                       <span className="font-semibold text-neutral-800 dark:text-neutral-200">{c.avg_per_session} L</span>
                     </div>
                     <div className="text-right">
-                      <span className="text-neutral-400 block text-[10px]">Total</span>
+                      <span className="text-neutral-400 block text-micro">Total</span>
                       <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">{c.total_litres} L</span>
                     </div>
                   </div>
@@ -336,10 +336,10 @@ export const AnalyticsPage: React.FC = () => {
                 <div key={c.cow_id} className="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-neutral-900 dark:text-white">{c.display_name}</span>
-                    <span className="font-mono text-[10px] text-neutral-400">{c.cow_code}</span>
+                    <span className="font-mono text-micro text-neutral-400">{c.cow_code}</span>
                   </div>
                   <p className="text-base font-black text-sky-600 dark:text-sky-400 mt-1">{c.total_litres} L</p>
-                  <p className="text-[10px] text-neutral-500">Avg {c.avg_per_session} L/session</p>
+                  <p className="text-micro text-neutral-500">Avg {c.avg_per_session} L/session</p>
                 </div>
               ))}
             </div>

@@ -91,7 +91,7 @@ export const PaymentsPage: React.FC = () => {
       {/* 3 Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="glass rounded-3xl p-5 space-y-1">
-          <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Total Supply Invoiced</span>
+          <span className="text-mini font-bold text-neutral-400 uppercase tracking-wider">Total Supply Invoiced</span>
           <p className="text-2xl sm:text-3xl font-black text-neutral-900 dark:text-white">
             ₹{totalBilled.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
           </p>
@@ -99,7 +99,7 @@ export const PaymentsPage: React.FC = () => {
         </div>
 
         <div className="glass rounded-3xl p-5 space-y-1">
-          <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Total Payments Cleared</span>
+          <span className="text-mini font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Total Payments Cleared</span>
           <p className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
             ₹{totalPaid.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
           </p>
@@ -107,7 +107,7 @@ export const PaymentsPage: React.FC = () => {
         </div>
 
         <div className="glass rounded-3xl p-5 space-y-1">
-          <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">Outstanding Balance Due</span>
+          <span className="text-mini font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">Outstanding Balance Due</span>
           <p className="text-2xl sm:text-3xl font-black text-rose-600 dark:text-rose-400">
             ₹{balanceOutstanding.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
           </p>
@@ -139,7 +139,7 @@ export const PaymentsPage: React.FC = () => {
                   <td data-label="Payment Date" className="py-3 font-semibold text-neutral-900 dark:text-white">{p.payment_date}</td>
                   <td data-label="Buyer" className="py-3 font-medium text-neutral-800 dark:text-neutral-200">{buyer.name}</td>
                   <td data-label="Payment Channel" className="py-3">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300">
+                    <span className="px-2.5 py-0.5 rounded-full text-micro font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300">
                       {p.method}
                     </span>
                   </td>

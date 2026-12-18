@@ -6,20 +6,24 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import { FarmProvider } from './context/FarmContext'
 
 import Layout from './components/Layout'
-import Dashboard from './pages/Dashboard'
-import CowsPage from './pages/CowsPage'
-import MilkEntryPage from './pages/MilkEntryPage'
-import MilkRecordsPage from './pages/MilkRecordsPage'
-import AnalyticsPage from './pages/AnalyticsPage'
-import SupplyPage from './pages/SupplyPage'
-import PaymentsPage from './pages/PaymentsPage'
-import ReportsPage from './pages/ReportsPage'
-import SettingsPage from './pages/SettingsPage'
-import AssistantPage from './pages/AssistantPage'
-import StorePage from './pages/StorePage'
-import ExpensesPage from './pages/ExpensesPage'
-import ExpenseInsightsPage from './pages/ExpenseInsightsPage'
-import LoginPage from './pages/LoginPage'
+import PageErrorBoundary from './components/PageErrorBoundary'
+
+// Phase 4.2: each page is its own chunk, so a phone on a slow farm connection
+// downloads only the screen it opens instead of the whole app.
+const Dashboard = React.lazy(() => import('./pages/Dashboard'))
+const CowsPage = React.lazy(() => import('./pages/CowsPage'))
+const MilkEntryPage = React.lazy(() => import('./pages/MilkEntryPage'))
+const MilkRecordsPage = React.lazy(() => import('./pages/MilkRecordsPage'))
+const AnalyticsPage = React.lazy(() => import('./pages/AnalyticsPage'))
+const SupplyPage = React.lazy(() => import('./pages/SupplyPage'))
+const PaymentsPage = React.lazy(() => import('./pages/PaymentsPage'))
+const ReportsPage = React.lazy(() => import('./pages/ReportsPage'))
+const SettingsPage = React.lazy(() => import('./pages/SettingsPage'))
+const AssistantPage = React.lazy(() => import('./pages/AssistantPage'))
+const StorePage = React.lazy(() => import('./pages/StorePage'))
+const ExpensesPage = React.lazy(() => import('./pages/ExpensesPage'))
+const ExpenseInsightsPage = React.lazy(() => import('./pages/ExpenseInsightsPage'))
+const LoginPage = React.lazy(() => import('./pages/LoginPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,6 +34,12 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+const PageFallback: React.FC = () => (
+  <div className="glass rounded-3xl px-6 py-4 text-sm font-semibold text-neutral-700 dark:text-neutral-200 animate-pulse w-fit" role="status">
+    Loading...
+  </div>
+)
 
 const ProtectedLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isLoading } = useAuth()
@@ -45,7 +55,13 @@ const ProtectedLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
   if (!user) {
     return <Navigate to="/login" replace />
   }
-  return <Layout>{children}</Layout>
+  return (
+    <Layout>
+      <PageErrorBoundary>
+        <React.Suspense fallback={<PageFallback />}>{children}</React.Suspense>
+      </PageErrorBoundary>
+    </Layout>
+  )
 }
 
 export const App: React.FC = () => {
@@ -56,7 +72,16 @@ export const App: React.FC = () => {
           <FarmProvider>
             <BrowserRouter>
               <Routes>
-                <Route path="/login" element={<LoginPage />} />
+                <Route
+                  path="/login"
+                  element={
+                    <PageErrorBoundary>
+                      <React.Suspense fallback={<PageFallback />}>
+                        <LoginPage />
+                      </React.Suspense>
+                    </PageErrorBoundary>
+                  }
+                />
                 <Route
                   path="/"
                   element={

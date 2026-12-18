@@ -215,7 +215,7 @@ export const AssistantPage: React.FC = () => {
           <Send size={18} />
         </button>
       </form>
-      <p className="text-[11px] text-center text-neutral-500 -mt-2 shrink-0 [@media(max-height:500px)]:hidden">
+      <p className="text-mini text-center text-neutral-500 -mt-2 shrink-0 [@media(max-height:500px)]:hidden">
         AI can make mistakes. Check important figures on the Analytics and Payments pages.
       </p>
     </div>
