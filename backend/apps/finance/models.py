@@ -56,6 +56,8 @@ class FarmExpense(models.Model):
         MEDICINE = 'MEDICINE', 'Medicine & Supplements'
         EQUIPMENT = 'EQUIPMENT', 'Equipment & Maintenance'
         LABOR = 'LABOR', 'Labor / Staff Wages'
+        UTILITIES = 'UTILITIES', 'Electricity, Water & Utilities'
+        TRANSPORT = 'TRANSPORT', 'Transport & Fuel'
         OTHER = 'OTHER', 'Other / Miscellaneous'
 
     expense_date = models.DateField(
@@ -76,6 +78,16 @@ class FarmExpense(models.Model):
     description = models.CharField(
         max_length=255,
         help_text="Detailed description of the farm expense",
+    )
+    vendor = models.CharField(
+        max_length=150,
+        blank=True,
+        default='',
+        help_text="Shop / supplier / person paid",
+    )
+    ai_categorized = models.BooleanField(
+        default=False,
+        help_text="True when the category was suggested by the AI expense assistant",
     )
     entered_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

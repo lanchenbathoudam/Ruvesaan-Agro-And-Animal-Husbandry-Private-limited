@@ -5,10 +5,12 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 import django_filters
-from django.db.models import Sum
+from django.db.models import Count, Sum
+from django.utils import timezone
 
 from .models import Payment, FarmExpense
 from .serializers import PaymentSerializer, FarmExpenseSerializer
+from . import ai
 from apps.supply.models import SupplyRecord
 from apps.accounts.permissions import IsRecorderOrAdmin
 from apps.audit.utils import log_audit_event
@@ -71,10 +73,86 @@ class PaymentViewSet(viewsets.ModelViewSet):
         })
 
 
+class FarmExpenseFilter(django_filters.FilterSet):
+    date_from = django_filters.DateFilter(field_name='expense_date', lookup_expr='gte')
+    date_to = django_filters.DateFilter(field_name='expense_date', lookup_expr='lte')
+
+    class Meta:
+        model = FarmExpense
+        fields = ['category', 'expense_date', 'date_from', 'date_to']
+
+
 class FarmExpenseViewSet(viewsets.ModelViewSet):
-    """API for tracking operational farm expenses."""
-    queryset = FarmExpense.objects.all().order_by('-expense_date', '-created_at')
+    """API for tracking operational farm expenses, with an AI assistant (see apps/finance/ai.py)."""
+    queryset = FarmExpense.objects.select_related('entered_by').all().order_by('-expense_date', '-created_at')
     serializer_class = FarmExpenseSerializer
     permission_classes = [IsRecorderOrAdmin]
-    filter_backends = [DjangoFilterBackend]
-    filterset_fields = ['category', 'expense_date']
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_class = FarmExpenseFilter
+    search_fields = ['description', 'vendor']
+    ordering_fields = ['expense_date', 'amount', 'created_at']
+
+    def perform_create(self, serializer):
+        expense = serializer.save(entered_by=self.request.user)
+        log_audit_event(self.request, entity="FarmExpense", record_id=str(expense.id), action="CREATE",
+                        change_summary={"category": expense.category, "amount": str(expense.amount),
+                                        "date": str(expense.expense_date), "ai": expense.ai_categorized})
+
+    def perform_update(self, serializer):
+        expense = serializer.save()
+        log_audit_event(self.request, entity="FarmExpense", record_id=str(expense.id), action="UPDATE",
+                        change_summary={"category": expense.category, "amount": str(expense.amount)})
+
+    def perform_destroy(self, instance):
+        summary = {"category": instance.category, "amount": str(instance.amount), "date": str(instance.expense_date)}
+        record_id = str(instance.id)
+        instance.delete()
+        log_audit_event(self.request, entity="FarmExpense", record_id=record_id, action="DELETE", change_summary=summary)
+
+    @action(detail=False, methods=['get'], url_path='summary')
+    def summary(self, request):
+        """Totals per category for the filtered range (date_from / date_to / category)."""
+        qs = self.filter_queryset(self.get_queryset())
+        total = qs.aggregate(total=Sum('amount'), n=Count('id'))
+        rows = qs.values('category').annotate(total=Sum('amount'), n=Count('id')).order_by('-total')
+        labels = dict(FarmExpense.Category.choices)
+        zero = Decimal('0.00')
+        return Response({
+            'total': f"{(total['total'] or zero):.2f}",
+            'count': total['n'] or 0,
+            'by_category': [
+                {'category': r['category'], 'label': labels.get(r['category'], r['category']),
+                 'total': f"{r['total']:.2f}", 'count': r['n']}
+                for r in rows
+            ],
+            'currency': 'INR',
+        })
+
+    @action(detail=False, methods=['post'], url_path='ai/parse')
+    def ai_parse(self, request):
+        """Turn free text (one expense per line) into draft expenses. Nothing is saved."""
+        text = request.data.get('text', '')
+        if not isinstance(text, str) or not text.strip():
+            return Response({'detail': 'Provide the expenses as text.'}, status=status.HTTP_400_BAD_REQUEST)
+        if len(text) > 4000:
+            return Response({'detail': 'Text is too long (max 4000 characters).'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'entries': ai.parse_expense_text(text)})
+
+    @action(detail=False, methods=['post'], url_path='ai/categorize')
+    def ai_categorize(self, request):
+        """Suggest a category for a description."""
+        text = request.data.get('description', '')
+        if not isinstance(text, str) or not text.strip():
+            return Response({'detail': 'Provide a description.'}, status=status.HTTP_400_BAD_REQUEST)
+        category, confidence, reasons = ai.categorize(text[:500], ai.learn_from_history())
+        return Response({'category': category, 'category_label': ai.CATEGORY_LABELS[category],
+                         'confidence': confidence, 'matched_terms': reasons})
+
+    @action(detail=False, methods=['get'], url_path='ai/insights')
+    def ai_insights(self, request):
+        """Trends, cost per litre, profit, forecast, anomalies and tips."""
+        try:
+            months = int(request.query_params.get('months', 6))
+        except ValueError:
+            return Response({'detail': 'months must be a number.'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(ai.build_insights(months=months))
