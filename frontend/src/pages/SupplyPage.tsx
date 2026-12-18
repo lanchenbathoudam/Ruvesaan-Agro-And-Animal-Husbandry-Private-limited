@@ -381,7 +381,7 @@ export const SupplyPage: React.FC = () => {
           <div>
             <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Quantity Handed Over (Litres)</label>
             <input
-              type="number"
+              type="number" inputMode="decimal"
               step="0.1"
               required
               placeholder="e.g. 145.5"
@@ -443,12 +443,12 @@ export const SupplyPage: React.FC = () => {
             </div>
             <div>
               <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Phone</label>
-              <input type="text" value={buyerForm.phone} onChange={e => setBuyerForm(p => ({ ...p, phone: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="tel" inputMode="tel" autoComplete="off" value={buyerForm.phone} onChange={e => setBuyerForm(p => ({ ...p, phone: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
           </div>
           <div>
             <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Email</label>
-            <input type="email" value={buyerForm.email} onChange={e => setBuyerForm(p => ({ ...p, email: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="email" inputMode="email" autoComplete="off" value={buyerForm.email} onChange={e => setBuyerForm(p => ({ ...p, email: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
             <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Address</label>
@@ -484,7 +484,7 @@ export const SupplyPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Rate per Litre (₹)</label>
-              <input type="number" step="0.01" min="0.01" required value={rateForm.rate_per_litre} onChange={e => setRateForm(p => ({ ...p, rate_per_litre: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="number" inputMode="decimal" step="0.01" min="0.01" required value={rateForm.rate_per_litre} onChange={e => setRateForm(p => ({ ...p, rate_per_litre: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
               <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Effective From</label>
@@ -549,7 +549,7 @@ export const SupplyPage: React.FC = () => {
           </div>
           <div>
             <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Quantity Handed Over (Litres)</label>
-            <input type="number" step="0.01" min="0.01" required value={supplyForm.quantity} onChange={e => setSupplyForm(p => ({ ...p, quantity: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="number" inputMode="decimal" step="0.01" min="0.01" required value={supplyForm.quantity} onChange={e => setSupplyForm(p => ({ ...p, quantity: e.target.value }))} className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             {editingSupply && supplyForm.quantity && (
               <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-1">
                 New billing value: ₹{(parseFloat(supplyForm.quantity || '0') * editingSupply.rate_per_litre_applied).toFixed(2)} (at the ₹{editingSupply.rate_per_litre_applied.toFixed(2)}/L this dispatch was billed at)

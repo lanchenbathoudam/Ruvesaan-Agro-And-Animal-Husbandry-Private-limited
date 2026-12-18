@@ -17,6 +17,7 @@ import { AlertTriangle, BrainCircuit, CheckCircle2, Info, TrendingDown, Trending
 import { expenseApi } from '../services/businessApi'
 import { extractApiError } from '../services/api'
 import PillTabs from '../components/PillTabs'
+import { useChartAxis } from '../hooks/useMediaQuery'
 import { inr } from '../utils/format'
 import type { InsightTip } from '../types/farmBusiness'
 
@@ -35,6 +36,7 @@ const tipStyle: Record<InsightTip['severity'], { icon: React.ReactNode; cls: str
 }
 
 export const ExpenseInsightsPage: React.FC = () => {
+  const chart = useChartAxis()
   const [months, setMonths] = useState('6')
   const query = useQuery({
     queryKey: ['expense-insights', months],
@@ -159,12 +161,12 @@ export const ExpenseInsightsPage: React.FC = () => {
           <p className="text-xs text-neutral-500 mb-4">Income = milk supplied to buyers + store sales</p>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+              <BarChart data={chartData} margin={chart.margin}>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
-                <YAxis tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} tickFormatter={v => (v >= 1000 ? `${v / 1000}k` : String(v))} />
+                <XAxis dataKey="label" interval="preserveStartEnd" minTickGap={chart.minTickGap} tickMargin={6} tick={{ fontSize: chart.tickFont, fill: 'var(--chart-axis)' }} />
+                <YAxis width={chart.yWidth} tick={{ fontSize: chart.tickFont, fill: 'var(--chart-axis)' }} tickFormatter={v => (v >= 1000 ? `${v / 1000}k` : String(v))} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => inr(v)} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Legend wrapperStyle={{ fontSize: chart.narrow ? 11 : 12, paddingTop: 4 }} />
                 <Bar dataKey="Income" fill="var(--chart-b)" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="Expenses" fill="var(--chart-a)" radius={[4, 4, 0, 0]} />
               </BarChart>
@@ -178,10 +180,10 @@ export const ExpenseInsightsPage: React.FC = () => {
           {hasCpl ? (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                <LineChart data={chartData} margin={chart.margin}>
                   <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
-                  <YAxis tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} tickFormatter={v => `₹${v}`} />
+                  <XAxis dataKey="label" interval="preserveStartEnd" minTickGap={chart.minTickGap} tickMargin={6} tick={{ fontSize: chart.tickFont, fill: 'var(--chart-axis)' }} />
+                  <YAxis width={chart.yWidth} tick={{ fontSize: chart.tickFont, fill: 'var(--chart-axis)' }} tickFormatter={v => `₹${v}`} />
                   <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => inr(v, 2)} />
                   <Line type="monotone" dataKey="Cost per litre" stroke="var(--chart-b)" strokeWidth={3} dot={{ r: 3 }} connectNulls />
                 </LineChart>

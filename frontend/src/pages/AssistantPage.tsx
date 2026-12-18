@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Bot, Send, Sparkles, Trash2, User as UserIcon } from 'lucide-react'
 import { askAssistant, ChatMessage } from '../services/assistantApi'
 import { extractApiError } from '../services/api'
+import { useIsCoarsePointer } from '../hooks/useMediaQuery'
 
 const SUGGESTIONS = [
   'How much milk did we produce this month?',
@@ -23,6 +24,38 @@ export const AssistantPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false)
   const nextId = useRef(1)
   const bottomRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const isTouch = useIsCoarsePointer()
+
+  // iOS Safari does not shrink the layout when the keyboard opens, so follow the
+  // visual viewport instead. Layout reads --vvh to size the chat shell.
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const root = document.documentElement
+    const update = () => {
+      if (vv.scale > 1.01) return // ignore pinch-zoom
+      root.style.setProperty('--vvh', `${Math.round(vv.height)}px`)
+      if (vv.offsetTop > 0) window.scrollTo(0, 0) // iOS pans the page up when the keyboard opens
+    }
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => {
+      vv.removeEventListener('resize', update)
+      vv.removeEventListener('scroll', update)
+      root.style.removeProperty('--vvh')
+      root.classList.remove('kbd-open')
+    }
+  }, [])
+
+  // Grow the textarea with its content (Enter adds new lines on touch devices).
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`
+  }, [input])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
@@ -57,21 +90,22 @@ export const AssistantPage: React.FC = () => {
   }
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    // Touch keyboards: Enter = new line, the Send button sends. Desktop: Enter sends, Shift+Enter = new line.
+    if (e.key === 'Enter' && !e.shiftKey && !isTouch) {
       e.preventDefault()
       void send(input)
     }
   }
 
   return (
-    <div className="flex flex-col gap-4 h-[calc(100dvh-13rem)] min-h-[28rem] lg:h-[calc(100dvh-9rem)]">
-      <div className="flex items-start justify-between gap-4">
+    <div className="flex flex-col gap-4 flex-1 min-h-0">
+      <div className="assistant-head flex items-start justify-between gap-4 shrink-0">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-white flex items-center gap-2">
             <Sparkles size={26} className="text-emerald-600 dark:text-emerald-400" />
             Farm AI Assistant
           </h2>
-          <p className="subtitle text-sm sm:text-base text-neutral-700 dark:text-neutral-400 mt-0.5">
+          <p className="subtitle text-sm sm:text-base text-neutral-700 dark:text-neutral-400 mt-0.5 [@media(max-height:500px)]:hidden">
             Ask questions about your cows, milk, supply, payments and expenses
           </p>
         </div>
@@ -86,7 +120,7 @@ export const AssistantPage: React.FC = () => {
         )}
       </div>
 
-      <div className="glass rounded-3xl flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4">
+      <div className="glass rounded-3xl flex-1 min-h-[6rem] overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center gap-4 py-6">
             <div className="w-14 h-14 rounded-2xl icon-chip icon-chip-emerald">
@@ -153,12 +187,17 @@ export const AssistantPage: React.FC = () => {
           e.preventDefault()
           void send(input)
         }}
-        className="glass rounded-2xl p-2 flex items-end gap-2"
+        className="glass rounded-2xl p-2 flex items-end gap-2 shrink-0"
       >
         <textarea
+          ref={inputRef}
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={onKeyDown}
+          onFocus={() => { if (isTouch) document.documentElement.classList.add('kbd-open') }}
+          onBlur={() => document.documentElement.classList.remove('kbd-open')}
+          enterKeyHint={isTouch ? 'enter' : 'send'}
+          autoComplete="off"
           rows={1}
           maxLength={2000}
           placeholder="Ask about milk, cows, payments, expenses…"
@@ -167,6 +206,8 @@ export const AssistantPage: React.FC = () => {
         />
         <button
           type="submit"
+          // keep focus (and the keyboard) in the textarea when Send is tapped, so the layout does not jump under the finger
+          onMouseDown={e => e.preventDefault()}
           disabled={isLoading || !input.trim()}
           aria-label="Send"
           className="w-11 h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
@@ -174,7 +215,7 @@ export const AssistantPage: React.FC = () => {
           <Send size={18} />
         </button>
       </form>
-      <p className="text-[11px] text-center text-neutral-500 -mt-2">
+      <p className="text-[11px] text-center text-neutral-500 -mt-2 shrink-0 [@media(max-height:500px)]:hidden">
         AI can make mistakes. Check important figures on the Analytics and Payments pages.
       </p>
     </div>

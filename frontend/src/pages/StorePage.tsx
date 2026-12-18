@@ -524,7 +524,7 @@ export const StorePage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={labelCls}>Price (₹)</label>
-              <input required type="number" step="0.01" min="0.01" value={pForm.unit_price} onChange={e => setPForm(f => ({ ...f, unit_price: e.target.value }))} className={inputCls} />
+              <input required type="number" inputMode="decimal" step="0.01" min="0.01" value={pForm.unit_price} onChange={e => setPForm(f => ({ ...f, unit_price: e.target.value }))} className={inputCls} />
             </div>
             <div>
               <label className={labelCls}>Sold</label>
@@ -544,7 +544,7 @@ export const StorePage: React.FC = () => {
               {pForm.track_stock && (
                 <div>
                   <label className={labelCls}>Quantity in stock</label>
-                  <input type="number" step="0.01" min="0" value={pForm.stock_quantity} onChange={e => setPForm(f => ({ ...f, stock_quantity: e.target.value }))} className={inputCls} />
+                  <input type="number" inputMode="decimal" step="0.01" min="0" value={pForm.stock_quantity} onChange={e => setPForm(f => ({ ...f, stock_quantity: e.target.value }))} className={inputCls} />
                 </div>
               )}
               {!pForm.track_stock && <p className="text-[11px] text-neutral-500">Good for fresh milk: any quantity can be sold.</p>}
@@ -606,11 +606,11 @@ export const StorePage: React.FC = () => {
             </div>
             <div>
               <label className={labelCls}>Quantity</label>
-              <input required type="number" step="0.01" min="0.01" disabled={selected?.category === 'COW'} value={sQty} onChange={e => setSQty(e.target.value)} className={inputCls} />
+              <input required type="number" inputMode="decimal" step="0.01" min="0.01" disabled={selected?.category === 'COW'} value={sQty} onChange={e => setSQty(e.target.value)} className={inputCls} />
             </div>
             <div>
               <label className={labelCls}>Rate (₹)</label>
-              <input required type="number" step="0.01" min="0.01" value={sPrice} onChange={e => setSPrice(e.target.value)} className={inputCls} />
+              <input required type="number" inputMode="decimal" step="0.01" min="0.01" value={sPrice} onChange={e => setSPrice(e.target.value)} className={inputCls} />
             </div>
           </div>
           <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between">
@@ -624,7 +624,7 @@ export const StorePage: React.FC = () => {
             </div>
             <div>
               <label className={labelCls}>Phone</label>
-              <input value={sPhone} onChange={e => setSPhone(e.target.value)} className={inputCls} />
+              <input type="tel" inputMode="tel" autoComplete="off" value={sPhone} onChange={e => setSPhone(e.target.value)} className={inputCls} />
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -674,7 +674,7 @@ export const StorePage: React.FC = () => {
           </p>
           <div>
             <label className={labelCls}>Quantity to add</label>
-            <input required autoFocus type="number" step="0.01" min="0.01" value={restockQty} onChange={e => setRestockQty(e.target.value)} className={inputCls} />
+            <input required autoFocus type="number" inputMode="decimal" step="0.01" min="0.01" value={restockQty} onChange={e => setRestockQty(e.target.value)} className={inputCls} />
           </div>
           <div className="flex justify-end gap-2.5 pt-2">
             <button type="button" onClick={() => setRestockFor(null)} className="px-4 py-2 rounded-xl glass text-neutral-600 dark:text-neutral-300 hover:bg-black/5 cursor-pointer">Cancel</button>

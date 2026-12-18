@@ -514,3 +514,33 @@ select, option {
   }
   .app-topbar { position: static; }
 }
+
+
+/* ============================================================
+   PHASE 3 - behaviour on touch devices
+   ============================================================ */
+
+/* 3.1 Keyboard open on a phone: give the chat the whole screen */
+.kbd-open { --bottom-nav-h: 0px; }
+.kbd-open .app-bottom-nav,
+.kbd-open .assistant-head { display: none; }
+
+/* 3.8 Visible keyboard focus on every control (inputs keep their own ring) */
+.app-shell :where(a, button, summary, select, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible,
+.landing-canvas :where(a, button):focus-visible {
+  outline: 2px solid #0ea5e9;
+  outline-offset: 2px;
+}
+.dark .app-shell :where(a, button, summary, select, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline-color: #7dd3fc;
+}
+.app-shell :where(input, textarea):focus-visible {
+  outline: 2px solid #0ea5e9;
+  outline-offset: 1px;
+}
+
+/* 3.8 Hover lift only where a real hover exists, so touch never gets a stuck hover state */
+@media (hover: none) {
+  .glass-interactive:hover { transform: none; }
+  .hover\:-translate-y-0\.5:hover { transform: none; }
+}

@@ -351,6 +351,7 @@ export const MilkEntryPage: React.FC = () => {
                   <button
                     type="button"
                     title="Record explicit 0.00 L yield"
+                    aria-label="Record explicit 0.00 litre yield"
                     onClick={() => handleInputChange(cow.id, '0')}
                     className="min-h-12 min-w-12 px-2.5 py-2 rounded-xl glass hover:bg-neutral-500/15 text-[11px] font-bold text-neutral-600 dark:text-neutral-300 cursor-pointer shrink-0"
                   >

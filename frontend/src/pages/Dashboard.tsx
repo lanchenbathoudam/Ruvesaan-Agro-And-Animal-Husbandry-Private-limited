@@ -14,12 +14,14 @@ import {
   Award,
   CloudSun,
 } from 'lucide-react'
+import { useChartAxis } from '../hooks/useMediaQuery'
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
 import { useFarm } from '../context/FarmContext'
 import StatCard from '../components/StatCard'
 import IntelPanel from '../components/IntelPanel'
 
 export const Dashboard: React.FC = () => {
+  const chart = useChartAxis()
   const { cows, records, sessionTotals, getSessionLitres, supply, payments, rate } = useFarm()
 
   // Calculate dynamic dashboard stats
@@ -190,7 +192,7 @@ export const Dashboard: React.FC = () => {
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <AreaChart data={trendData} margin={chart.margin}>
                 <defs>
                   <linearGradient id="morningGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="var(--chart-a)" stopOpacity={0.22} />
@@ -202,8 +204,8 @@ export const Dashboard: React.FC = () => {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                <XAxis dataKey="date" interval="preserveStartEnd" minTickGap={24} tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
-                <YAxis tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
+                <XAxis dataKey="date" interval="preserveStartEnd" minTickGap={chart.minTickGap} tickMargin={6} tick={{ fontSize: chart.tickFont, fill: 'var(--chart-axis)' }} />
+                <YAxis width={chart.yWidth} tick={{ fontSize: chart.tickFont, fill: 'var(--chart-axis)' }} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: 'rgba(20, 20, 20, 0.85)',

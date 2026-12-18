@@ -229,7 +229,7 @@ export const ExpensesPage: React.FC = () => {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     <input type="date" value={d.expense_date} onChange={e => patchDraft(d.key, { expense_date: e.target.value, date_assumed: false })} className={inputCls} />
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       step="0.01"
                       min="0.01"
                       placeholder="Amount ₹"
@@ -400,7 +400,7 @@ export const ExpensesPage: React.FC = () => {
             </div>
             <div>
               <label className={labelCls}>Amount (₹)</label>
-              <input required type="number" step="0.01" min="0.01" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} className={`${inputCls} font-bold text-sm`} />
+              <input required type="number" inputMode="decimal" step="0.01" min="0.01" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} className={`${inputCls} font-bold text-sm`} />
             </div>
           </div>
           <div>

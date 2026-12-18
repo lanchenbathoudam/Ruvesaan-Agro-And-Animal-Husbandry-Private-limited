@@ -55,22 +55,34 @@ test.describe('empty data', () => {
 })
 
 test.describe('navigation', () => {
-  test('every page is reachable from the menu', async ({ page, isMobile, viewport }) => {
-    await seed(page, 'light')
-    await page.goto('/')
+  test('every page is reachable from the menu', async ({ page, viewport }) => {
     const expected: [string, string][] = [
       ['/store', 'Farm Store'], ['/expenses', 'Expenses'], ['/assistant', 'AI Assistant'],
     ]
-    const desktopSidebar = (viewport?.width ?? 0) >= 1280
+    const vw = viewport?.width ?? 0
+    const desktopSidebar = vw >= 1280
+    const aside = page.locator('aside')
+    await seed(page, 'light')
     for (const [href, label] of expected) {
+      // start each page from a fresh load so no drawer or route state leaks between iterations
+      await page.goto('/')
+      await page.waitForLoadState('networkidle')
       if (!desktopSidebar) {
-        await page.getByRole('button', { name: 'More' }).or(page.getByRole('button', { name: 'Open menu' })).first().click()
+        await page.getByRole('button', { name: 'Open menu' }).or(page.getByRole('button', { name: 'More' })).first().click()
+        // wait until the drawer has finished sliding in (fully inside the screen)
+        await expect.poll(async () => {
+          const b = (await aside.boundingBox())!
+          return b.x >= -1 && b.x + b.width <= vw + 1
+        }, { timeout: 15000 }).toBe(true)
       }
-      await page.locator(`aside a[href="${href}"]`).first().click()
+      await aside.locator(`a[href="${href}"]`).first().click()
       await expect(page).toHaveURL(new RegExp(`${href}$`))
-      await expect(page.locator('main')).toContainText(label.split(' ')[0], { ignoreCase: true })
+      await expect(page.locator('main')).toContainText(label.split(' ')[0], { ignoreCase: true, timeout: 15000 })
+      if (!desktopSidebar) {
+        // closed drawer sits at x <= -width; allow a 1px sub-pixel overlap
+        await expect.poll(async () => { const b = (await aside.boundingBox())!; return b.x + b.width }, { timeout: 15000 }).toBeLessThanOrEqual(1)
+      }
     }
-    void isMobile
   })
 
   test('bottom tab bar shows on small screens and hides on large', async ({ page, viewport }) => {
@@ -86,6 +98,7 @@ test.describe('navigation', () => {
     await seed(page, 'light')
     await page.goto('/')
     await page.getByRole('button', { name: 'More' }).click()
+    await expect.poll(async () => (await page.locator('aside').boundingBox())!.x, { timeout: 15000 }).toBeGreaterThanOrEqual(-1)
     expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden')
     await page.locator('aside a[href="/cows"]').first().click()
     await expect(page).toHaveURL(/\/cows$/)

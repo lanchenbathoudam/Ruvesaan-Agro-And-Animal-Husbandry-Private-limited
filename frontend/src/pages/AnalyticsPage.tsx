@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useChartAxis } from '../hooks/useMediaQuery'
 import {
   BarChart,
   Bar,
@@ -26,6 +27,7 @@ import { AnalyticsPeriod } from '../types'
 import PillTabs from '../components/PillTabs'
 
 export const AnalyticsPage: React.FC = () => {
+  const chart = useChartAxis()
   const [period, setPeriod] = useState<AnalyticsPeriod>('daily')
   const todayISO = new Date().toISOString().split('T')[0]
   const [dateFrom, setDateFrom] = useState<string>(() => {
@@ -258,10 +260,10 @@ export const AnalyticsPage: React.FC = () => {
 
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+            <BarChart data={chartData} margin={chart.margin}>
               <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-              <XAxis dataKey="label" interval="preserveStartEnd" minTickGap={24} tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
-              <YAxis tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
+              <XAxis dataKey="label" interval="preserveStartEnd" minTickGap={chart.minTickGap} tickMargin={6} tick={{ fontSize: chart.tickFont, fill: 'var(--chart-axis)' }} />
+              <YAxis width={chart.yWidth} tick={{ fontSize: chart.tickFont, fill: 'var(--chart-axis)' }} />
               <Tooltip
                 contentStyle={{
                   backgroundColor: 'rgba(20, 20, 20, 0.88)',

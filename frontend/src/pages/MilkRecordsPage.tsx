@@ -442,7 +442,7 @@ export const MilkRecordsPage: React.FC = () => {
               Corrected Quantity (Litres)
             </label>
             <input
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               min={limits.min_session_litres}
               max={limits.max_session_litres}

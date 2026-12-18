@@ -24,6 +24,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.classList.remove('dark')
     }
     localStorage.setItem('dairytrack_theme', theme)
+    // The in-app toggle wins over the OS setting for the browser / installed-app status bar colour.
+    const color = theme === 'dark' ? '#0f0f0f' : '#0ea5e9'
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', color))
   }, [theme])
 
   const toggleTheme = () => {

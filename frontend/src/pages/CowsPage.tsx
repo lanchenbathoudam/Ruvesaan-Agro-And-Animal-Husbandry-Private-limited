@@ -224,7 +224,9 @@ export const CowsPage: React.FC = () => {
         <div className="relative w-full sm:w-60 min-w-0">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
           <input
-            type="text"
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
             placeholder="Search by tag, name or breed..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}

@@ -23,6 +23,7 @@ import { useFarm } from '../context/FarmContext'
 import AmbientBackground from './AmbientBackground'
 import Topbar from './Topbar'
 import CowIcon from './CowIcon'
+import { useScrollLock } from '../hooks/useScrollLock'
 
 interface NavItem {
   to: string
@@ -43,15 +44,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     setMobileMenuOpen(false)
   }, [location.pathname])
 
-  // Lock body scroll while the drawer is open
-  useEffect(() => {
-    if (!mobileMenuOpen) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prev
-    }
-  }, [mobileMenuOpen])
+  // Lock body scroll while the drawer is open (shared counter, so modals over the drawer are safe)
+  useScrollLock(mobileMenuOpen)
+
+  // The assistant is a fixed-height chat: the shell is bounded so the input never leaves the screen
+  const isChat = location.pathname.startsWith('/assistant')
 
   const tabs = [
     { to: '/', label: 'Home', icon: LayoutDashboard, end: true },
@@ -81,7 +78,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   }
 
   return (
-    <div className="app-shell min-h-dvh relative flex bg-transparent">
+    <div className={`app-shell relative flex bg-transparent ${isChat ? 'h-[var(--vvh,100dvh)] min-h-0 overflow-hidden' : 'min-h-dvh'}`}>
       {/* Dynamic Fluid Glass Ambient Blobs */}
       <AmbientBackground />
 
@@ -212,9 +209,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </aside>
 
       {/* Main Content Area */}
-      <main className="relative z-10 flex-1 flex flex-col min-w-0 overflow-y-auto pb-[calc(var(--bottom-nav-h)+var(--sab))] xl:pb-0">
+      <main className={`relative z-10 flex-1 flex flex-col min-w-0 min-h-0 pb-[calc(var(--bottom-nav-h)+var(--sab))] xl:pb-0 ${isChat ? 'overflow-hidden' : 'overflow-y-auto'}`}>
         <Topbar onOpenMenu={() => setMobileMenuOpen(true)} />
-        <div className="p-4 pl-[max(1rem,var(--sal))] pr-[max(1rem,var(--sar))] sm:p-6 lg:p-8 flex-1 max-w-7xl w-full mx-auto space-y-6">
+        <div className={`p-4 pl-[max(1rem,var(--sal))] pr-[max(1rem,var(--sar))] sm:p-6 lg:p-8 flex-1 max-w-7xl w-full mx-auto space-y-6 ${isChat ? 'min-h-0 flex flex-col' : ''}`}>
           {isError && (
             <div className="p-4 rounded-2xl glass border border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 text-xs">

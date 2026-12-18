@@ -180,7 +180,7 @@ export const PaymentsPage: React.FC = () => {
           <div>
             <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Amount Received (₹)</label>
             <input
-              type="number"
+              type="number" inputMode="numeric"
               step="1"
               required
               placeholder="e.g. 20000"
