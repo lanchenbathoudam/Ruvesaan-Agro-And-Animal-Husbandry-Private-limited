@@ -268,7 +268,7 @@ export const Dashboard: React.FC = () => {
           {/* Pasture & Weather Micro-Animated Panel */}
           <IntelPanel
             icon={CloudSun}
-            chip="icon-chip-rose"
+            chip="icon-chip-sky"
             title="Farm Environment & Pasture"
             badge="Ideal Conditions"
             badgeTone="bg-sky-500/10 text-sky-600 dark:text-sky-300 border-sky-500/20"
