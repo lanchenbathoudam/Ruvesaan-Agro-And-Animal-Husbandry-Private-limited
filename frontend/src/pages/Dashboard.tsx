@@ -111,7 +111,7 @@ export const Dashboard: React.FC = () => {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
         <StatCard
           icon={Milk}
-          chip="icon-chip-emerald"
+          chip="icon-chip-rose"
           label="Today's Yield"
           value={`${todayTotalLitres.toFixed(1)} L`}
           subValue="Total"
@@ -120,7 +120,7 @@ export const Dashboard: React.FC = () => {
         />
         <StatCard
           icon={Sunrise}
-          chip="icon-chip-amber"
+          chip="icon-chip-rose"
           label="Morning Session"
           value={`${todayMorningLitres.toFixed(1)} L`}
           subValue={`${((todayMorningLitres / (todayTotalLitres || 1)) * 100).toFixed(0)}%`}
@@ -129,7 +129,7 @@ export const Dashboard: React.FC = () => {
         />
         <StatCard
           icon={Sunset}
-          chip="icon-chip-sky"
+          chip="icon-chip-rose"
           label="Evening Session"
           value={`${todayEveningLitres.toFixed(1)} L`}
           subValue={`${((todayEveningLitres / (todayTotalLitres || 1)) * 100).toFixed(0)}%`}
@@ -138,7 +138,7 @@ export const Dashboard: React.FC = () => {
         />
         <StatCard
           icon={TrendingUp}
-          chip="icon-chip-blue"
+          chip="icon-chip-rose"
           label="Active Milking"
           value={`${activeCows.length} / ${cows.length}`}
           subValue="Cows"
@@ -147,7 +147,7 @@ export const Dashboard: React.FC = () => {
         />
         <StatCard
           icon={Truck}
-          chip="icon-chip-violet"
+          chip="icon-chip-rose"
           label="Dispatched Supply"
           value={`${totalSuppliedLitres.toFixed(0)} L`}
           subValue={`₹${rate.rate_per_litre}/L`}
@@ -242,7 +242,7 @@ export const Dashboard: React.FC = () => {
 
             {topCow ? (
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl icon-chip icon-chip-amber text-lg font-black shrink-0">
+                <div className="w-12 h-12 rounded-2xl icon-chip icon-chip-rose text-lg font-black shrink-0">
                   {topCow.cow.cow_code.replace('COW-', '')}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -268,7 +268,7 @@ export const Dashboard: React.FC = () => {
           {/* Pasture & Weather Micro-Animated Panel */}
           <IntelPanel
             icon={CloudSun}
-            chip="icon-chip-sky"
+            chip="icon-chip-rose"
             title="Farm Environment & Pasture"
             badge="Ideal Conditions"
             badgeTone="bg-sky-500/10 text-sky-600 dark:text-sky-300 border-sky-500/20"
