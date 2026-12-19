@@ -1,0 +1,48 @@
+/* Landing-site base styles. Loaded only with the landing chunk (PublicLayout). */
+.rv-landing {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: var(--rv-ink);
+  background: linear-gradient(135deg, var(--rv-bg) 0%, var(--rv-bg-alt) 55%, var(--rv-cream) 100%);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Beats the global h1/h2/h3 rule in index.css (class specificity). */
+.rv-display {
+  font-family: var(--rv-font-display);
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+.rv-skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--rv-green);
+  color: var(--rv-on-green);
+  font-weight: 600;
+  transition: top 0.15s ease;
+}
+.rv-skip-link:focus { top: 0.75rem; }
+
+.rv-landing :focus-visible {
+  outline: 3px solid var(--rv-gold);
+  outline-offset: 3px;
+}
+
+/* Reserved space while the auth state loads, so the nav never shifts. */
+.rv-nav-cta-slot { display: inline-block; width: 9rem; height: 2.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-landing *, .rv-landing *::before, .rv-landing *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -2,7 +2,7 @@
   "name": "Ruvessan — Dairy Farm Production & Management",
   "short_name": "Ruvessan",
   "description": "Milk records, herd register, supply and payments for the farm.",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

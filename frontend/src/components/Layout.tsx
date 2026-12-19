@@ -52,14 +52,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const isChat = location.pathname.startsWith('/assistant')
 
   const tabs = [
-    { to: '/', label: 'Home', icon: LayoutDashboard, end: true },
+    { to: '/dashboard', label: 'Home', icon: LayoutDashboard, end: true },
     { to: '/milk-entry', label: 'Milk', icon: Milk },
     { to: '/cows', label: 'Cows', icon: CowIcon },
     { to: '/records', label: 'Records', icon: ClipboardList },
   ]
 
   const navItems: NavItem[] = [
-    { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/cows', label: 'Cows Register', icon: CowIcon, badge: cows.length > 0 ? String(cows.length) : undefined },
     { to: '/milk-entry', label: 'Milking Session', icon: Milk },
     { to: '/records', label: 'Milk Records', icon: ClipboardList },

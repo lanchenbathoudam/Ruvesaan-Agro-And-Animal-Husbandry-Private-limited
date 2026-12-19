@@ -1,5 +1,5 @@
 import React from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ThemeProvider } from './context/ThemeContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
@@ -25,6 +25,13 @@ const ExpensesPage = React.lazy(() => import('./pages/ExpensesPage'))
 const ExpenseInsightsPage = React.lazy(() => import('./pages/ExpenseInsightsPage'))
 const LoginPage = React.lazy(() => import('./pages/LoginPage'))
 
+// Public site: its own chunks, so staff opening the app never download the landing code or fonts.
+const PublicLayout = React.lazy(() => import('./layouts/PublicLayout'))
+const LandingPage = React.lazy(() => import('./pages/LandingPage'))
+// Dev-only component gallery. import.meta.env.DEV is false in production builds,
+// so the route and its chunk are removed from the bundle.
+const LabPage = import.meta.env.DEV ? React.lazy(() => import('./pages/LabPage')) : null
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -41,8 +48,17 @@ const PageFallback: React.FC = () => (
   </div>
 )
 
+const PublicShell: React.FC = () => (
+  <PageErrorBoundary>
+    <React.Suspense fallback={<PageFallback />}>
+      <PublicLayout />
+    </React.Suspense>
+  </PageErrorBoundary>
+)
+
 const ProtectedLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isLoading } = useAuth()
+  const location = useLocation()
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -53,7 +69,8 @@ const ProtectedLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
     )
   }
   if (!user) {
-    return <Navigate to="/login" replace />
+    // Remember the page they asked for so login can send them back to it.
+    return <Navigate to="/login" replace state={{ from: location }} />
   }
   return (
     <Layout>
@@ -82,8 +99,12 @@ export const App: React.FC = () => {
                     </PageErrorBoundary>
                   }
                 />
+                <Route element={<PublicShell />}>
+                  <Route path="/" element={<LandingPage />} />
+                  {LabPage && <Route path="/lab" element={<LabPage />} />}
+                </Route>
                 <Route
-                  path="/"
+                  path="/dashboard"
                   element={
                     <ProtectedLayout>
                       <Dashboard />

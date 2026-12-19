@@ -7,7 +7,7 @@ test.describe('Phase 2 layout', () => {
   test('2.4 header is one compact bar on phones (<= 56px)', async ({ page, viewport }) => {
     test.skip((viewport?.width ?? 0) >= 640, 'phone only')
     await seed(page, 'light')
-    await page.goto('/')
+    await page.goto('/dashboard')
     const bar = page.locator('.app-topbar')
     await expect(bar).toBeVisible()
     const box = await bar.boundingBox()
@@ -20,7 +20,7 @@ test.describe('Phase 2 layout', () => {
   test('2.5 landscape phone leaves >= 250px of content visible', async ({ page, viewport }) => {
     test.skip(!viewport || viewport.height > 500 || viewport.width <= viewport.height, 'landscape phone only')
     await seed(page, 'light')
-    await page.goto('/')
+    await page.goto('/dashboard')
     const nav = await page.getByRole('navigation', { name: 'Primary' }).boundingBox()
     const bar = await page.locator('.app-topbar').evaluate(el => getComputedStyle(el).position)
     expect(bar).toBe('static')
@@ -30,7 +30,7 @@ test.describe('Phase 2 layout', () => {
   test('2.6 content is >= 900px wide at 1024px', async ({ page, viewport }) => {
     test.skip(viewport?.width !== 1024, '1024px only')
     await seed(page, 'light')
-    await page.goto('/')
+    await page.goto('/dashboard')
     await expect(page.locator('aside')).not.toBeInViewport()
     const main = await page.locator('main').boundingBox()
     expect(main!.width).toBeGreaterThanOrEqual(900)
@@ -75,7 +75,7 @@ test.describe('Phase 2 layout', () => {
   test('2.7 bottom nav grows with large text instead of clipping', async ({ page, viewport }) => {
     test.skip((viewport?.width ?? 0) >= 1280, 'nav hidden on desktop')
     await seed(page, 'light')
-    await page.goto('/')
+    await page.goto('/dashboard')
     const nav = page.getByRole('navigation', { name: 'Primary' })
     const before = (await nav.boundingBox())!.height
     await page.addStyleTag({ content: '.app-bottom-nav span.nav-label { font-size: 22px !important }' })

@@ -3,12 +3,12 @@ import { seed } from './fixtures/mockApi'
 import { findOverflow } from './helpers'
 
 const PAGES = [
-  '/', '/cows', '/milk-entry', '/records', '/analytics', '/supply', '/payments',
+  '/dashboard', '/cows', '/milk-entry', '/records', '/analytics', '/supply', '/payments',
   '/store', '/expenses', '/expenses/ai', '/reports', '/assistant', '/settings',
 ]
 const THEMES = ['light', 'dark'] as const
 
-const slug = (path: string) => (path === '/' ? 'home' : path.replace(/^\//, '').replace(/\//g, '-'))
+const slug = (path: string) => (path === '/dashboard' ? 'home' : path.replace(/^\//, '').replace(/\//g, '-'))
 
 // Each Playwright project (see playwright.config.ts) is a device size, so
 // this one spec runs on every phone, tablet and desktop we care about.
@@ -65,7 +65,7 @@ test.describe('navigation', () => {
     await seed(page, 'light')
     for (const [href, label] of expected) {
       // start each page from a fresh load so no drawer or route state leaks between iterations
-      await page.goto('/')
+      await page.goto('/dashboard')
       await page.waitForLoadState('networkidle')
       if (!desktopSidebar) {
         await page.getByRole('button', { name: 'Open menu' }).or(page.getByRole('button', { name: 'More' })).first().click()
@@ -87,7 +87,7 @@ test.describe('navigation', () => {
 
   test('bottom tab bar shows on small screens and hides on large', async ({ page, viewport }) => {
     await seed(page, 'light')
-    await page.goto('/')
+    await page.goto('/dashboard')
     const nav = page.getByRole('navigation', { name: 'Primary' })
     if ((viewport?.width ?? 0) < 1280) await expect(nav).toBeVisible()
     else await expect(nav).toBeHidden()
@@ -96,7 +96,7 @@ test.describe('navigation', () => {
   test('drawer locks scroll and closes on navigation', async ({ page, viewport }) => {
     test.skip((viewport?.width ?? 0) >= 1280, 'drawer only exists below the desktop breakpoint')
     await seed(page, 'light')
-    await page.goto('/')
+    await page.goto('/dashboard')
     await page.getByRole('button', { name: 'More' }).click()
     await expect.poll(async () => (await page.locator('aside').boundingBox())!.x, { timeout: 15000 }).toBeGreaterThanOrEqual(-1)
     expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden')

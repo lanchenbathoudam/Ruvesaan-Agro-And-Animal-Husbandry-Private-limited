@@ -550,3 +550,63 @@ select, option {
   .glass-interactive:hover { transform: none; }
   .hover\:-translate-y-0\.5:hover { transform: none; }
 }
+
+
+/* ============================================================
+   RUVESSAN BRAND TOKENS (landing site + login)
+   Taken from the login page and the logo. Use these variables, never
+   Tailwind green / amber classes: the palette lock above remaps those to sky blue.
+   --rv-ink is the TEXT colour (it flips to near-white in dark mode).
+   --rv-gold is decorative; for gold-coloured text use --rv-gold-text.
+   ============================================================ */
+:root {
+  --rv-green: #13801a;          /* 4.6:1 on --rv-bg, safe for text and buttons */
+  --rv-green-deep: #0f5f12;
+  --rv-green-bright: #2f9e2f;
+  --rv-gold: #d4a514;           /* 2.1:1 on --rv-bg: fills, lines and glows only */
+  --rv-gold-deep: #c99a10;
+  --rv-gold-light: #f2cf3a;
+  --rv-gold-text: #7a5c00;      /* 5.7:1 on --rv-bg */
+  --rv-ink: #1c2a1c;
+  --rv-ink-soft: #566256;
+  --rv-bg: #f3f5f3;
+  --rv-bg-alt: #dde4dd;
+  --rv-cream: #f4edcf;
+  --rv-on-green: #ffffff;
+  --rv-on-gold: #1c2a1c;
+  --rv-font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+}
+.dark {
+  --rv-green: #4cc358;          /* 8.3:1 on --rv-bg */
+  --rv-green-deep: #2f9e2f;
+  --rv-green-bright: #6cd36f;
+  --rv-gold: #e6b72a;
+  --rv-gold-deep: #c99a10;
+  --rv-gold-light: #f2cf3a;
+  --rv-gold-text: #e6b72a;      /* 10:1 on --rv-bg */
+  --rv-ink: #e8efe8;
+  --rv-ink-soft: #a3b2a3;
+  --rv-bg: #0d130d;
+  --rv-bg-alt: #142014;
+  --rv-cream: #1d1a0c;
+  --rv-on-green: #0d130d;
+  --rv-on-gold: #1c2a1c;
+}
+
+/* Tailwind utilities that follow the light / dark values: bg-rv-green, text-rv-ink, border-rv-gold ... */
+@theme inline {
+  --color-rv-green: var(--rv-green);
+  --color-rv-green-deep: var(--rv-green-deep);
+  --color-rv-green-bright: var(--rv-green-bright);
+  --color-rv-gold: var(--rv-gold);
+  --color-rv-gold-deep: var(--rv-gold-deep);
+  --color-rv-gold-light: var(--rv-gold-light);
+  --color-rv-gold-text: var(--rv-gold-text);
+  --color-rv-ink: var(--rv-ink);
+  --color-rv-ink-soft: var(--rv-ink-soft);
+  --color-rv-bg: var(--rv-bg);
+  --color-rv-bg-alt: var(--rv-bg-alt);
+  --color-rv-cream: var(--rv-cream);
+  --color-rv-on-green: var(--rv-on-green);
+  --color-rv-on-gold: var(--rv-on-gold);
+}

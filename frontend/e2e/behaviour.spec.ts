@@ -50,10 +50,12 @@ test.describe('Phase 3 behaviour', () => {
     const res = await request.get(`${baseURL}/manifest.webmanifest`)
     const manifest = await res.json()
     expect(manifest.orientation).toBe('any')
+    // Installed staff app opens the dashboard, not the public landing page.
+    expect(manifest.start_url).toBe('/dashboard')
     expect(manifest.icons.some((i: { purpose?: string }) => i.purpose === 'maskable')).toBe(true)
 
     await seed(page, 'light')
-    await page.goto('/')
+    await page.goto('/dashboard')
     const medias = await page.locator('meta[name="theme-color"]').evaluateAll(els => els.map(e => e.getAttribute('media')))
     expect(medias).toEqual(expect.arrayContaining(['(prefers-color-scheme: light)', '(prefers-color-scheme: dark)']))
   })
@@ -120,7 +122,7 @@ test.describe('Phase 3 behaviour', () => {
 
   test('3.7 chart axis labels never overlap or get clipped', async ({ page }) => {
     await seed(page, 'light')
-    for (const path of ['/', '/analytics', '/expenses/ai']) {
+    for (const path of ['/dashboard', '/analytics', '/expenses/ai']) {
       await page.goto(path)
       await page.waitForLoadState('networkidle')
       await page.waitForSelector('.recharts-xAxis', { timeout: 10000 })
@@ -146,7 +148,7 @@ test.describe('Phase 3 behaviour', () => {
 
   test('3.8 keyboard focus is visible on buttons and links', async ({ page }) => {
     await seed(page, 'light')
-    await page.goto('/')
+    await page.goto('/dashboard')
     await page.waitForLoadState('networkidle')
     let checked = 0
     for (let i = 0; i < 25 && checked < 3; i++) {

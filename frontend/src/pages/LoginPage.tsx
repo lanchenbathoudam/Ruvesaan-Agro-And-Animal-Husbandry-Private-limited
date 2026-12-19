@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, Lock, User as UserIcon, AlertCircle, Loader2, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { getPostLoginTarget } from '../utils/postLoginTarget'
 import './login.css'
 
 const BRAND = 'Ruvessan'
@@ -44,6 +45,7 @@ const AppleIcon = () => (
 export const LoginPage: React.FC = () => {
   const { loginWithCredentials } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [serverError, setServerError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
@@ -62,7 +64,7 @@ export const LoginPage: React.FC = () => {
     setNotice(null)
     try {
       await loginWithCredentials(values.username, values.password)
-      navigate('/')
+      navigate(getPostLoginTarget(location.state), { replace: true })
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Login failed. Check your credentials.')
     }
