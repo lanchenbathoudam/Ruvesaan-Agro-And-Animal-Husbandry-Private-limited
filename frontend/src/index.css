@@ -610,3 +610,204 @@ select, option {
   --color-rv-on-green: var(--rv-on-green);
   --color-rv-on-gold: var(--rv-on-gold);
 }
+
+
+/* ============================================================
+   LIQUID GLASS UPGRADE (structure only, palette untouched)
+   Layers: refractive blur -> tinted body -> specular sheen ->
+   rim light (gradient border) -> soft depth shadow.
+   Reuses the existing --glass-* tokens so colours do not change.
+   ============================================================ */
+:root {
+  --lg-rim-a: rgba(255, 255, 255, 0.95);
+  --lg-rim-b: rgba(255, 255, 255, 0.12);
+  --lg-rim-c: rgba(255, 255, 255, 0.55);
+  --lg-sheen: rgba(255, 255, 255, 0.55);
+  --lg-inner-glow: rgba(255, 255, 255, 0.35);
+  --lg-depth: 0 1px 1px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(30, 41, 59, 0.14), 0 28px 56px -18px rgba(30, 41, 59, 0.26);
+  --lg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dark {
+  --lg-rim-a: rgba(255, 255, 255, 0.28);
+  --lg-rim-b: rgba(255, 255, 255, 0.03);
+  --lg-rim-c: rgba(255, 255, 255, 0.14);
+  --lg-sheen: rgba(255, 255, 255, 0.10);
+  --lg-inner-glow: rgba(255, 255, 255, 0.05);
+  --lg-depth: 0 1px 1px rgba(0, 0, 0, 0.5), 0 10px 22px -8px rgba(0, 0, 0, 0.6), 0 32px 64px -20px rgba(0, 0, 0, 0.85);
+}
+
+/* Shared liquid body */
+.glass,
+.glass-strong,
+.glass-pill,
+.glass-topbar {
+  backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+  background-image:
+    linear-gradient(135deg, var(--lg-inner-glow) 0%, transparent 38%, transparent 62%, var(--lg-inner-glow) 100%);
+  border-color: transparent;
+}
+.dark .glass,
+.dark .glass-strong,
+.dark .glass-pill,
+.dark .glass-topbar { backdrop-filter: blur(24px) saturate(160%) brightness(1.08); -webkit-backdrop-filter: blur(24px) saturate(160%) brightness(1.08); }
+
+.glass {
+  box-shadow:
+    var(--lg-depth),
+    inset 0 1px 0 0 var(--lg-rim-a),
+    inset 0 -1px 0 0 var(--lg-rim-c),
+    inset 1px 0 0 0 var(--lg-rim-c),
+    inset -1px 0 0 0 var(--lg-rim-b),
+    inset 0 0 28px 0 var(--lg-inner-glow),
+    inset 0 -18px 26px -20px rgba(0, 0, 0, 0.10);
+}
+.glass-strong {
+  box-shadow: var(--lg-depth), inset 0 1px 0 0 var(--lg-rim-a), inset 0 0 24px 0 var(--lg-inner-glow);
+}
+.glass-pill {
+  box-shadow:
+    0 6px 16px -6px rgba(30, 41, 59, 0.22),
+    inset 0 1px 0 0 var(--lg-rim-a),
+    inset 0 -1px 0 0 var(--lg-rim-c),
+    inset 0 0 14px 0 var(--lg-inner-glow);
+}
+.dark .glass-pill { box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 var(--lg-rim-a), inset 0 -1px 0 0 var(--lg-rim-c), inset 0 0 14px 0 var(--lg-inner-glow); }
+
+/* Gradient rim light: bright top-left, fades through the middle, catches again bottom-right */
+.glass::after,
+.glass-strong::after,
+.glass-pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(140deg, var(--lg-rim-a) 0%, var(--lg-rim-b) 28%, var(--lg-rim-b) 62%, var(--lg-rim-c) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Specular sheen: broader, softer curve plus a thin top glint */
+.glass::before {
+  background:
+    radial-gradient(130% 70% at 14% -18%, var(--lg-sheen), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.10), transparent 22%);
+  opacity: 1;
+  mix-blend-mode: soft-light;
+}
+.dark .glass::before { mix-blend-mode: screen; opacity: 0.9; }
+
+/* Topbar: floating pane with a lit lower edge */
+.glass-topbar {
+  border-bottom: 1px solid transparent;
+  box-shadow:
+    inset 0 1px 0 0 var(--lg-rim-a),
+    inset 0 -1px 0 0 var(--lg-rim-c),
+    0 14px 30px -16px rgba(15, 23, 42, 0.22);
+}
+.dark .glass-topbar { box-shadow: inset 0 1px 0 0 var(--lg-rim-a), inset 0 -1px 0 0 var(--lg-rim-c), 0 14px 30px -16px rgba(0, 0, 0, 0.8); }
+
+/* Liquid hover: lens swells, light travels across the surface */
+.glass-interactive {
+  transition: transform 0.45s var(--lg-ease), box-shadow 0.35s ease, background 0.3s ease;
+}
+.glass-interactive::after { transition: opacity 0.3s ease; }
+.glass-interactive > .lg-glint { display: none; }
+@media (hover: hover) {
+  .glass-interactive:hover {
+    transform: translateY(-4px) scale(1.012);
+    border-color: transparent;
+    box-shadow:
+      0 2px 2px rgba(15, 23, 42, 0.05),
+      0 16px 30px -10px rgba(30, 41, 59, 0.22),
+      0 38px 70px -22px rgba(30, 41, 59, 0.34),
+      inset 0 1px 0 0 var(--lg-rim-a),
+      inset 0 -1px 0 0 var(--lg-rim-c),
+      inset 0 0 34px 0 var(--lg-inner-glow);
+  }
+  .dark .glass-interactive:hover {
+    box-shadow: 0 16px 30px -10px rgba(0, 0, 0, 0.7), 0 38px 70px -22px rgba(0, 0, 0, 0.9), inset 0 1px 0 0 var(--lg-rim-a), inset 0 -1px 0 0 var(--lg-rim-c), inset 0 0 34px 0 var(--lg-inner-glow);
+  }
+}
+.glass-interactive:active { transform: translateY(-1px) scale(0.985); transition: transform 0.12s ease; }
+
+/* Cursor-following light (driven by --mx / --my set in LiquidSurface) */
+.lg-track::before {
+  background:
+    radial-gradient(220px 160px at var(--mx, 20%) var(--my, -10%), var(--lg-sheen), transparent 70%),
+    radial-gradient(130% 70% at 14% -18%, var(--lg-sheen), transparent 58%);
+}
+
+/* Refractive lens (Chromium only; others keep the standard blur above) */
+@supports (backdrop-filter: url(#lg-refract)) {
+  @media (min-width: 768px) {
+    .glass-lens {
+      backdrop-filter: url(#lg-refract) blur(14px) saturate(190%) brightness(1.05);
+    }
+  }
+}
+
+/* Icon chips: glassier gem look */
+.icon-chip {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -8px 12px -5px rgba(0, 0, 0, 0.24),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 8px 18px -4px var(--chip-glow, transparent);
+}
+.icon-chip::after {
+  background:
+    radial-gradient(110% 70% at 22% -12%, rgba(255, 255, 255, 0.7), transparent 55%),
+    linear-gradient(200deg, transparent 60%, rgba(255, 255, 255, 0.18));
+}
+
+/* Active sidebar item: glass lozenge instead of flat fill */
+.app-shell nav a[class*="from-emerald-600"] {
+  box-shadow:
+    0 10px 22px -8px rgba(2, 132, 199, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -8px 14px -8px rgba(0, 0, 0, 0.25),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.app-shell nav a::after { content: none; }
+
+/* Table rows and inset chips pick up the glass language */
+.app-shell tbody tr { transition: background 0.25s ease; }
+.app-shell .rounded-xl.bg-black\/5 {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.dark .app-shell .rounded-xl.bg-black\/5 { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+
+/* Entrance: panels settle in like liquid */
+@keyframes lg-rise { from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.app-shell .glass:not(.glass-pill):not(.glass-topbar) { animation: lg-rise 0.7s var(--lg-ease) both; }
+.app-shell .grid > .glass:nth-child(2), .app-shell .grid > div:nth-child(2) > .glass { animation-delay: 0.05s; }
+.app-shell .grid > .glass:nth-child(3), .app-shell .grid > div:nth-child(3) > .glass { animation-delay: 0.1s; }
+.app-shell .grid > .glass:nth-child(4) { animation-delay: 0.15s; }
+.app-shell .grid > .glass:nth-child(5) { animation-delay: 0.2s; }
+.app-shell .grid > .glass:nth-child(6) { animation-delay: 0.25s; }
+
+/* Background blobs: slightly livelier so the glass has something to refract */
+.liquid-blob { filter: blur(54px); }
+
+/* Phones: keep it light. No refraction, cheaper blur, no entrance blur */
+@media (max-width: 767px) {
+  .glass, .glass-strong, .glass-pill, .glass-topbar { backdrop-filter: blur(14px) saturate(170%); -webkit-backdrop-filter: blur(14px) saturate(170%); }
+  .app-shell .glass:not(.glass-pill):not(.glass-topbar) { animation-name: lg-rise-lite; }
+  @keyframes lg-rise-lite { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .glass { animation: none !important; }
+  .glass-interactive:hover { transform: none; }
+}
+/* Browsers without backdrop-filter get a solid readable fallback */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-strong, .glass-pill, .glass-topbar { background-color: rgba(255, 255, 255, 0.85); }
+  .dark .glass, .dark .glass-strong, .dark .glass-pill, .dark .glass-topbar { background-color: rgba(20, 20, 20, 0.9); }
+}

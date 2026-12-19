@@ -36,7 +36,7 @@
 }
 
 /* Reserved space while the auth state loads, so the nav never shifts. */
-.rv-nav-cta-slot { display: inline-block; width: 9rem; height: 2.5rem; }
+.rv-nav-cta-slot { display: inline-block; width: 10rem; height: 3rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .rv-landing *, .rv-landing *::before, .rv-landing *::after {

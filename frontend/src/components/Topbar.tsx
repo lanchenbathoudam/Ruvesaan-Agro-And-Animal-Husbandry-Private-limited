@@ -38,7 +38,7 @@ export const Topbar: React.FC<{ onOpenMenu?: () => void }> = ({ onOpenMenu }) =>
   const isMorning = currentHour < 14
 
   return (
-    <div className="app-topbar sticky top-0 z-30 glass-topbar px-3 sm:px-8 py-[5px] sm:py-3.5 pt-[max(0.3125rem,var(--sat))] pl-[max(0.75rem,var(--sal))] pr-[max(0.75rem,var(--sar))] flex items-center justify-between gap-3">
+    <div className="app-topbar sticky top-0 z-30 glass-topbar glass-lens px-3 sm:px-8 py-[5px] sm:py-3.5 pt-[max(0.3125rem,var(--sat))] pl-[max(0.75rem,var(--sal))] pr-[max(0.75rem,var(--sar))] flex items-center justify-between gap-3">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 min-w-0 text-sm">
         <img src="/ruvessan-logo-r.png" alt="" width={32} height={32} className="w-8 h-8 object-contain shrink-0 xl:hidden" />

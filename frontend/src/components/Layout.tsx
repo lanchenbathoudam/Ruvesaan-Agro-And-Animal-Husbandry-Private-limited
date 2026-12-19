@@ -25,6 +25,8 @@ import Topbar from './Topbar'
 import CowIcon from './CowIcon'
 import { useScrollLock } from '../hooks/useScrollLock'
 import OfflineBanner from './OfflineBanner'
+import LiquidGlassDefs from './LiquidGlassDefs'
+import { useGlassPointer } from './useGlassPointer'
 
 interface NavItem {
   to: string
@@ -39,6 +41,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const navigate = useNavigate()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const location = useLocation()
+  useGlassPointer()
 
   // Close the drawer on route change
   useEffect(() => {
@@ -82,6 +85,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     <div className={`app-shell relative flex bg-transparent ${isChat ? 'h-[var(--vvh,100dvh)] min-h-0 overflow-hidden' : 'min-h-dvh'}`}>
       {/* Dynamic Fluid Glass Ambient Blobs */}
       <AmbientBackground />
+      <LiquidGlassDefs />
 
       {/* Mobile Menu Backdrop */}
       {mobileMenuOpen && (
@@ -97,7 +101,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'
         }`}
       >
-        <div className="glass h-full rounded-4xl flex flex-col overflow-hidden">
+        <div className="glass glass-lens h-full rounded-4xl flex flex-col overflow-hidden">
           {/* Logo & Brand Header */}
           <div className="px-5 pt-8 pb-5 flex items-center justify-between border-b border-black/5 dark:border-white/10 shrink-0">
             <div className="flex items-center gap-3">

@@ -20,6 +20,12 @@ class User(AbstractUser):
     terms_accepted_at = models.DateTimeField(null=True, blank=True)
     terms_version = models.CharField(max_length=20, blank=True, default='')
 
+    def save(self, *args, **kwargs):
+        # A newly created superuser (createsuperuser or the Django admin) is always a Farm Administrator.
+        if self._state.adding and self.is_superuser:
+            self.role = self.Role.ADMIN
+        super().save(*args, **kwargs)
+
     def is_admin(self) -> bool:
         return self.role == self.Role.ADMIN or self.is_superuser
 

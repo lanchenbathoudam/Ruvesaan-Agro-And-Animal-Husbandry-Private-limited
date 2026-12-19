@@ -36,7 +36,7 @@ export const StatCard: React.FC<StatCardProps> = ({
   seed = 0,
 }) => {
   return (
-    <div className="glass glass-interactive rounded-2xl p-4 flex flex-col justify-between gap-2.5">
+    <div className="glass glass-interactive lg-track rounded-2xl p-4 flex flex-col justify-between gap-2.5">
       <div className="flex items-center justify-between">
         <div className={`icon-chip ${chip} !w-9 !h-9 !rounded-xl`}>
           <Icon size={18} strokeWidth={2.1} />

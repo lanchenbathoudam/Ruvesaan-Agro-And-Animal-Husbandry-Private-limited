@@ -55,8 +55,8 @@ export const WelcomePage: React.FC = () => {
   const name = `${user.first_name} ${user.last_name}`.trim() || user.username
 
   const signOut = async () => {
+    navigate('/', { replace: true })
     await logout()
-    navigate('/login', { replace: true })
   }
 
   return (

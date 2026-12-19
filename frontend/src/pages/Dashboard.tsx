@@ -165,7 +165,7 @@ export const Dashboard: React.FC = () => {
       {/* Main Charts & Telemetry Bento Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Production Trends Chart (2 Columns) */}
-        <div className="lg:col-span-2 glass rounded-3xl p-5 flex flex-col justify-between">
+        <div className="lg:col-span-2 glass lg-track rounded-3xl p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
@@ -226,7 +226,7 @@ export const Dashboard: React.FC = () => {
         {/* Right Side Stack: Top Cow & Weather Sky Card */}
         <div className="space-y-6">
           {/* Top Producing Cow Card */}
-          <div className="glass rounded-3xl p-5 relative overflow-hidden">
+          <div className="glass lg-track rounded-3xl p-5 relative overflow-hidden">
             <div className="flex items-center justify-between mb-3">
               <span className="text-mini font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                 Top Performer Today
@@ -289,7 +289,7 @@ export const Dashboard: React.FC = () => {
       {/* Herd Status Alert & Recent Milking Table */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Herd Status Summary (1 Col) */}
-        <div className="glass rounded-3xl p-5 flex flex-col justify-between">
+        <div className="glass lg-track rounded-3xl p-5 flex flex-col justify-between">
           <div>
             <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider mb-2">
               Herd Status Distribution
@@ -340,7 +340,7 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {/* Today's Individual Cow Milking Summary Table (2 Cols) */}
-        <div className="lg:col-span-2 glass rounded-3xl p-5">
+        <div className="lg:col-span-2 glass lg-track rounded-3xl p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">

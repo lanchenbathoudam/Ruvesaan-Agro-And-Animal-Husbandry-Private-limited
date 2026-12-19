@@ -8,17 +8,20 @@ vi.mock('../services/dairyApi', () => ({
 
 import { authApi } from '../services/dairyApi'
 import RegisterPage from './RegisterPage'
+import { ThemeProvider } from '../context/ThemeContext'
 
 const register = vi.mocked(authApi.register)
 
 function renderPage() {
   return render(
-    <MemoryRouter initialEntries={['/register']}>
-      <Routes>
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/login" element={<div>login screen</div>} />
-      </Routes>
-    </MemoryRouter>,
+    <ThemeProvider>
+      <MemoryRouter initialEntries={['/register']}>
+        <Routes>
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/login" element={<div>login screen</div>} />
+        </Routes>
+      </MemoryRouter>
+    </ThemeProvider>,
   )
 }
 
