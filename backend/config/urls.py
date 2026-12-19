@@ -40,6 +40,11 @@ def api_root(request):
                 "summary": "/api/finance/payments/summary/",
                 "expenses": "/api/finance/expenses/",
             },
+            "store": {
+                "products": "/api/store/products/",
+                "sales": "/api/store/sales/",
+                "sales_summary": "/api/store/sales/summary/",
+            },
             "analytics": {
                 "summary": "/api/analytics/summary/",
                 "dashboard": "/api/analytics/dashboard/",
@@ -68,6 +73,7 @@ urlpatterns = [
     path('api/production/', include('apps.production.urls')),
     path('api/supply/', include('apps.supply.urls')),
     path('api/finance/', include('apps.finance.urls')),
+    path('api/store/', include('apps.store.urls')),
     path('api/analytics/', include('apps.analytics.urls')),
     path('api/reports/', include('apps.reports.urls')),
     path('api/audit/', include('apps.audit.urls')),
