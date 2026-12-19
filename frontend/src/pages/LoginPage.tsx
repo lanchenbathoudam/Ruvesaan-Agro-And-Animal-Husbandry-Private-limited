@@ -1,12 +1,14 @@
 import React, { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, Lock, User as UserIcon, AlertCircle, Loader2, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { getPostLoginTarget } from '../utils/postLoginTarget'
+import { hasAcceptedTerms, rememberTermsAccepted } from '../legal/legalContent'
 import './login.css'
+import './register.css'
 
 const BRAND = 'Ruvessan'
 
@@ -14,6 +16,9 @@ const loginSchema = z.object({
   username: z.string().min(1, 'Username is required'),
   password: z.string().min(1, 'Password is required'),
   remember: z.boolean().optional(),
+  accept_terms: z
+    .boolean()
+    .refine(v => v === true, 'Please accept the Terms & Conditions and Privacy Policy to continue'),
 })
 
 type LoginFormValues = z.infer<typeof loginSchema>
@@ -47,7 +52,11 @@ export const LoginPage: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const [serverError, setServerError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(() =>
+    (location.state as { registered?: boolean } | null)?.registered
+      ? 'Account created. Sign in to continue.'
+      : null,
+  )
   const [showPassword, setShowPassword] = useState(false)
 
   const {
@@ -56,15 +65,16 @@ export const LoginPage: React.FC = () => {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { username: 'owner', password: '', remember: false },
+    defaultValues: { username: 'owner', password: '', remember: false, accept_terms: hasAcceptedTerms() },
   })
 
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null)
     setNotice(null)
     try {
-      await loginWithCredentials(values.username, values.password)
-      navigate(getPostLoginTarget(location.state), { replace: true })
+      const signedIn = await loginWithCredentials(values.username, values.password)
+      rememberTermsAccepted()
+      navigate(signedIn.is_self_registered ? '/welcome' : getPostLoginTarget(location.state), { replace: true })
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Login failed. Check your credentials.')
     }
@@ -162,6 +172,19 @@ export const LoginPage: React.FC = () => {
               </button>
             </div>
 
+            <div>
+              <label className="rv-check rv-terms">
+                <input type="checkbox" {...register('accept_terms')} />
+                <span>
+                  I agree to the{' '}
+                  <Link to="/terms" target="_blank" rel="noopener noreferrer" className="rv-link">Terms &amp; Conditions</Link>
+                  {' '}and{' '}
+                  <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="rv-link">Privacy Policy</Link>
+                </span>
+              </label>
+              {errors.accept_terms && <p className="rv-err">{errors.accept_terms.message}</p>}
+            </div>
+
             <button type="submit" disabled={busy} className="rv-btn">
               {isSubmitting ? <Loader2 size={18} className="rv-spin" /> : null}
               <span>Sign In</span>
@@ -184,13 +207,7 @@ export const LoginPage: React.FC = () => {
 
           <p className="rv-signup">
             Don&apos;t have an account?{' '}
-            <button
-              type="button"
-              className="rv-link"
-              onClick={() => showNotice('Accounts are created by the farm owner/admin.')}
-            >
-              Sign Up
-            </button>
+            <Link to="/register" className="rv-link">Sign Up</Link>
           </p>
         </section>
       </div>

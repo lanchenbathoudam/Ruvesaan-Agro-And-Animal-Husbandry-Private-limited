@@ -1,0 +1,65 @@
+/* Extra styles for the Register page and the terms checkbox (builds on login.css) */
+.rv-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.rv-card .rv-input.rv-plain { padding-left: 1.4rem; }
+
+.rv-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin: 0; padding: 0; border: 0; }
+.rv-roles legend { padding: 0 0 0.4rem 0.4rem; font-size: 0.8rem; font-weight: 600; color: #3b473b; }
+.rv-role { position: relative; cursor: pointer; }
+.rv-role input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.rv-role span {
+  display: block; height: 100%; padding: 0.75rem 0.9rem; border-radius: 20px;
+  background: rgba(255, 255, 255, 0.45); border: 1px solid rgba(255, 255, 255, 0.8);
+  transition: box-shadow 0.2s, border-color 0.2s, background 0.2s;
+}
+.rv-role b { display: block; font-size: 0.95rem; color: #111; }
+.rv-role small { display: block; margin-top: 0.15rem; font-size: 0.72rem; line-height: 1.3; color: #4f5b4f; }
+.rv-role input:checked + span {
+  border-color: #3f9b1f; background: rgba(190, 230, 120, 0.4);
+  box-shadow: 0 0 0 3px rgba(94, 190, 50, 0.28);
+}
+.rv-role input:focus-visible + span { outline: 3px solid #e9c92b; outline-offset: 2px; }
+
+.rv-terms { align-items: flex-start; font-size: 0.85rem; line-height: 1.4; }
+.rv-terms input { margin-top: 0.1rem; flex-shrink: 0; }
+a.rv-link { text-decoration: none; }
+a.rv-link:hover { text-decoration: underline; }
+
+@media (max-width: 480px) {
+  .rv-grid-2, .rv-roles { grid-template-columns: 1fr; }
+}
+
+/* Public Buyer/Viewer home: wide card with the read-only product list */
+.rv-card.rv-wide { max-width: 64rem; }
+.rv-shop-tools { display: flex; gap: 0.7rem; margin: 1.2rem 0 0.9rem; }
+.rv-shop-tools .rv-input { flex: 1; height: 3rem; }
+.rv-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.rv-chip {
+  height: 2.2rem; padding: 0 1rem; border-radius: 999px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+  color: #1f3a1f; background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.9);
+}
+.rv-chip.on { color: #fff; border-color: transparent; background: linear-gradient(90deg, #146b14, #3f9b1f); }
+.rv-products {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.9rem;
+}
+.rv-product {
+  display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem 1.1rem; border-radius: 22px;
+  background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.85);
+}
+.rv-product b { font-size: 1.02rem; color: #111; }
+.rv-product p { margin: 0; font-size: 0.85rem; line-height: 1.4; color: #3b473b; }
+.rv-product small { margin-top: auto; padding-top: 0.4rem; font-size: 0.75rem; color: #566256; }
+.rv-product-cat { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #13801a; }
+.rv-shop-note { margin: 1rem 0 0; text-align: center; font-size: 0.85rem; color: #4a554a; }
+
+/* Keep the logo/brand fixed on screen (desktop). Only the card scrolls or changes height. */
+@media (min-width: 901px) {
+  .rv-brand {
+    position: sticky;
+    top: 2rem;
+    align-self: start;
+    justify-content: center;
+    height: calc(100vh - 4rem);
+    height: calc(100dvh - 4rem);
+  }
+}

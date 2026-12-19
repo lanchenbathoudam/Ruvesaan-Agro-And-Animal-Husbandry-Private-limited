@@ -2,13 +2,19 @@
 import logging
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import User
-from .serializers import UserSerializer, CustomTokenObtainPairSerializer, RegisterSerializer
+from .serializers import (
+    UserSerializer,
+    CustomTokenObtainPairSerializer,
+    RegisterSerializer,
+    PublicRegisterSerializer,
+)
 from .permissions import IsAdminRole
 
 logger = logging.getLogger(__name__)
@@ -58,3 +64,17 @@ class UserListCreateView(generics.ListCreateAPIView):
         if self.request.method == 'POST':
             return RegisterSerializer
         return UserSerializer
+
+
+class RegisterRateThrottle(AnonRateThrottle):
+    """Max 10 sign-ups per hour per IP."""
+    scope = 'register'
+    THROTTLE_RATES = {'register': '10/hour'}
+
+
+class PublicRegisterView(generics.CreateAPIView):
+    """POST /api/auth/register/ - open sign-up for Viewer and Buyer accounts."""
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    serializer_class = PublicRegisterSerializer
+    throttle_classes = [RegisterRateThrottle]

@@ -40,6 +40,17 @@ class ProductSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class CatalogueProductSerializer(serializers.ModelSerializer):
+    """What a public Buyer/Viewer may see of a product. No price, no stock, no cow details."""
+    category_label = serializers.CharField(source='get_category_display', read_only=True)
+    unit_label = serializers.CharField(source='get_unit_display', read_only=True)
+
+    class Meta:
+        model = Product
+        fields = ['id', 'name', 'category', 'category_label', 'unit_label', 'description']
+        read_only_fields = fields
+
+
 class SaleSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source='product.name', read_only=True)
     product_category = serializers.CharField(source='product.category', read_only=True)

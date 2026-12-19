@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.db.models import Sum
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from apps.accounts.permissions import IsFarmStaff
 from rest_framework import permissions
 
 from reportlab.lib import colors
@@ -42,7 +43,7 @@ class ProductionCSVExportView(APIView):
     """
     GET /api/reports/production/csv/?date_from=YYYY-MM-DD&date_to=YYYY-MM-DD&cow=&session=
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsFarmStaff]
 
     def get(self, request):
         date_from, date_to, cow_id, session, _ = _extract_report_filters(request)
@@ -81,7 +82,7 @@ class SupplyCSVExportView(APIView):
     """
     GET /api/reports/supply/csv/?date_from=YYYY-MM-DD&date_to=YYYY-MM-DD
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsFarmStaff]
 
     def get(self, request):
         date_from, date_to, _, _, _ = _extract_report_filters(request)
@@ -117,7 +118,7 @@ class PeriodicSummaryReportView(APIView):
     GET /api/reports/summary/?date_from=YYYY-MM-DD&date_to=YYYY-MM-DD&cow=&session=
     Uses exact same aggregation engine as analytics screens.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsFarmStaff]
 
     def get(self, request):
         date_from, date_to, cow_id, session, period = _extract_report_filters(request)
@@ -151,7 +152,7 @@ class ProductionPDFReportView(APIView):
     GET /api/reports/pdf/?date_from=YYYY-MM-DD&date_to=YYYY-MM-DD&cow=&session=&period=
     Generates formal DairyTrack PDF report using ReportLab with exact filter & permission parity.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsFarmStaff]
 
     def get(self, request):
         date_from, date_to, cow_id, session, period = _extract_report_filters(request)
@@ -242,7 +243,7 @@ class ProductionExcelReportView(APIView):
     GET /api/reports/excel/?date_from=YYYY-MM-DD&date_to=YYYY-MM-DD&cow=&session=&period=
     Generates multi-sheet OpenPyXL .xlsx workbook matching screen filters & permissions.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsFarmStaff]
 
     def get(self, request):
         date_from, date_to, cow_id, session, period = _extract_report_filters(request)

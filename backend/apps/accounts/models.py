@@ -6,6 +6,7 @@ class User(AbstractUser):
         ADMIN = 'ADMIN', 'Farm Administrator'
         RECORDER = 'RECORDER', 'Milking Recorder'
         VIEWER = 'VIEWER', 'Read-Only Viewer'
+        BUYER = 'BUYER', 'Buyer'
 
     role = models.CharField(
         max_length=20,
@@ -13,6 +14,11 @@ class User(AbstractUser):
         default=Role.RECORDER,
         help_text="Determines authorization tier in DairyTrack",
     )
+
+    # Public sign-up bookkeeping. Self-registered accounts never touch internal farm data.
+    is_self_registered = models.BooleanField(default=False)
+    terms_accepted_at = models.DateTimeField(null=True, blank=True)
+    terms_version = models.CharField(max_length=20, blank=True, default='')
 
     def is_admin(self) -> bool:
         return self.role == self.Role.ADMIN or self.is_superuser

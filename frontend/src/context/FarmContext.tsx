@@ -92,7 +92,7 @@ const FarmContext = createContext<FarmContextType | undefined>(undefined)
 export const FarmProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth()
   const queryClient = useQueryClient()
-  const enabled = Boolean(user)
+  const enabled = Boolean(user) && !user?.is_self_registered
 
   const cowsQuery = useQuery({
     queryKey: ['cows'],

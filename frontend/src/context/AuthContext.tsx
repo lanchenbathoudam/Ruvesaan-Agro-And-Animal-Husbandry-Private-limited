@@ -11,7 +11,7 @@ import { authApi } from '../services/dairyApi'
 interface AuthContextType {
   user: User | null
   isLoading: boolean
-  loginWithCredentials: (username: string, password: string) => Promise<void>
+  loginWithCredentials: (username: string, password: string) => Promise<User>
   logout: () => Promise<void>
 }
 
@@ -63,7 +63,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [])
 
-  const loginWithCredentials = async (username: string, password: string) => {
+  const loginWithCredentials = async (username: string, password: string): Promise<User> => {
     try {
       const data = await authApi.login(username, password)
       localStorage.setItem(ACCESS_TOKEN_KEY, data.access)
@@ -75,11 +75,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         username: data.user.username,
         email: data.user.email,
         role: data.user.role,
+        is_self_registered: data.user.is_self_registered ?? false,
         first_name: parts[0] || data.user.username,
         last_name: parts.slice(1).join(' '),
       }
       setUser(loggedInUser)
       localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(loggedInUser))
+      return loggedInUser
     } catch (err) {
       throw new Error(extractApiError(err, 'Invalid username or password.'))
     }

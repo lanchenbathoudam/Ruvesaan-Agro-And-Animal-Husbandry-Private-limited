@@ -4,6 +4,8 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.permissions import IsFarmStaff
+
 from . import service
 
 logger = logging.getLogger(__name__)
@@ -15,6 +17,7 @@ class AssistantChatView(APIView):
     Any authenticated role (ADMIN, RECORDER, VIEWER) may ask questions: the assistant is
     strictly read-only and exposes the same data those roles can already see in the app.
     """
+    permission_classes = [IsFarmStaff]
     throttle_scope = 'assistant'
 
     def post(self, request):

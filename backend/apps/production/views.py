@@ -17,7 +17,7 @@ from .serializers import (
 )
 from .services import effective_session_litres
 from apps.cows.models import Cow
-from apps.accounts.permissions import IsRecorderOrAdmin
+from apps.accounts.permissions import IsFarmStaff, IsRecorderOrAdmin
 from apps.audit.utils import log_audit_event
 
 
@@ -206,7 +206,7 @@ class MilkRecordViewSet(viewsets.ModelViewSet):
             "missing_evening_cows": missing_evening,
         })
 
-    @action(detail=False, methods=['get'], url_path='limits', permission_classes=[permissions.IsAuthenticated])
+    @action(detail=False, methods=['get'], url_path='limits', permission_classes=[IsFarmStaff])
     def limits(self, request):
         """Returns configurable milk yield validation & warning thresholds."""
         warning_limit = str(getattr(settings, 'DAIRYTRACK_WARNING_SESSION_LITRES', '20.00'))

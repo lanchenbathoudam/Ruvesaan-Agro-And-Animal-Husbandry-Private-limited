@@ -4,7 +4,7 @@ from decimal import Decimal
 import django_filters
 from django.db import transaction
 from django.db.models import Count, Sum
-from rest_framework import filters, mixins, serializers, viewsets
+from rest_framework import filters, generics, mixins, permissions, serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
@@ -12,7 +12,27 @@ from django_filters.rest_framework import DjangoFilterBackend
 from apps.accounts.permissions import IsRecorderOrAdmin
 from apps.audit.utils import log_audit_event
 from .models import Product, Sale
-from .serializers import ProductSerializer, SaleSerializer
+from .serializers import CatalogueProductSerializer, ProductSerializer, SaleSerializer
+
+
+class CatalogueView(generics.ListAPIView):
+    """GET /api/store/catalogue/ - read-only product browsing for ANY signed-in account.
+
+    This is the only farm data public (self-registered) Buyer and Viewer accounts can read.
+    Livestock listings are left out so herd details are never exposed.
+    """
+    serializer_class = CatalogueProductSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['category']
+    search_fields = ['name', 'description']
+
+    def get_queryset(self):
+        return (
+            Product.objects.filter(is_active=True)
+            .exclude(category=Product.Category.COW)
+            .order_by('category', 'name')
+        )
 
 
 class ProductViewSet(viewsets.ModelViewSet):

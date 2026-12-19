@@ -75,9 +75,11 @@ export interface User {
   id: number
   username: string
   email: string
-  role: 'ADMIN' | 'RECORDER' | 'VIEWER'
+  role: 'ADMIN' | 'RECORDER' | 'VIEWER' | 'BUYER'
   first_name: string
   last_name: string
+  /** True for public Viewer/Buyer accounts (no access to internal farm data) */
+  is_self_registered?: boolean
 }
 
 export interface PaginatedResponse<T> {

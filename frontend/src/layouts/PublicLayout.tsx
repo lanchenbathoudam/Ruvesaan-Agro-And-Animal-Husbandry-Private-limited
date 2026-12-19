@@ -65,6 +65,10 @@ export const PublicLayout: React.FC = () => {
           <span className="rv-display text-rv-ink">{BRAND.name}</span> · {BRAND.descriptor}
         </p>
         <p className="mt-1">© {new Date().getFullYear()} {BRAND.name}</p>
+        <p className="mt-2 flex items-center justify-center gap-4">
+          <Link to="/terms" className="hover:underline">Terms &amp; Conditions</Link>
+          <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
+        </p>
       </footer>
     </div>
   )

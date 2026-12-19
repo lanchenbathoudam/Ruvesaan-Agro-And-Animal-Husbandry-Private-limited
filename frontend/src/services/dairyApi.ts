@@ -182,8 +182,19 @@ export interface LoginResponse {
     username: string
     email: string
     name: string
-    role: 'ADMIN' | 'RECORDER' | 'VIEWER'
+    role: 'ADMIN' | 'RECORDER' | 'VIEWER' | 'BUYER'
+    is_self_registered?: boolean
   }
+}
+
+export interface RegisterPayload {
+  username: string
+  email: string
+  first_name: string
+  last_name: string
+  password: string
+  role: 'VIEWER' | 'BUYER'
+  accept_terms: boolean
 }
 
 export const authApi = {
@@ -191,12 +202,32 @@ export const authApi = {
     const res = await apiClient.post<LoginResponse>('/auth/login/', { username, password })
     return res.data
   },
+  async register(payload: RegisterPayload): Promise<void> {
+    await apiClient.post('/auth/register/', payload)
+  },
   async logout(refreshToken: string | null): Promise<void> {
     await apiClient.post('/auth/logout/', { refresh: refreshToken })
   },
   async me(): Promise<User> {
     const res = await apiClient.get<User>('/auth/me/')
     return res.data
+  },
+}
+
+export interface CatalogueItem {
+  id: number
+  name: string
+  category: string
+  category_label: string
+  unit_label: string
+  description: string
+}
+
+export const catalogueApi = {
+  /** Read-only product list that public Buyer/Viewer accounts are allowed to see. */
+  async list(): Promise<CatalogueItem[]> {
+    const res = await apiClient.get<PaginatedResponse<CatalogueItem> | CatalogueItem[]>('/store/catalogue/?page_size=200')
+    return unwrapResults(res.data)
   },
 }
 

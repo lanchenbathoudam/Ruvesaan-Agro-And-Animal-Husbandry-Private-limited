@@ -24,6 +24,9 @@ const StorePage = React.lazy(() => import('./pages/StorePage'))
 const ExpensesPage = React.lazy(() => import('./pages/ExpensesPage'))
 const ExpenseInsightsPage = React.lazy(() => import('./pages/ExpenseInsightsPage'))
 const LoginPage = React.lazy(() => import('./pages/LoginPage'))
+const RegisterPage = React.lazy(() => import('./pages/RegisterPage'))
+const WelcomePage = React.lazy(() => import('./pages/WelcomePage'))
+const LegalPage = React.lazy(() => import('./pages/LegalPage'))
 
 // Public site: its own chunks, so staff opening the app never download the landing code or fonts.
 const PublicLayout = React.lazy(() => import('./layouts/PublicLayout'))
@@ -72,6 +75,10 @@ const ProtectedLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
     // Remember the page they asked for so login can send them back to it.
     return <Navigate to="/login" replace state={{ from: location }} />
   }
+  // Public Viewer/Buyer accounts have no access to the farm app.
+  if (user.is_self_registered) {
+    return <Navigate to="/welcome" replace />
+  }
   return (
     <Layout>
       <PageErrorBoundary>
@@ -99,8 +106,30 @@ export const App: React.FC = () => {
                     </PageErrorBoundary>
                   }
                 />
+                <Route
+                  path="/register"
+                  element={
+                    <PageErrorBoundary>
+                      <React.Suspense fallback={<PageFallback />}>
+                        <RegisterPage />
+                      </React.Suspense>
+                    </PageErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/welcome"
+                  element={
+                    <PageErrorBoundary>
+                      <React.Suspense fallback={<PageFallback />}>
+                        <WelcomePage />
+                      </React.Suspense>
+                    </PageErrorBoundary>
+                  }
+                />
                 <Route element={<PublicShell />}>
                   <Route path="/" element={<LandingPage />} />
+                  <Route path="/terms" element={<LegalPage kind="terms" />} />
+                  <Route path="/privacy" element={<LegalPage kind="privacy" />} />
                   {LabPage && <Route path="/lab" element={<LabPage />} />}
                 </Route>
                 <Route
