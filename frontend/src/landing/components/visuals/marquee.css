@@ -1,0 +1,39 @@
+/* Marquee: one CSS animation on a single transform. Loaded with the Marquee component. */
+.rv-marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.rv-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: rv-marquee-scroll var(--rv-marquee-duration, 30s) linear infinite;
+  will-change: transform;
+}
+.rv-marquee[data-direction='right'] .rv-marquee__track { animation-direction: reverse; }
+.rv-marquee[data-paused='true'] .rv-marquee__track { animation-play-state: paused; }
+@media (hover: hover) {
+  .rv-marquee[data-pause-hover='true']:hover .rv-marquee__track { animation-play-state: paused; }
+}
+.rv-marquee__group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--rv-marquee-gap, 2rem);
+  padding: 0 var(--rv-marquee-gap, 2rem) 0 0; /* equal to the gap, so -50% lands exactly on the copy */
+  margin: 0;
+  list-style: none;
+}
+@keyframes rv-marquee-scroll {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+/* Reduced motion: a still, wrapping row (no copy, no mask). */
+.rv-marquee--static {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.rv-marquee--static .rv-marquee__group {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0;
+}

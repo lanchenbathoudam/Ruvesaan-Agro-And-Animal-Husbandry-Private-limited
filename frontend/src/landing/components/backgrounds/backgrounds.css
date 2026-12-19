@@ -1,0 +1,85 @@
+/* Phase 2.1 backgrounds. Loaded with the landing chunk only (imported by each component).
+   Rules: animate transform only, no blur filters (radial gradients are cheaper), fixed
+   position inside the nearest positioned parent, never intercept pointer events. */
+
+.rv-bg-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ---------- Aurora ---------- */
+.rv-aurora {
+  background: linear-gradient(135deg, var(--rv-bg) 0%, var(--rv-bg-alt) 60%, var(--rv-cream) 100%);
+  contain: paint;
+}
+
+.rv-aurora__blob {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  max-width: 900px;
+  max-height: 900px;
+  border-radius: 50%;
+  will-change: transform;
+  animation: rv-aurora-drift 26s ease-in-out infinite alternate;
+}
+.rv-aurora__blob--green {
+  top: -25%;
+  left: -15%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--rv-green-bright) 38%, transparent), transparent);
+}
+.rv-aurora__blob--gold {
+  top: 5%;
+  right: -20%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--rv-gold) 34%, transparent), transparent);
+  animation-duration: 32s;
+  animation-direction: alternate-reverse;
+}
+.rv-aurora__blob--deep {
+  bottom: -35%;
+  left: 20%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--rv-green) 26%, transparent), transparent);
+  animation-duration: 38s;
+}
+
+@keyframes rv-aurora-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(6%, 8%, 0) scale(1.12); }
+}
+
+/* Mid tier: two blobs. Low tier: flat gradient only, nothing animates. */
+.rv-aurora[data-tier='mid'] .rv-aurora__blob--deep,
+.rv-aurora[data-tier='low'] .rv-aurora__blob { display: none; }
+.rv-aurora[data-tier='low'] .rv-aurora__blob--green { display: block; animation: none; opacity: 0.7; }
+
+/* Off-screen: stop the drift. */
+.rv-aurora[data-paused='true'] .rv-aurora__blob { animation-play-state: paused; }
+
+/* ---------- Dot matrix ---------- */
+.rv-dots {
+  background-image: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--rv-ink) 22%, transparent) var(--rv-dot-size, 1.5px),
+    transparent calc(var(--rv-dot-size, 1.5px) + 0.5px)
+  );
+  background-size: var(--rv-dot-gap, 24px) var(--rv-dot-gap, 24px);
+}
+/* Fade the edges so the pattern never ends in a hard line. -webkit- prefix is
+   needed for Chrome 111 to 119. */
+.rv-dots[data-fade='true'] {
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 75%);
+}
+
+/* ---------- Grain ---------- */
+.rv-grain {
+  opacity: var(--rv-grain-opacity, 0.06);
+  background-size: 180px 180px;
+}
+.dark .rv-grain { opacity: calc(var(--rv-grain-opacity, 0.06) * 1.4); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-aurora__blob { animation: none; }
+}
