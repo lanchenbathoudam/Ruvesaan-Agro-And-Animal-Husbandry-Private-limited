@@ -23,8 +23,7 @@ const AssistantPage = React.lazy(() => import('./pages/AssistantPage'))
 const StorePage = React.lazy(() => import('./pages/StorePage'))
 const ExpensesPage = React.lazy(() => import('./pages/ExpensesPage'))
 const ExpenseInsightsPage = React.lazy(() => import('./pages/ExpenseInsightsPage'))
-const LoginPage = React.lazy(() => import('./pages/LoginPage'))
-const RegisterPage = React.lazy(() => import('./pages/RegisterPage'))
+const AuthPage = React.lazy(() => import('./pages/AuthPage'))
 const WelcomePage = React.lazy(() => import('./pages/WelcomePage'))
 const LegalPage = React.lazy(() => import('./pages/LegalPage'))
 
@@ -96,26 +95,19 @@ export const App: React.FC = () => {
           <FarmProvider>
             <BrowserRouter>
               <Routes>
+                {/* One layout route keeps the card mounted, so switching /login <-> /register flips it */}
                 <Route
-                  path="/login"
                   element={
                     <PageErrorBoundary>
                       <React.Suspense fallback={<PageFallback />}>
-                        <LoginPage />
+                        <AuthPage />
                       </React.Suspense>
                     </PageErrorBoundary>
                   }
-                />
-                <Route
-                  path="/register"
-                  element={
-                    <PageErrorBoundary>
-                      <React.Suspense fallback={<PageFallback />}>
-                        <RegisterPage />
-                      </React.Suspense>
-                    </PageErrorBoundary>
-                  }
-                />
+                >
+                  <Route path="/login" element={null} />
+                  <Route path="/register" element={null} />
+                </Route>
                 <Route
                   path="/welcome"
                   element={

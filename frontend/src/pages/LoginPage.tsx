@@ -1,17 +1,15 @@
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { motion } from 'motion/react'
 import { AlertCircle, Eye, EyeOff, Lock, User as UserIcon } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import HeroBackdrop from '../components/HeroBackdrop'
+import AuthShell from '../components/AuthShell'
 import FieldTick from '../components/FieldTick'
 import SendButton, { type SendStatus } from '../components/SendButton'
 import { getPostLoginTarget } from '../utils/postLoginTarget'
 import { hasAcceptedTerms, rememberTermsAccepted } from '../legal/legalContent'
-import { useReducedMotion } from '../landing/hooks/useReducedMotion'
 
 const loginSchema = z.object({
   username: z.string().min(1, 'Username is required'),
@@ -58,24 +56,23 @@ const checkCls = 'cursor-pointer accent-[#4cd63a]'
 const linkCls = 'font-medium text-[#7dff5a] hover:underline'
 const errCls = 'mt-1 text-xs font-medium text-[#ff9b9b]'
 
-export const LoginPage: React.FC = () => {
+export const LoginCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => {
   const { loginWithCredentials } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const reduced = useReducedMotion()
   const [serverError, setServerError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(() =>
-    (location.state as { registered?: boolean } | null)?.registered
-      ? 'Account created. Sign in to continue.'
-      : null,
-  )
+  const [notice, setNotice] = useState<string | null>(null)
+  const [dismissed, setDismissed] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  // "Account created" arrives through the route state (also while the card stays mounted for the flip)
+  const registered = (location.state as { registered?: boolean } | null)?.registered
+  const shownNotice = notice ?? (registered && !dismissed ? 'Account created. Sign in to continue.' : null)
   const [sent, setSent] = useState(false)
 
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -85,6 +82,7 @@ export const LoginPage: React.FC = () => {
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null)
     setNotice(null)
+    setDismissed(true)
     try {
       const signedIn = await loginWithCredentials(values.username, values.password)
       rememberTermsAccepted()
@@ -102,21 +100,10 @@ export const LoginPage: React.FC = () => {
   }
 
   const status: SendStatus = sent ? 'sent' : isSubmitting ? 'sending' : 'idle'
-  const [usernameVal, passwordVal] = watch(['username', 'password'])
+  const [usernameVal, passwordVal] = useWatch({ control, name: ['username', 'password'] })
 
   return (
-    <div className="relative isolate min-h-dvh overflow-x-hidden bg-[#020a05] font-sans text-white">
-      {/* Same hero as the home page: the R stands left, the form sits on the right (stacked on phones) */}
-      <HeroBackdrop
-        subjectClassName="left-1/2 -translate-x-1/2 top-[9vh] h-[28vh] w-auto lg:left-[28%] lg:top-auto lg:bottom-[6vh] lg:h-[76vh]"
-        nameClassName="top-[9vh] lg:top-[11%]"
-      />
-
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-7xl items-end justify-center px-4 pb-8 pt-[40vh] lg:items-center lg:justify-end lg:px-[6vw] lg:pb-0 lg:pt-[10vh]">
-        <motion.section
-          initial={reduced ? false : { opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
+    <section
           className={
             'relative isolate w-full max-w-[24rem] overflow-hidden rounded-[2.1rem] p-7 ' +
             'border border-[#6cf254]/60 backdrop-blur-xl ' +
@@ -146,10 +133,10 @@ export const LoginPage: React.FC = () => {
               <span>{serverError}</span>
             </div>
           )}
-          {notice && (
+          {shownNotice && (
             <div role="status" className="mt-5 flex items-start gap-2 rounded-xl border border-[#f2b705]/40 bg-[#f2b705]/10 p-3 text-xs text-[#ffe08a]">
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
-              <span>{notice}</span>
+              <span>{shownNotice}</span>
             </div>
           )}
 
@@ -252,14 +239,20 @@ export const LoginPage: React.FC = () => {
 
           <p className="mt-5 text-center text-[13.5px] text-white">
             Don&apos;t have an account?{' '}
-            <Link to="/register" className={`${linkCls} font-semibold`}>
+            <Link onClick={e => { if (onSwitch) { e.preventDefault(); onSwitch() } }} to="/register" className={`${linkCls} font-semibold`}>
               Sign Up
             </Link>
           </p>
-        </motion.section>
-      </div>
-    </div>
+    </section>
   )
 }
+
+/** Stand-alone page (used by tests and as a fallback). The app itself uses AuthPage with the 3D flip. */
+export const LoginPage: React.FC = () => (
+  <AuthShell>
+    <LoginCard />
+  </AuthShell>
+)
+
 
 export default LoginPage

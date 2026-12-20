@@ -1,18 +1,16 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useForm, type UseFormSetError } from 'react-hook-form'
+import { useForm, useWatch, type UseFormSetError } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import axios from 'axios'
-import { motion } from 'motion/react'
 import { AlertCircle, Eye, EyeOff, Lock, Mail, User as UserIcon } from 'lucide-react'
 import { authApi } from '../services/dairyApi'
 import { extractApiError } from '../services/api'
 import { rememberTermsAccepted } from '../legal/legalContent'
-import HeroBackdrop from '../components/HeroBackdrop'
+import AuthShell from '../components/AuthShell'
 import FieldTick from '../components/FieldTick'
 import SendButton, { type SendStatus } from '../components/SendButton'
-import { useReducedMotion } from '../landing/hooks/useReducedMotion'
 
 const fieldCls =
   'w-full h-[3.2rem] rounded-full pl-12 pr-4 text-[15px] text-white placeholder:text-white/50 ' +
@@ -66,9 +64,8 @@ function applyServerErrors(err: unknown, setError: UseFormSetError<RegisterFormV
   return applied
 }
 
-export const RegisterPage: React.FC = () => {
+export const RegisterCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => {
   const navigate = useNavigate()
-  const reduced = useReducedMotion()
   const [serverError, setServerError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
   const [sent, setSent] = useState(false)
@@ -76,7 +73,7 @@ export const RegisterPage: React.FC = () => {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
@@ -116,7 +113,7 @@ export const RegisterPage: React.FC = () => {
     }
   }
 
-  const v = watch()
+  const v = useWatch({ control })
   const status: SendStatus = sent ? 'sent' : isSubmitting ? 'sending' : 'idle'
   const passwordOk = (v.password?.length ?? 0) >= 8
   const ok = {
@@ -128,17 +125,7 @@ export const RegisterPage: React.FC = () => {
   }
 
   return (
-    <div className="relative isolate min-h-dvh overflow-x-hidden bg-[#020a05] font-sans text-white">
-      <HeroBackdrop
-        subjectClassName="left-1/2 -translate-x-1/2 top-[9vh] h-[28vh] w-auto lg:left-[28%] lg:top-auto lg:bottom-[6vh] lg:h-[76vh]"
-        nameClassName="top-[9vh] lg:top-[11%]"
-      />
-
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-7xl items-end justify-center px-4 pb-8 pt-[40vh] lg:items-center lg:justify-end lg:px-[6vw] lg:pb-6 lg:pt-[10vh]">
-        <motion.section
-          initial={reduced ? false : { opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
+    <section
           className={
             'relative isolate w-full max-w-[24rem] overflow-hidden rounded-[2.1rem] p-7 ' +
             'border border-[#6cf254]/60 backdrop-blur-xl ' +
@@ -288,14 +275,20 @@ export const RegisterPage: React.FC = () => {
 
           <p className="mt-5 text-center text-[13.5px] text-white">
             Already have an account?{' '}
-            <Link to="/login" className={`${linkCls} font-semibold`}>
+            <Link onClick={e => { if (onSwitch) { e.preventDefault(); onSwitch() } }} to="/login" className={`${linkCls} font-semibold`}>
               Sign In
             </Link>
           </p>
-        </motion.section>
-      </div>
-    </div>
+    </section>
   )
 }
+
+/** Stand-alone page (used by tests and as a fallback). The app itself uses AuthPage with the 3D flip. */
+export const RegisterPage: React.FC = () => (
+  <AuthShell>
+    <RegisterCard />
+  </AuthShell>
+)
+
 
 export default RegisterPage
