@@ -12,6 +12,69 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'date_joined', 'is_self_registered']
 
 
+AUDITED_USER_FIELDS = ('username', 'email', 'first_name', 'last_name', 'role', 'is_active', 'is_self_registered')
+
+
+def user_audit_snapshot(user) -> dict:
+    """Whitelisted fields only: never the password hash."""
+    return {f: getattr(user, f) for f in AUDITED_USER_FIELDS}
+
+
+def active_admin_count(exclude_pk=None) -> int:
+    from django.db.models import Q
+    qs = User.objects.filter(is_active=True).filter(Q(role=User.Role.ADMIN) | Q(is_superuser=True))
+    if exclude_pk is not None:
+        qs = qs.exclude(pk=exclude_pk)
+    return qs.count()
+
+
+class AdminUserUpdateSerializer(serializers.ModelSerializer):
+    """What an administrator may change on an existing account. Username and password are not editable here."""
+
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'is_active',
+                  'is_self_registered', 'date_joined', 'last_login']
+        read_only_fields = ['id', 'username', 'date_joined', 'last_login']
+
+    def validate_email(self, value):
+        value = value.strip().lower()
+        if value and User.objects.filter(email__iexact=value).exclude(pk=self.instance.pk).exists():
+            raise serializers.ValidationError('Another account already uses this email.')
+        return value
+
+    def validate_is_self_registered(self, value):
+        if value:
+            raise serializers.ValidationError('An account cannot be turned back into a self-registered one.')
+        return value
+
+    def validate(self, attrs):
+        user = self.instance
+        actor = self.context['request'].user
+        if user.is_superuser and not actor.is_superuser:
+            raise serializers.ValidationError('Only a superuser can change a superuser account.')
+
+        new_role = attrs.get('role', user.role)
+        new_active = attrs.get('is_active', user.is_active)
+        role_changed = new_role != user.role
+        deactivating = user.is_active and not new_active
+
+        if user.pk == actor.pk and (role_changed or deactivating):
+            raise serializers.ValidationError("You cannot change your own role or deactivate your own account.")
+        if user.is_superuser and role_changed:
+            raise serializers.ValidationError({'role': 'A superuser is always a Farm Administrator.'})
+
+        was_admin = user.is_active and user.is_admin()
+        still_admin = new_active and (new_role == User.Role.ADMIN or user.is_superuser)
+        if was_admin and not still_admin and active_admin_count(exclude_pk=user.pk) == 0:
+            raise serializers.ValidationError('This is the last active administrator and cannot be demoted or deactivated.')
+
+        # Promoting a public sign-up to a staff role makes it a staff account.
+        if role_changed and new_role in (User.Role.ADMIN, User.Role.RECORDER):
+            attrs['is_self_registered'] = False
+        return attrs
+
+
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     """Adds user details and role to the JWT login response."""
     def validate(self, attrs):
@@ -28,11 +91,28 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True)
+    """Admin-created account."""
+    password = serializers.CharField(write_only=True, style={'input_type': 'password'})
 
     class Meta:
         model = User
         fields = ['id', 'username', 'email', 'password', 'first_name', 'last_name', 'role']
+        read_only_fields = ['id']
+
+    def validate_email(self, value):
+        value = value.strip().lower()
+        if value and User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError('An account with this email already exists.')
+        return value
+
+    def validate(self, attrs):
+        candidate = User(username=attrs.get('username', ''), email=attrs.get('email', ''),
+                         first_name=attrs.get('first_name', ''), last_name=attrs.get('last_name', ''))
+        try:
+            validate_password(attrs['password'], user=candidate)
+        except Exception as exc:
+            raise serializers.ValidationError({'password': list(getattr(exc, 'messages', [str(exc)]))})
+        return attrs
 
     def create(self, validated_data):
         password = validated_data.pop('password')

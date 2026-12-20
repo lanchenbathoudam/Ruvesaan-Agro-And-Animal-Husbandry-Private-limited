@@ -2,20 +2,14 @@ import React, { useState } from 'react'
 import { RefreshCw, UserCheck, ShieldCheck } from 'lucide-react'
 import { useFarm } from '../context/FarmContext'
 import { useAuth } from '../context/AuthContext'
+import { getRoleInfo } from '../utils/roles'
 
 export const SettingsPage: React.FC = () => {
   const { rate, buyer, refetchAll } = useFarm()
   const { user } = useAuth()
   const [syncStatus, setSyncStatus] = useState('Idle')
   const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username || 'Guest'
-  const roleLabel =
-    user?.role === 'ADMIN' ? 'Farm Administrator' : user?.role === 'RECORDER' ? 'Milking Recorder' : 'Read-Only Viewer'
-  const roleAccess =
-    user?.role === 'ADMIN'
-      ? 'Full control: manage cows, milk records, wholesale supply, payments, contract pricing and reports.'
-      : user?.role === 'RECORDER'
-      ? 'Can add and edit cows, milk, supply and payment records. Cannot change the contract rate.'
-      : 'Read-only access to dashboards, records and reports.'
+  const { label: roleLabel, access: roleAccess } = getRoleInfo(user?.role)
 
   const triggerCacheRefresh = () => {
     setSyncStatus('Refreshing live API cache...')

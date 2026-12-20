@@ -1,6 +1,10 @@
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
-from .views import CustomTokenObtainPairView, LogoutView, CurrentUserView, UserListCreateView, PublicRegisterView
+from .views import CustomTokenObtainPairView, LogoutView, CurrentUserView, UserViewSet, PublicRegisterView
+
+router = DefaultRouter()
+router.register(r'users', UserViewSet, basename='user')
 
 urlpatterns = [
     path('register/', PublicRegisterView.as_view(), name='auth_register'),
@@ -8,5 +12,5 @@ urlpatterns = [
     path('refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('logout/', LogoutView.as_view(), name='auth_logout'),
     path('me/', CurrentUserView.as_view(), name='auth_me'),
-    path('users/', UserListCreateView.as_view(), name='user_list_create'),
+    path('', include(router.urls)),
 ]

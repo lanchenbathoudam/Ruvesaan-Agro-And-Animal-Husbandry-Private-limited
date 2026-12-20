@@ -2,11 +2,12 @@
 from rest_framework import permissions
 
 def _is_farm_staff(user) -> bool:
-    """Authenticated and NOT a public self-registered (Viewer/Buyer) account."""
+    """Authenticated, NOT a public self-registered account and NOT a Buyer (buyers only see their own data)."""
     return bool(
         user
         and user.is_authenticated
         and not getattr(user, 'is_self_registered', False)
+        and getattr(user, 'role', None) != 'BUYER'
     )
 
 
