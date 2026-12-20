@@ -19,6 +19,7 @@ const SupplyPage = React.lazy(() => import('./pages/SupplyPage'))
 const PaymentsPage = React.lazy(() => import('./pages/PaymentsPage'))
 const ReportsPage = React.lazy(() => import('./pages/ReportsPage'))
 const SettingsPage = React.lazy(() => import('./pages/SettingsPage'))
+const UsersPage = React.lazy(() => import('./pages/UsersPage'))
 const AssistantPage = React.lazy(() => import('./pages/AssistantPage'))
 const StorePage = React.lazy(() => import('./pages/StorePage'))
 const ExpensesPage = React.lazy(() => import('./pages/ExpensesPage'))
@@ -225,6 +226,14 @@ export const App: React.FC = () => {
                   element={
                     <ProtectedLayout>
                       <SettingsPage />
+                    </ProtectedLayout>
+                  }
+                />
+                <Route
+                  path="/users"
+                  element={
+                    <ProtectedLayout>
+                      <UsersPage />
                     </ProtectedLayout>
                   }
                 />

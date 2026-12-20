@@ -9,6 +9,7 @@ import {
   Wallet,
   FileSpreadsheet,
   Settings,
+  Users,
   LogOut,
   X,
   AlertTriangle,
@@ -73,6 +74,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     { to: '/expenses', label: 'Expenses', icon: Receipt },
     { to: '/reports', label: 'Reports', icon: FileSpreadsheet },
     { to: '/assistant', label: 'AI Assistant', icon: Sparkles },
+    ...(user?.role === 'ADMIN' ? [{ to: '/users', label: 'Users', icon: Users }] : []),
     { to: '/settings', label: 'Settings', icon: Settings },
   ]
 
