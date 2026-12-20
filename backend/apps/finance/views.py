@@ -14,7 +14,7 @@ from . import ai
 from apps.supply.models import SupplyRecord
 from apps.accounts.permissions import IsRecorderOrAdmin
 from apps.audit.utils import log_audit_event
-from apps.audit.mixins import AuditedDestroyMixin
+from apps.audit.mixins import AuditedDestroyMixin, AuditedUpdateMixin
 from config.validation import parse_int_param
 
 class PaymentFilter(django_filters.FilterSet):
@@ -26,7 +26,7 @@ class PaymentFilter(django_filters.FilterSet):
         fields = ['buyer', 'payment_date', 'method', 'date_from', 'date_to']
 
 
-class PaymentViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
+class PaymentViewSet(AuditedUpdateMixin, AuditedDestroyMixin, viewsets.ModelViewSet):
     """API for Buyer payment receipts and balance calculations."""
     queryset = Payment.objects.select_related('buyer').all().order_by('-payment_date', '-created_at')
     serializer_class = PaymentSerializer
@@ -85,10 +85,11 @@ class FarmExpenseFilter(django_filters.FilterSet):
         fields = ['category', 'expense_date', 'date_from', 'date_to']
 
 
-class FarmExpenseViewSet(viewsets.ModelViewSet):
+class FarmExpenseViewSet(AuditedUpdateMixin, viewsets.ModelViewSet):
     """API for tracking operational farm expenses, with an AI assistant (see apps/finance/ai.py)."""
     queryset = FarmExpense.objects.select_related('entered_by').all().order_by('-expense_date', '-created_at')
     serializer_class = FarmExpenseSerializer
+    audit_entity = 'FarmExpense'
     permission_classes = [IsRecorderOrAdmin]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_class = FarmExpenseFilter
@@ -100,11 +101,6 @@ class FarmExpenseViewSet(viewsets.ModelViewSet):
         log_audit_event(self.request, entity="FarmExpense", record_id=str(expense.id), action="CREATE",
                         change_summary={"category": expense.category, "amount": str(expense.amount),
                                         "date": str(expense.expense_date), "ai": expense.ai_categorized})
-
-    def perform_update(self, serializer):
-        expense = serializer.save()
-        log_audit_event(self.request, entity="FarmExpense", record_id=str(expense.id), action="UPDATE",
-                        change_summary={"category": expense.category, "amount": str(expense.amount)})
 
     def perform_destroy(self, instance):
         summary = {"category": instance.category, "amount": str(instance.amount), "date": str(instance.expense_date)}

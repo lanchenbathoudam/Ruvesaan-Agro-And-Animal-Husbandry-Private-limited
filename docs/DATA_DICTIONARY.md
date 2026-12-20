@@ -167,3 +167,20 @@ Immutable historical log of all critical record creations, updates, and deletes.
 | `change_summary`| `JSONB` | No | `'{}'` | — | Previous vs new values diff |
 | `ip_address` | `INET` / `VARCHAR(45)` | Yes | `NULL` | — | Client IP address |
 | `timestamp` | `TIMESTAMPTZ` | No | `NOW()` | Index | Exact timestamp of event |
+
+## Phase 2 additions: integrity rules
+
+**Session locking.** A `production_milkcollection` row with `status = 'LOCKED'` freezes every milk record, the whole-herd total and the session row itself for that date and session. Changes return HTTP 403. `POST /api/production/collections/{id}/lock/` (recorder or admin) locks; `POST .../unlock/` (admin only, `reason` of 5+ characters required) re-opens it as `COMPLETED`. Both write an `audit_auditlog` row with action `STATUS_CHANGE`. `status` can no longer be written through the normal create/update endpoints.
+
+**Audit before/after.** Updates to payments, supply records, milk rates, buyers, expenses and milk collections write an `UPDATE` row whose `change_summary` is `{"label": ..., "changes": {field: {"old": ..., "new": ...}}}`. No row is written when nothing changed.
+
+**Validation rules.**
+- Payment and supply dates cannot be in the future.
+- A single payment cannot exceed `DAIRYTRACK_MAX_PAYMENT_AMOUNT` (default 5,000,000.00).
+- Rate periods cannot overlap and `effective_to` cannot be before `effective_from`. Creating a new open-ended rate that starts after the current open-ended rate closes the old one the day before (audited as `AUTO_CLOSED_BY_NEW_RATE`).
+
+**Frozen dispatch rate.** `supply_supplyrecord.rate_per_litre_applied` and `total_amount` never change when a rate is added or edited. The API exposes `rate_per_litre_current` and `rate_changed_since` so a difference is visible. Only an admin can re-price, with `POST /api/supply/records/recalculate/` (`date_from`, `date_to`, optional `buyer`; preview by default, `dry_run=false` plus `reason` to apply). Each changed row writes an audit entry tagged `ADMIN_RECALCULATION`.
+
+**Database check constraints.** `quantity_litres >= 0` (milk records, supply), `measured_total_litres` null or `>= 0`, `rate_per_litre > 0`, `rate_per_litre_applied > 0`, `total_amount >= 0`, payment and expense `amount > 0`, product `unit_price > 0` and `stock_quantity >= 0`, sale `quantity > 0`, `unit_price > 0`, `total_amount >= 0`, and rate `effective_to >= effective_from`.
+
+**Data-quality command.** `python manage.py check_data_quality [--json] [--limit N] [--strict]` is read-only and lists orphaned or inconsistent rows. Run it before migrating an existing database, because a row that breaks a new constraint makes the migration fail.

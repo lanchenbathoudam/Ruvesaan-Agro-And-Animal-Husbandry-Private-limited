@@ -50,6 +50,7 @@ class MilkCollection(models.Model):
     class Meta:
         ordering = ['-collection_date', 'session']
         constraints = [
+            models.CheckConstraint(condition=models.Q(measured_total_litres__isnull=True) | models.Q(measured_total_litres__gte=0), name='milkcollection_measured_total_gte_0'),
             models.UniqueConstraint(
                 fields=['collection_date', 'session'],
                 name='unique_collection_date_session',
@@ -112,6 +113,7 @@ class MilkRecord(models.Model):
     class Meta:
         ordering = ['-production_date', 'session', 'cow__cow_code']
         constraints = [
+            models.CheckConstraint(condition=models.Q(quantity_litres__gte=0), name='milkrecord_quantity_gte_0'),
             models.UniqueConstraint(
                 fields=['cow', 'production_date', 'session'],
                 name='unique_cow_production_date_session',

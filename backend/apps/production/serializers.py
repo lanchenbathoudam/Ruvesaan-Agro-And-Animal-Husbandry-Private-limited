@@ -54,7 +54,8 @@ class MilkCollectionSerializer(serializers.ModelSerializer):
             'notes', 'status', 'total_litres', 'recorded_cows_count',
             'measured_total_litres',
         ]
-        read_only_fields = ['id', 'recorded_at', 'total_litres', 'recorded_cows_count']
+        # status changes only through the audited lock / unlock actions
+        read_only_fields = ['id', 'recorded_at', 'total_litres', 'recorded_cows_count', 'status']
 
     def get_total_litres(self, obj):
         from django.db.models import Sum

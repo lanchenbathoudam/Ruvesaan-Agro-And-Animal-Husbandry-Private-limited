@@ -41,6 +41,9 @@ class Payment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name='payment_amount_gt_0'),
+        ]
         ordering = ['-payment_date']
         verbose_name = 'Payment'
         verbose_name_plural = 'Payments'
@@ -99,6 +102,9 @@ class FarmExpense(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name='farmexpense_amount_gt_0'),
+        ]
         ordering = ['-expense_date']
         verbose_name = 'Farm Expense'
         verbose_name_plural = 'Farm Expenses'

@@ -15,11 +15,12 @@ from .serializers import (
     MilkRecordSerializer, MilkCollectionSerializer,
     BatchSessionSubmissionSerializer, SessionTotalSerializer, get_max_session_litres
 )
-from .services import effective_session_litres
+from .services import effective_session_litres, assert_session_unlocked
 from apps.cows.models import Cow
-from apps.accounts.permissions import IsFarmStaff, IsRecorderOrAdmin
+from apps.accounts.permissions import IsFarmStaff, IsRecorderOrAdmin, IsAdminRole
 from apps.audit.utils import log_audit_event
-from apps.audit.mixins import AuditedDestroyMixin
+from apps.audit.mixins import AuditedDestroyMixin, AuditedUpdateMixin
+from rest_framework.exceptions import ValidationError
 
 
 class MilkRecordFilter(django_filters.FilterSet):
@@ -47,6 +48,8 @@ class MilkRecordViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
     ordering_fields = ['production_date', 'session', 'quantity_litres', 'created_at']
 
     def perform_create(self, serializer):
+        data = serializer.validated_data
+        assert_session_unlocked(data['production_date'], data['session'])
         user = self.request.user if self.request.user.is_authenticated else None
         rec = serializer.save(entered_by=user)
         log_audit_event(
@@ -63,7 +66,11 @@ class MilkRecordViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
         )
 
     def perform_update(self, serializer):
-        instance = self.get_object()
+        instance = serializer.instance
+        data = serializer.validated_data
+        assert_session_unlocked(instance.production_date, instance.session)  # where it is now
+        assert_session_unlocked(data.get('production_date', instance.production_date),
+                                data.get('session', instance.session))       # where it is going
         old_qty = str(instance.quantity_litres)
         old_notes = instance.notes
         rec = serializer.save()
@@ -83,6 +90,10 @@ class MilkRecordViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
             }
         )
 
+    def perform_destroy(self, instance):
+        assert_session_unlocked(instance.production_date, instance.session)
+        super().perform_destroy(instance)
+
     @action(detail=False, methods=['post'], url_path='batch-session')
     def batch_session(self, request):
         """
@@ -97,6 +108,7 @@ class MilkRecordViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
         session_choice = data['session']
         notes = data.get('notes', '')
         entries = data['entries']
+        assert_session_unlocked(prod_date, session_choice)
 
         with transaction.atomic():
             collection, _ = MilkCollection.objects.get_or_create(
@@ -125,6 +137,7 @@ class MilkRecordViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
                     defaults={
                         'quantity_litres': qty,
                         'entered_by': user,
+                        'collection': collection,
                     }
                 )
                 total_session_litres += qty
@@ -217,7 +230,7 @@ class MilkRecordViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
         })
 
 
-class MilkCollectionViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
+class MilkCollectionViewSet(AuditedUpdateMixin, AuditedDestroyMixin, viewsets.ModelViewSet):
     """
     CRUD API for MilkCollection session summaries.
     """
@@ -237,6 +250,7 @@ class MilkCollectionViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
         serializer = SessionTotalSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
+        assert_session_unlocked(data['collection_date'], data['session'])
 
         with transaction.atomic():
             collection, _ = MilkCollection.objects.get_or_create(
@@ -262,3 +276,45 @@ class MilkCollectionViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
             },
         )
         return Response(MilkCollectionSerializer(collection).data, status=status.HTTP_200_OK)
+
+    def perform_update(self, serializer):
+        assert_session_unlocked(serializer.instance.collection_date, serializer.instance.session)
+        return super().perform_update(serializer)
+
+    def perform_destroy(self, instance):
+        assert_session_unlocked(instance.collection_date, instance.session)
+        super().perform_destroy(instance)
+
+    def _change_status(self, request, collection, new_status, extra=None):
+        old = collection.status
+        collection.status = new_status
+        collection.save(update_fields=['status'])
+        summary = {'event': 'LOCK' if new_status == MilkCollection.Status.LOCKED else 'UNLOCK',
+                   'date': str(collection.collection_date), 'session': collection.session,
+                   'changes': {'status': {'old': old, 'new': new_status}}}
+        summary.update(extra or {})
+        log_audit_event(request, entity='MilkCollection', record_id=str(collection.id),
+                        action='STATUS_CHANGE', change_summary=summary)
+
+    @action(detail=True, methods=['post'], url_path='lock')
+    def lock(self, request, pk=None):
+        """Lock a session: its milk records and total can no longer be changed."""
+        with transaction.atomic():
+            collection = self.get_object()
+            if collection.status == MilkCollection.Status.LOCKED:
+                raise ValidationError({'detail': 'This session is already locked.'})
+            self._change_status(request, collection, MilkCollection.Status.LOCKED)
+        return Response(self.get_serializer(collection).data)
+
+    @action(detail=True, methods=['post'], url_path='unlock', permission_classes=[IsAdminRole])
+    def unlock(self, request, pk=None):
+        """Admin only. Re-opens a locked session; a reason is required and recorded in the audit log."""
+        reason = str(request.data.get('reason', '')).strip()
+        if len(reason) < 5:
+            raise ValidationError({'reason': 'Give a reason (at least 5 characters) for unlocking.'})
+        with transaction.atomic():
+            collection = self.get_object()
+            if collection.status != MilkCollection.Status.LOCKED:
+                raise ValidationError({'detail': 'This session is not locked.'})
+            self._change_status(request, collection, MilkCollection.Status.COMPLETED, {'reason': reason})
+        return Response(self.get_serializer(collection).data)

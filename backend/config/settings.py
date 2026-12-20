@@ -202,3 +202,5 @@ if not DEBUG:
 # Configurable Milk Production Validation Limits (Litres per cow per session)
 DAIRYTRACK_MAX_SESSION_LITRES = os.getenv('DAIRYTRACK_MAX_SESSION_LITRES', '45.00')
 DAIRYTRACK_WARNING_SESSION_LITRES = os.getenv('DAIRYTRACK_WARNING_SESSION_LITRES', '20.00')
+# Largest single payment accepted (rupees); guards against typing mistakes.
+DAIRYTRACK_MAX_PAYMENT_AMOUNT = os.getenv('DAIRYTRACK_MAX_PAYMENT_AMOUNT', '5000000.00')

@@ -48,6 +48,10 @@ class MilkRate(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(rate_per_litre__gt=0), name='milkrate_rate_gt_0'),
+            models.CheckConstraint(condition=models.Q(effective_to__isnull=True) | models.Q(effective_to__gte=models.F('effective_from')), name='milkrate_to_not_before_from'),
+        ]
         ordering = ['-effective_from']
         verbose_name = 'Milk Rate'
         verbose_name_plural = 'Milk Rates'
@@ -106,6 +110,11 @@ class SupplyRecord(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(quantity_litres__gte=0), name='supplyrecord_quantity_gte_0'),
+            models.CheckConstraint(condition=models.Q(rate_per_litre_applied__gt=0), name='supplyrecord_rate_applied_gt_0'),
+            models.CheckConstraint(condition=models.Q(total_amount__gte=0), name='supplyrecord_total_gte_0'),
+        ]
         ordering = ['-supply_date']
         verbose_name = 'Supply Record'
         verbose_name_plural = 'Supply Records'

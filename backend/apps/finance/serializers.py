@@ -1,7 +1,13 @@
 """Serializers for Finance & Payments."""
 from decimal import Decimal
+from django.conf import settings
+from django.utils import timezone
 from rest_framework import serializers
 from .models import Payment, FarmExpense
+
+def max_payment_amount() -> Decimal:
+    return Decimal(str(getattr(settings, 'DAIRYTRACK_MAX_PAYMENT_AMOUNT', '5000000.00')))
+
 
 class PaymentSerializer(serializers.ModelSerializer):
     buyer_name = serializers.CharField(source='buyer.name', read_only=True)
@@ -18,6 +24,17 @@ class PaymentSerializer(serializers.ModelSerializer):
     def validate_amount(self, value):
         if value <= Decimal('0.00'):
             raise serializers.ValidationError("Payment amount must be greater than zero.")
+        limit = max_payment_amount()
+        if value > limit:
+            raise serializers.ValidationError(
+                f"Payment amount exceeds the maximum allowed in one entry (₹{limit:,.2f}). "
+                "Check for a typing mistake or split the payment."
+            )
+        return value
+
+    def validate_payment_date(self, value):
+        if value > timezone.localdate():
+            raise serializers.ValidationError('Payment cannot be dated in the future.')
         return value
 
 

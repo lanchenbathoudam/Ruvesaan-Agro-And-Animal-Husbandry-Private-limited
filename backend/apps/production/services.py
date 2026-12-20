@@ -1,6 +1,7 @@
 """Shared production helpers."""
 from decimal import Decimal
 from django.db.models import Sum
+from rest_framework.exceptions import PermissionDenied
 
 from .models import MilkRecord, MilkCollection
 
@@ -33,3 +34,19 @@ def effective_session_litres(start_date, end_date, session=None):
 
 def sum_litres(mapping, session=None):
     return sum((v for (_d, s), v in mapping.items() if session is None or s == session), Decimal('0.00'))
+
+
+class CollectionLocked(PermissionDenied):
+    default_detail = 'This milking session is locked. An administrator must unlock it before it can be changed.'
+    default_code = 'collection_locked'
+
+
+def assert_session_unlocked(production_date, session):
+    """Raise HTTP 403 when the (date, session) MilkCollection is LOCKED."""
+    if MilkCollection.objects.filter(
+        collection_date=production_date, session=session, status=MilkCollection.Status.LOCKED
+    ).exists():
+        raise CollectionLocked(
+            f'The {str(session).lower()} session of {production_date} is locked. '
+            'An administrator must unlock it before it can be changed.'
+        )

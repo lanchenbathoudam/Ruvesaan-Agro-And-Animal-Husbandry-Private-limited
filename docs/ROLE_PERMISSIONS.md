@@ -19,3 +19,12 @@ It never returns price, stock, cost, or any cow/livestock listing.
 * Show livestock in the catalogue: remove the `.exclude(category=Product.Category.COW)` line in `CatalogueView`.
 * Show prices/stock to public accounts: add the fields to `CatalogueProductSerializer`.
 * Tests that lock this in: `backend/tests/test_role_permissions.py` and `backend/tests/test_registration.py`.
+
+## Phase 2 additions
+
+| Action | Admin | Recorder | Viewer / Buyer |
+|---|---|---|---|
+| Lock a milking session | Yes | Yes | No |
+| Unlock a session (reason required, audited) | Yes | No | No |
+| Edit records in a locked session | No (unlock first) | No | No |
+| Recalculate past supply totals | Yes | No | No |

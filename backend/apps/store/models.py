@@ -56,6 +56,10 @@ class Product(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(unit_price__gt=0), name='product_unit_price_gt_0'),
+            models.CheckConstraint(condition=models.Q(stock_quantity__gte=0), name='product_stock_gte_0'),
+        ]
         ordering = ['category', 'name']
 
     def __str__(self):
@@ -102,6 +106,11 @@ class Sale(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(quantity__gt=0), name='sale_quantity_gt_0'),
+            models.CheckConstraint(condition=models.Q(unit_price__gt=0), name='sale_unit_price_gt_0'),
+            models.CheckConstraint(condition=models.Q(total_amount__gte=0), name='sale_total_gte_0'),
+        ]
         ordering = ['-sale_date', '-created_at']
 
     @staticmethod
