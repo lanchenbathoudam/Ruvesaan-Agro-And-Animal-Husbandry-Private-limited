@@ -13,6 +13,7 @@ import { useFarm } from '../context/FarmContext'
 import { useAuth } from '../context/AuthContext'
 import { extractApiError } from '../services/api'
 import Modal from '../components/Modal'
+import { todayLocalISO } from '../utils/format'
 
 export const PaymentsPage: React.FC = () => {
   const { payments, supply, buyer, recordPayment } = useFarm()
@@ -22,7 +23,7 @@ export const PaymentsPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
-  const [paymentDate, setPaymentDate] = useState(new Date().toISOString().split('T')[0])
+  const [paymentDate, setPaymentDate] = useState(todayLocalISO())
   const [amount, setAmount] = useState('')
   const [method, setMethod] = useState<'BANK_TRANSFER' | 'UPI' | 'CASH' | 'CHEQUE'>('BANK_TRANSFER')
   const [refNo, setRefNo] = useState('')

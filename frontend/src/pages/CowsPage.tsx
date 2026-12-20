@@ -24,6 +24,7 @@ import { cowsApi } from '../services/dairyApi'
 import { Cow, CowStatus } from '../types'
 import PillTabs from '../components/PillTabs'
 import Modal from '../components/Modal'
+import { todayLocalISO } from '../utils/format'
 
 export const CowsPage: React.FC = () => {
   const { cows, addCow, updateCow } = useFarm()
@@ -63,7 +64,7 @@ export const CowsPage: React.FC = () => {
   const [newCode, setNewCode] = useState('')
   const [newName, setNewName] = useState('')
   const [newBreed, setNewBreed] = useState('Holstein Friesian Cross')
-  const [newJoinedOn, setNewJoinedOn] = useState(new Date().toISOString().split('T')[0])
+  const [newJoinedOn, setNewJoinedOn] = useState(todayLocalISO())
   const [newStatus, setNewStatus] = useState<CowStatus>('ACTIVE')
   const [newNotes, setNewNotes] = useState('')
 

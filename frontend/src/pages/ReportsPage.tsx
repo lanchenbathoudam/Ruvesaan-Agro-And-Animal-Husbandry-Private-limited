@@ -10,6 +10,7 @@ import {
 import { useFarm } from '../context/FarmContext'
 import { reportsApi } from '../services/dairyApi'
 import { extractApiError } from '../services/api'
+import { todayLocalISO, localISO } from '../utils/format'
 
 export const ReportsPage: React.FC = () => {
   const { cows, rate } = useFarm()
@@ -18,9 +19,9 @@ export const ReportsPage: React.FC = () => {
   const [dateFrom, setDateFrom] = useState(() => {
     const d = new Date()
     d.setDate(d.getDate() - 29)
-    return d.toISOString().split('T')[0]
+    return localISO(d)
   })
-  const [dateTo, setDateTo] = useState(() => new Date().toISOString().split('T')[0])
+  const [dateTo, setDateTo] = useState(() => todayLocalISO())
   const [downloadSuccess, setDownloadSuccess] = useState<string | null>(null)
   const [downloadError, setDownloadError] = useState<string | null>(null)
   const [isExporting, setIsExporting] = useState(false)

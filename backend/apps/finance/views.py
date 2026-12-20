@@ -14,6 +14,8 @@ from . import ai
 from apps.supply.models import SupplyRecord
 from apps.accounts.permissions import IsRecorderOrAdmin
 from apps.audit.utils import log_audit_event
+from apps.audit.mixins import AuditedDestroyMixin
+from config.validation import parse_int_param
 
 class PaymentFilter(django_filters.FilterSet):
     date_from = django_filters.DateFilter(field_name='payment_date', lookup_expr='gte')
@@ -24,10 +26,11 @@ class PaymentFilter(django_filters.FilterSet):
         fields = ['buyer', 'payment_date', 'method', 'date_from', 'date_to']
 
 
-class PaymentViewSet(viewsets.ModelViewSet):
+class PaymentViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
     """API for Buyer payment receipts and balance calculations."""
     queryset = Payment.objects.select_related('buyer').all().order_by('-payment_date', '-created_at')
     serializer_class = PaymentSerializer
+    audit_entity = 'Payment'
     permission_classes = [IsRecorderOrAdmin]
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
     filterset_class = PaymentFilter
@@ -53,11 +56,11 @@ class PaymentViewSet(viewsets.ModelViewSet):
         """
         Calculates total billed, total paid, and net outstanding balance across all wholesale supply.
         """
-        buyer_id = request.query_params.get('buyer')
+        buyer_id = parse_int_param(request.query_params, 'buyer')
         supp_qs = SupplyRecord.objects.all()
         pay_qs = Payment.objects.all()
 
-        if buyer_id:
+        if buyer_id is not None:
             supp_qs = supp_qs.filter(buyer_id=buyer_id)
             pay_qs = pay_qs.filter(buyer_id=buyer_id)
 

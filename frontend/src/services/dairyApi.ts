@@ -16,6 +16,7 @@ import {
   SupplyRecord,
   User,
 } from '../types'
+import { todayLocalISO } from '../utils/format'
 
 // Helper to unwrap paginated or plain array DRF responses
 export interface SessionTotal {
@@ -74,11 +75,12 @@ interface RawBuyer {
 }
 
 interface RawMilkRate {
-  id: number
+  id?: number
   rate_per_litre: string | number
-  effective_from: string
+  effective_from: string | null
   effective_to?: string | null
   notes?: string
+  is_configured?: boolean
 }
 
 interface RawSupplyRecord {
@@ -144,11 +146,12 @@ const mapBuyer = (raw: RawBuyer): Buyer => ({
 })
 
 const mapMilkRate = (raw: RawMilkRate): MilkRate => ({
-  id: raw.id,
+  id: raw.id ?? 0,
   rate_per_litre: Number(raw.rate_per_litre),
-  effective_from: raw.effective_from,
+  effective_from: raw.effective_from ?? '',
   effective_to: raw.effective_to ?? null,
   notes: raw.notes || '',
+  is_configured: raw.is_configured !== false,
 })
 
 const mapSupplyRecord = (raw: RawSupplyRecord): SupplyRecord => ({
@@ -499,14 +502,14 @@ export const reportsApi = {
       params: { date_from: dateFrom, date_to: dateTo },
       responseType: 'blob',
     })
-    triggerBlobDownload(res.data, `dairytrack_production_${new Date().toISOString().split('T')[0]}.csv`)
+    triggerBlobDownload(res.data, `dairytrack_production_${todayLocalISO()}.csv`)
   },
   async downloadSupplyCSV(dateFrom?: string, dateTo?: string): Promise<void> {
     const res = await apiClient.get('/reports/supply/csv/', {
       params: { date_from: dateFrom, date_to: dateTo },
       responseType: 'blob',
     })
-    triggerBlobDownload(res.data, `dairytrack_supply_${new Date().toISOString().split('T')[0]}.csv`)
+    triggerBlobDownload(res.data, `dairytrack_supply_${todayLocalISO()}.csv`)
   },
 }
 

@@ -47,11 +47,13 @@ const AppleIcon = () => (
 )
 
 const fieldCls =
-  'w-full h-12 rounded-xl pl-11 pr-4 text-[15px] text-white placeholder:text-white/40 ' +
-  'bg-white/[0.06] border border-white/20 outline-none transition-colors ' +
-  'focus:border-[#f2b705] focus:ring-2 focus:ring-[#f2b705]/30'
+  'w-full h-[3.2rem] rounded-full pl-12 pr-4 text-[15px] text-white placeholder:text-white/50 ' +
+  'bg-gradient-to-b from-white/[0.09] to-black/30 border border-white/20 outline-none backdrop-blur-md ' +
+  'shadow-[inset_0_1px_1px_rgba(255,255,255,0.14),inset_0_-1px_6px_rgba(0,0,0,0.4)] transition-all ' +
+  'focus:border-[#6cf254] focus:shadow-[0_0_0_2px_rgba(91,224,74,0.25),0_0_18px_rgba(91,224,74,0.35),inset_0_1px_1px_rgba(255,255,255,0.14)]'
 
-const linkCls = 'font-medium text-[#f2b705] hover:underline'
+const checkCls = 'cursor-pointer accent-[#4cd63a]'
+const linkCls = 'font-medium text-[#7dff5a] hover:underline'
 const errCls = 'mt-1 text-xs font-medium text-[#ff9b9b]'
 
 export const LoginPage: React.FC = () => {
@@ -108,10 +110,28 @@ export const LoginPage: React.FC = () => {
           initial={reduced ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-sm rounded-2xl border border-white/15 bg-black/60 p-6 backdrop-blur-md sm:p-8"
+          className={
+            'relative isolate w-full max-w-[24rem] overflow-hidden rounded-[2.1rem] p-7 ' +
+            'border border-[#6cf254]/60 backdrop-blur-xl ' +
+            'bg-[linear-gradient(160deg,rgba(30,80,28,0.55)_0%,rgba(2,22,8,0.72)_42%,rgba(1,14,5,0.82)_100%)] ' +
+            'shadow-[0_0_0_1px_rgba(120,255,90,0.10),0_0_34px_rgba(80,235,60,0.42),0_24px_60px_-20px_rgba(0,0,0,0.7),inset_0_1.5px_1px_rgba(255,255,255,0.35),inset_0_0_26px_rgba(80,235,60,0.22)]'
+          }
         >
-          <h2 className="!font-sans text-2xl font-bold tracking-tight">Welcome back</h2>
-          <p className="mt-1 text-sm text-white/60">Sign in to continue</p>
+          {/* glossy glass highlights */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[radial-gradient(120%_40%_at_10%_-6%,rgba(255,255,255,0.16),transparent_60%),radial-gradient(70%_40%_at_100%_100%,rgba(91,224,74,0.22),transparent_70%)]"
+          />
+          <img
+            src="/ruvessan-logo-r.png"
+            alt=""
+            aria-hidden="true"
+            className="absolute right-6 top-5 h-12 w-auto drop-shadow-[0_0_10px_rgba(120,255,80,0.5)]"
+          />
+          <h2 className="!font-sans pt-6 text-[1.8rem] font-bold leading-tight tracking-tight">
+            Welcome <span className="text-[#5be04a]">back</span>
+          </h2>
+          <p className="mt-1 text-sm text-white/90">Sign in to continue</p>
 
           {serverError && (
             <div role="alert" className="mt-5 flex items-start gap-2 rounded-xl border border-[#ff6b6b]/40 bg-[#ff4d4d]/10 p-3 text-xs text-[#ffb3b3]">
@@ -129,7 +149,7 @@ export const LoginPage: React.FC = () => {
           <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
             <div>
               <div className="relative">
-                <UserIcon size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/60" />
+                <UserIcon size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/90" />
                 <input
                   id="login-username"
                   type="text"
@@ -145,7 +165,7 @@ export const LoginPage: React.FC = () => {
 
             <div>
               <div className="relative">
-                <Lock size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/60" />
+                <Lock size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/90" />
                 <input
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
@@ -167,9 +187,9 @@ export const LoginPage: React.FC = () => {
               {errors.password && <p className={errCls}>{errors.password.message}</p>}
             </div>
 
-            <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center justify-between text-[13.5px]">
               <label className="flex cursor-pointer items-center gap-2 text-white/90">
-                <input type="checkbox" className="h-4 w-4 cursor-pointer accent-[#f2b705]" {...register('remember')} />
+                <input type="checkbox" className={`h-4 w-4 ${checkCls}`} {...register('remember')} />
                 Remember me
               </label>
               <button
@@ -183,7 +203,7 @@ export const LoginPage: React.FC = () => {
 
             <div>
               <label className="flex cursor-pointer items-start gap-2 text-[13px] leading-snug text-white/90">
-                <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#f2b705]" {...register('accept_terms')} />
+                <input type="checkbox" className={`mt-0.5 h-4 w-4 shrink-0 ${checkCls}`} {...register('accept_terms')} />
                 <span>
                   I agree to the{' '}
                   <Link to="/terms" target="_blank" rel="noopener noreferrer" className={linkCls}>Terms &amp; Conditions</Link>
@@ -197,21 +217,20 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={busy}
-              className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#f2b705] text-[15px] font-semibold text-black transition-colors hover:bg-[#ffc81f] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
-            >
+              className="group relative inline-flex h-[3.2rem] w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full border border-[#7dff5a]/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.30)_0%,rgba(255,255,255,0.05)_45%,rgba(0,0,0,0.10)_100%),linear-gradient(90deg,#14561a_0%,#2a9a2b_50%,#14561a_100%)] text-[15px] font-semibold text-white shadow-[0_0_20px_rgba(91,224,74,0.5),inset_0_1.5px_1px_rgba(255,255,255,0.5),inset_0_-3px_8px_rgba(0,40,0,0.4)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60">
               {busy ? <Loader2 size={18} className="animate-spin" /> : null}
               <span>Sign In</span>
               <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
             </button>
           </form>
 
-          <div className="my-5 flex items-center gap-3 text-xs text-white/50">
-            <span className="h-px flex-1 bg-white/15" />
+          <div className="my-5 flex items-center gap-3 text-xs text-white/75">
+            <span className="h-px flex-1 bg-white/25" />
             or continue with
-            <span className="h-px flex-1 bg-white/15" />
+            <span className="h-px flex-1 bg-white/25" />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2.5">
             {[
               { label: 'Google', icon: <GoogleIcon /> },
               { label: 'Microsoft', icon: <MicrosoftIcon /> },
@@ -222,14 +241,14 @@ export const LoginPage: React.FC = () => {
                 type="button"
                 aria-label={`Continue with ${p.label}`}
                 onClick={() => showNotice(`${p.label} sign-in is coming soon.`)}
-                className="flex h-11 items-center justify-center rounded-xl border border-white/20 bg-white/[0.06] transition-colors hover:bg-white/15 cursor-pointer"
+                className="flex h-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-gradient-to-b from-white/[0.08] to-black/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] transition-all hover:border-[#7dff5a]/60 hover:shadow-[0_0_16px_rgba(91,224,74,0.35)]"
               >
                 {p.icon}
               </button>
             ))}
           </div>
 
-          <p className="mt-5 text-center text-sm text-white/80">
+          <p className="mt-5 text-center text-[13.5px] text-white">
             Don&apos;t have an account?{' '}
             <Link to="/register" className={`${linkCls} font-semibold`}>
               Sign Up

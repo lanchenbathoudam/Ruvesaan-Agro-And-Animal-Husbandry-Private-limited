@@ -19,6 +19,7 @@ import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianG
 import { useFarm } from '../context/FarmContext'
 import StatCard from '../components/StatCard'
 import IntelPanel from '../components/IntelPanel'
+import { todayLocalISO } from '../utils/format'
 
 export const Dashboard: React.FC = () => {
   const chart = useChartAxis()
@@ -33,7 +34,7 @@ export const Dashboard: React.FC = () => {
   const allDates = [...new Set([...records.map(r => r.production_date), ...sessionTotals.map(t => t.date)])].sort()
   const latestDate = allDates.length > 0
     ? allDates[allDates.length - 1]
-    : new Date().toISOString().split('T')[0]
+    : todayLocalISO()
 
   const todayRecords = records.filter(r => r.production_date === latestDate)
   const todayMorningLitres = getSessionLitres(latestDate, 'MORNING')

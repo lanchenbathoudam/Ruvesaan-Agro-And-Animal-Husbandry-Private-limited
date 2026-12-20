@@ -16,6 +16,7 @@ import { useAuth } from '../context/AuthContext'
 import { extractApiError } from '../services/api'
 import Modal from '../components/Modal'
 import { SupplyRecord } from '../types'
+import { todayLocalISO } from '../utils/format'
 
 export const SupplyPage: React.FC = () => {
   const { supply, buyer, rate, records, recordSupply, updateBuyer, saveRate, updateSupply } = useFarm()
@@ -26,7 +27,7 @@ export const SupplyPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0])
+  const [date, setDate] = useState(todayLocalISO())
   const [session, setSession] = useState<'FULL_DAY' | 'MORNING' | 'EVENING'>('FULL_DAY')
   const [litres, setLitres] = useState('')
   const [notes, setNotes] = useState('')
@@ -45,7 +46,7 @@ export const SupplyPage: React.FC = () => {
   }>({ supply_date: '', session: 'FULL_DAY', quantity: '', notes: '' })
 
   // Calculate produced vs supplied on latest date
-  const latestDate = supply.length > 0 ? supply[0].supply_date : new Date().toISOString().split('T')[0]
+  const latestDate = supply.length > 0 ? supply[0].supply_date : todayLocalISO()
   const producedOnLatestDate = records
     .filter(r => r.production_date === latestDate)
     .reduce((sum, r) => sum + r.quantity_litres, 0)
@@ -118,7 +119,7 @@ export const SupplyPage: React.FC = () => {
     setFormError(null)
     setRateForm({
       rate_per_litre: rate.rate_per_litre ? String(rate.rate_per_litre) : '',
-      effective_from: rate.effective_from || new Date().toISOString().split('T')[0],
+      effective_from: rate.effective_from || todayLocalISO(),
       notes: rate.notes || '',
     })
     setIsRateModalOpen(true)
@@ -265,9 +266,16 @@ export const SupplyPage: React.FC = () => {
             </span>
             <span className="text-xs font-semibold text-neutral-400 ml-1.5">per Litre</span>
           </div>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
-            Effective from: {rate.effective_from} · {rate.notes}
-          </p>
+          {rate.is_configured === false ? (
+            <p role="alert" className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+              No contract rate is set, so supply cannot be logged.{' '}
+              {isAdmin ? 'Use Edit to add the rate.' : 'Ask a Farm Administrator to add it.'}
+            </p>
+          ) : (
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              Effective from: {rate.effective_from} · {rate.notes}
+            </p>
+          )}
         </div>
 
         {/* Reconciliation Ratio Card */}

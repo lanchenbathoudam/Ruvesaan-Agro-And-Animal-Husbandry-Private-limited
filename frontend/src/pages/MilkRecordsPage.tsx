@@ -16,13 +16,14 @@ import { productionApi } from '../services/dairyApi'
 import { extractApiError } from '../services/api'
 import { MilkRecord } from '../types'
 import Modal from '../components/Modal'
+import { todayLocalISO, localISO } from '../utils/format'
 
 export const MilkRecordsPage: React.FC = () => {
   const { records, cows, limits, updateMilkRecord } = useFarm()
   const { user } = useAuth()
   const canWrite = user?.role === 'ADMIN' || user?.role === 'RECORDER'
 
-  const todayISO = new Date().toISOString().split('T')[0]
+  const todayISO = todayLocalISO()
 
   const [filterCow, setFilterCow] = useState<string>('ALL')
   const [filterSession, setFilterSession] = useState<string>('ALL')
@@ -77,7 +78,7 @@ export const MilkRecordsPage: React.FC = () => {
     }
     const d = new Date()
     d.setDate(d.getDate() - 6)
-    setDateFrom(d.toISOString().split('T')[0])
+    setDateFrom(localISO(d))
     setDateTo(todayISO)
   }
 

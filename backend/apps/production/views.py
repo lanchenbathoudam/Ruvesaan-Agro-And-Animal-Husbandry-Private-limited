@@ -19,6 +19,7 @@ from .services import effective_session_litres
 from apps.cows.models import Cow
 from apps.accounts.permissions import IsFarmStaff, IsRecorderOrAdmin
 from apps.audit.utils import log_audit_event
+from apps.audit.mixins import AuditedDestroyMixin
 
 
 class MilkRecordFilter(django_filters.FilterSet):
@@ -31,13 +32,14 @@ class MilkRecordFilter(django_filters.FilterSet):
         fields = ['production_date', 'session', 'cow', 'date_from', 'date_to', 'cow_code']
 
 
-class MilkRecordViewSet(viewsets.ModelViewSet):
+class MilkRecordViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
     """
     CRUD API for individual milk yield records.
     Filters: production_date, session, cow, date_from, date_to, cow_code.
     """
     queryset = MilkRecord.objects.select_related('cow', 'entered_by').all().order_by('-production_date', '-session', 'cow__cow_code')
     serializer_class = MilkRecordSerializer
+    audit_entity = 'MilkRecord'
     permission_classes = [IsRecorderOrAdmin]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_class = MilkRecordFilter
@@ -106,6 +108,7 @@ class MilkRecordViewSet(viewsets.ModelViewSet):
                 collection.notes = notes
                 collection.save(update_fields=['notes'])
 
+            cows = Cow.objects.in_bulk([item['cow_id'] for item in entries])
             total_session_litres = Decimal('0.00')
             created_or_updated_count = 0
             user = request.user if request.user.is_authenticated else None
@@ -113,10 +116,7 @@ class MilkRecordViewSet(viewsets.ModelViewSet):
             for item in entries:
                 cow_id = item['cow_id']
                 qty = item['quantity_litres']
-                try:
-                    cow = Cow.objects.get(id=cow_id)
-                except Cow.DoesNotExist:
-                    continue
+                cow = cows[cow_id]  # existence and status were checked by the serializer
 
                 MilkRecord.objects.update_or_create(
                     cow=cow,
@@ -217,12 +217,13 @@ class MilkRecordViewSet(viewsets.ModelViewSet):
         })
 
 
-class MilkCollectionViewSet(viewsets.ModelViewSet):
+class MilkCollectionViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
     """
     CRUD API for MilkCollection session summaries.
     """
     queryset = MilkCollection.objects.all().order_by('-collection_date', '-session')
     serializer_class = MilkCollectionSerializer
+    audit_entity = 'MilkCollection'
     permission_classes = [IsRecorderOrAdmin]
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
     filterset_fields = ['collection_date', 'session', 'status']

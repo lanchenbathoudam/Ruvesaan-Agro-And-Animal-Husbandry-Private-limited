@@ -25,15 +25,16 @@ import {
 import { analyticsApi, reportsApi } from '../services/dairyApi'
 import { AnalyticsPeriod } from '../types'
 import PillTabs from '../components/PillTabs'
+import { todayLocalISO, localISO } from '../utils/format'
 
 export const AnalyticsPage: React.FC = () => {
   const chart = useChartAxis()
   const [period, setPeriod] = useState<AnalyticsPeriod>('daily')
-  const todayISO = new Date().toISOString().split('T')[0]
+  const todayISO = todayLocalISO()
   const [dateFrom, setDateFrom] = useState<string>(() => {
     const d = new Date()
     d.setDate(d.getDate() - 13)
-    return d.toISOString().split('T')[0]
+    return localISO(d)
   })
   const [dateTo, setDateTo] = useState<string>(todayISO)
   const [isExporting, setIsExporting] = useState(false)
@@ -49,7 +50,7 @@ export const AnalyticsPage: React.FC = () => {
       yearly: 364,
     }
     d.setDate(d.getDate() - daysMap[p])
-    setDateFrom(d.toISOString().split('T')[0])
+    setDateFrom(localISO(d))
     setDateTo(todayISO)
   }
 

@@ -9,13 +9,20 @@ from .serializers import CowSerializer
 from apps.accounts.permissions import IsRecorderOrAdmin
 from apps.production.models import MilkRecord
 from apps.audit.utils import log_audit_event
+from apps.audit.mixins import AuditedDestroyMixin
+from config.validation import parse_date_range
 
-class CowViewSet(viewsets.ModelViewSet):
+class CowViewSet(AuditedDestroyMixin, viewsets.ModelViewSet):
     """
     CRUD API for cow profiles.
     Supports filtering by status, search by code/name, ordering.
     """
     queryset = Cow.objects.all().order_by('cow_code')
+    audit_entity = 'Cow'
+    delete_blocked_message = (
+        'This cow has milk records or a store listing and cannot be deleted. '
+        'Set its status to Inactive instead.'
+    )
     serializer_class = CowSerializer
     permission_classes = [IsRecorderOrAdmin]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
@@ -48,8 +55,7 @@ class CowViewSet(viewsets.ModelViewSet):
         """Returns milk yield history for this cow, optionally filtered by date_from & date_to."""
         cow = self.get_object()
         qs = MilkRecord.objects.filter(cow=cow).order_by('-production_date', '-session')
-        date_from = request.query_params.get('date_from')
-        date_to = request.query_params.get('date_to')
+        date_from, date_to = parse_date_range(request.query_params)
         if date_from:
             qs = qs.filter(production_date__gte=date_from)
         if date_to:

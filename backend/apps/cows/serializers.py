@@ -3,6 +3,7 @@ from rest_framework import serializers
 from .models import Cow
 from apps.production.models import MilkRecord
 from django.db.models import Avg
+from datetime import timedelta
 from django.utils import timezone
 
 class CowSerializer(serializers.ModelSerializer):
@@ -22,7 +23,7 @@ class CowSerializer(serializers.ModelSerializer):
     def get_days_in_herd(self, obj):
         if not obj.joined_on:
             return 0
-        delta = timezone.now().date() - obj.joined_on
+        delta = timezone.localdate() - obj.joined_on
         return max(0, delta.days)
 
     def get_last_production_litres(self, obj):
@@ -30,6 +31,6 @@ class CowSerializer(serializers.ModelSerializer):
         return str(last_rec.quantity_litres) if last_rec else "0.00"
 
     def get_weekly_avg_litres(self, obj):
-        seven_days_ago = timezone.now().date() - timezone.timedelta(days=7)
+        seven_days_ago = timezone.localdate() - timedelta(days=7)
         avg = MilkRecord.objects.filter(cow=obj, production_date__gte=seven_days_ago).aggregate(Avg('quantity_litres'))['quantity_litres__avg']
         return f"{avg:.2f}" if avg is not None else "0.00"

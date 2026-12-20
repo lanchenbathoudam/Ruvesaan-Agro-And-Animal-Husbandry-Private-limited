@@ -16,6 +16,7 @@ import { useAuth } from '../context/AuthContext'
 import { extractApiError } from '../services/api'
 import { MilkingSession } from '../types'
 import HerdTotalsCard from '../components/HerdTotalsCard'
+import { todayLocalISO } from '../utils/format'
 
 export const MilkEntryPage: React.FC = () => {
   const { cows, records, limits, recordMilkingSession } = useFarm()
@@ -23,7 +24,7 @@ export const MilkEntryPage: React.FC = () => {
   const canWrite = user?.role === 'ADMIN' || user?.role === 'RECORDER'
   const navigate = useNavigate()
 
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0])
+  const [date, setDate] = useState(todayLocalISO())
   const [session, setSession] = useState<MilkingSession>(() => {
     return new Date().getHours() < 14 ? 'MORNING' : 'EVENING'
   })

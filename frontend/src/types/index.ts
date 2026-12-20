@@ -46,6 +46,8 @@ export interface MilkRate {
   effective_from: string
   effective_to?: string | null
   notes?: string
+  /** false when no contract rate exists yet (supply cannot be logged until one is added) */
+  is_configured?: boolean
 }
 
 export interface SupplyRecord {

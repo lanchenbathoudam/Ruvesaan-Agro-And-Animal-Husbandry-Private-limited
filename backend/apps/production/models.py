@@ -15,7 +15,7 @@ class MilkCollection(models.Model):
         LOCKED = 'LOCKED', 'Locked / Audited'
 
     collection_date = models.DateField(
-        default=timezone.now,
+        default=timezone.localdate,
         db_index=True,
         help_text="Calendar date of milking session",
     )
@@ -78,7 +78,7 @@ class MilkRecord(models.Model):
         help_text="Parent collection session",
     )
     production_date = models.DateField(
-        default=timezone.now,
+        default=timezone.localdate,
         db_index=True,
         help_text="Date of milking",
     )

@@ -1,6 +1,7 @@
 """Serializers for Production app."""
 from decimal import Decimal
 from django.conf import settings
+from django.utils import timezone
 from rest_framework import serializers
 from .models import MilkRecord, MilkCollection
 from apps.cows.models import Cow
@@ -102,3 +103,31 @@ class BatchSessionSubmissionSerializer(serializers.Serializer):
     session = serializers.ChoiceField(choices=['MORNING', 'EVENING'])
     notes = serializers.CharField(required=False, allow_blank=True, default='')
     entries = BatchSessionEntrySerializer(many=True)
+
+    def validate_production_date(self, value):
+        if value > timezone.localdate():
+            raise serializers.ValidationError('Milk cannot be recorded for a future date.')
+        return value
+
+    def validate(self, attrs):
+        entries = attrs['entries']
+        if not entries:
+            raise serializers.ValidationError({'entries': 'Add at least one cow with a quantity.'})
+
+        ids = [e['cow_id'] for e in entries]
+        problems = []
+        duplicates = sorted({i for i in ids if ids.count(i) > 1})
+        if duplicates:
+            problems.append(f'Cow(s) listed more than once: {", ".join(map(str, duplicates))}.')
+
+        cows = Cow.objects.in_bulk(set(ids))
+        unknown = sorted(set(ids) - set(cows))
+        if unknown:
+            problems.append(f'Unknown cow id(s): {", ".join(map(str, unknown))}.')
+        inactive = sorted(c.cow_code for c in cows.values() if c.status == Cow.Status.INACTIVE)
+        if inactive:
+            problems.append(f'Inactive (sold) cow(s) cannot be milked: {", ".join(inactive)}.')
+
+        if problems:
+            raise serializers.ValidationError({'entries': problems})
+        return attrs

@@ -63,7 +63,11 @@ class SupplyRecordSerializer(serializers.ModelSerializer):
         if not rate_obj:
             rate_obj = MilkRate.objects.order_by('-effective_from').first()
 
-        rate_val = rate_obj.rate_per_litre if rate_obj else Decimal('42.00')
+        if not rate_obj:
+            raise serializers.ValidationError({
+                'rate': 'No milk rate is set. Ask an administrator to add the contract rate before logging supply.'
+            })
+        rate_val = rate_obj.rate_per_litre
         validated_data['rate'] = rate_obj
         validated_data['rate_per_litre_applied'] = rate_val
         validated_data['total_amount'] = (qty * rate_val).quantize(Decimal('0.01'))
