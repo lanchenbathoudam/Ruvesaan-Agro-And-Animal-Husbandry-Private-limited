@@ -17,6 +17,7 @@ import { AlertTriangle, BrainCircuit, CheckCircle2, Info, TrendingDown, Trending
 import { expenseApi } from '../services/businessApi'
 import { extractApiError } from '../services/api'
 import PillTabs from '../components/PillTabs'
+import Skeleton from '../components/Skeleton'
 import { useChartAxis } from '../hooks/useMediaQuery'
 import { inr } from '../utils/format'
 import type { InsightTip } from '../types/farmBusiness'
@@ -44,7 +45,7 @@ export const ExpenseInsightsPage: React.FC = () => {
   })
   const data = query.data
 
-  if (query.isLoading) return <div className="glass rounded-3xl h-48 animate-pulse" />
+  if (query.isLoading) return <Skeleton className="glass rounded-3xl h-48" />
   if (query.isError || !data) {
     return (
       <div className="glass rounded-3xl p-6 text-sm text-rose-700 dark:text-rose-300">

@@ -1,5 +1,6 @@
 import React from 'react'
 import { LucideIcon } from 'lucide-react'
+import CountUp from '../landing/components/text/CountUp'
 
 interface StatCardProps {
   icon: LucideIcon
@@ -9,6 +10,16 @@ interface StatCardProps {
   subValue?: string
   accent?: string
   seed?: number
+}
+
+/** Splits "₹4,890.63" / "157.5 L" / "13 / 15" into prefix, number and suffix so the number can count up. */
+function parseValue(value: string | number) {
+  const text = String(value)
+  const m = /^(\D*?)(\d[\d,]*(?:\.\d+)?)(.*)$/.exec(text)
+  if (!m) return null
+  const n = parseFloat(m[2].replace(/,/g, ''))
+  if (!Number.isFinite(n)) return null
+  return { prefix: m[1], n, decimals: (m[2].split('.')[1] ?? '').length, suffix: m[3], grouping: m[2].includes(',') }
 }
 
 function Sparkline({ seed = 0 }: { seed?: number }) {
@@ -35,6 +46,7 @@ export const StatCard: React.FC<StatCardProps> = ({
   accent = 'text-emerald-500',
   seed = 0,
 }) => {
+  const parsed = parseValue(value)
   return (
     <div className="glass glass-interactive lg-track rounded-2xl p-4 flex flex-col justify-between gap-2.5">
       <div className="flex items-center justify-between">
@@ -50,7 +62,11 @@ export const StatCard: React.FC<StatCardProps> = ({
       <div>
         <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">{label}</p>
         <p className="font-tele text-[1.75rem] leading-8 font-bold tracking-tight text-neutral-900 dark:text-white mt-0.5">
-          {value}
+          {parsed ? (
+            <CountUp value={parsed.n} decimals={parsed.decimals} prefix={parsed.prefix} suffix={parsed.suffix} grouping={parsed.grouping} />
+          ) : (
+            value
+          )}
         </p>
       </div>
       <div className={accent}>

@@ -4,9 +4,11 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { motion } from 'motion/react'
-import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, User as UserIcon } from 'lucide-react'
+import { AlertCircle, Eye, EyeOff, Lock, User as UserIcon } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import HeroBackdrop from '../components/HeroBackdrop'
+import FieldTick from '../components/FieldTick'
+import SendButton, { type SendStatus } from '../components/SendButton'
 import { getPostLoginTarget } from '../utils/postLoginTarget'
 import { hasAcceptedTerms, rememberTermsAccepted } from '../legal/legalContent'
 import { useReducedMotion } from '../landing/hooks/useReducedMotion'
@@ -68,10 +70,12 @@ export const LoginPage: React.FC = () => {
       : null,
   )
   const [showPassword, setShowPassword] = useState(false)
+  const [sent, setSent] = useState(false)
 
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -84,6 +88,8 @@ export const LoginPage: React.FC = () => {
     try {
       const signedIn = await loginWithCredentials(values.username, values.password)
       rememberTermsAccepted()
+      setSent(true)
+      await new Promise(resolve => setTimeout(resolve, 500))
       navigate(signedIn.is_self_registered ? '/welcome' : getPostLoginTarget(location.state), { replace: true })
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Login failed. Check your credentials.')
@@ -95,7 +101,8 @@ export const LoginPage: React.FC = () => {
     setNotice(msg)
   }
 
-  const busy = isSubmitting
+  const status: SendStatus = sent ? 'sent' : isSubmitting ? 'sending' : 'idle'
+  const [usernameVal, passwordVal] = watch(['username', 'password'])
 
   return (
     <div className="relative isolate min-h-dvh overflow-x-hidden bg-[#020a05] font-sans text-white">
@@ -159,6 +166,7 @@ export const LoginPage: React.FC = () => {
                   className={fieldCls}
                   {...register('username')}
                 />
+                <FieldTick show={!!usernameVal?.trim() && !errors.username} />
               </div>
               {errors.username && <p className={errCls}>{errors.username.message}</p>}
             </div>
@@ -172,7 +180,7 @@ export const LoginPage: React.FC = () => {
                   placeholder="Password"
                   aria-label="Password"
                   autoComplete="current-password"
-                  className={`${fieldCls} !pr-12`}
+                  className={`${fieldCls} !pr-[4.75rem]`}
                   {...register('password')}
                 />
                 <button
@@ -183,6 +191,7 @@ export const LoginPage: React.FC = () => {
                 >
                   {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
                 </button>
+                <FieldTick show={!!passwordVal && !errors.password} className="right-12" />
               </div>
               {errors.password && <p className={errCls}>{errors.password.message}</p>}
             </div>
@@ -214,14 +223,7 @@ export const LoginPage: React.FC = () => {
               {errors.accept_terms && <p className={errCls}>{errors.accept_terms.message}</p>}
             </div>
 
-            <button
-              type="submit"
-              disabled={busy}
-              className="group relative inline-flex h-[3.2rem] w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full border border-[#7dff5a]/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.30)_0%,rgba(255,255,255,0.05)_45%,rgba(0,0,0,0.10)_100%),linear-gradient(90deg,#14561a_0%,#2a9a2b_50%,#14561a_100%)] text-[15px] font-semibold text-white shadow-[0_0_20px_rgba(91,224,74,0.5),inset_0_1.5px_1px_rgba(255,255,255,0.5),inset_0_-3px_8px_rgba(0,40,0,0.4)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60">
-              {busy ? <Loader2 size={18} className="animate-spin" /> : null}
-              <span>Sign In</span>
-              <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-            </button>
+            <SendButton status={status} label="Sign In" sendingLabel="Signing in…" sentLabel="Signed in" />
           </form>
 
           <div className="my-5 flex items-center gap-3 text-xs text-white/75">

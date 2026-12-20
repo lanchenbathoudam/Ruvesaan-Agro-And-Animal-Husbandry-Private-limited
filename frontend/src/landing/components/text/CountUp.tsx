@@ -16,6 +16,8 @@ export interface CountUpProps {
   suffix?: string
   /** Number format locale. en-IN groups digits as 1,00,000. */
   locale?: string
+  /** Show thousands separators. Default true. */
+  grouping?: boolean
   className?: string
 }
 
@@ -32,12 +34,13 @@ export const CountUp: React.FC<CountUpProps> = ({
   prefix = '',
   suffix = '',
   locale = 'en-IN',
+  grouping = true,
   className,
 }) => {
   const reduced = useReducedMotion()
   const [viewRef, inView] = useInView<HTMLSpanElement>({ once: true, threshold: 0.3 })
   const shown = React.useRef<HTMLSpanElement>(null)
-  const final = formatCount(value, decimals, locale, prefix, suffix)
+  const final = formatCount(value, decimals, locale, prefix, suffix, grouping)
 
   React.useEffect(() => {
     const el = shown.current
@@ -46,14 +49,14 @@ export const CountUp: React.FC<CountUpProps> = ({
     const unsubscribe = subscribeFrame((_time, delta) => {
       elapsed += delta / 1000
       const t = duration > 0 ? elapsed / duration : 1
-      el.textContent = formatCount(value * easeOutCubic(t), decimals, locale, prefix, suffix)
+      el.textContent = formatCount(value * easeOutCubic(t), decimals, locale, prefix, suffix, grouping)
       if (t >= 1) {
         el.textContent = final
         unsubscribe()
       }
     })
     return unsubscribe
-  }, [reduced, inView, value, duration, decimals, locale, prefix, suffix, final])
+  }, [reduced, inView, value, duration, decimals, locale, prefix, suffix, grouping, final])
 
   if (reduced) return <span className={cn('tabular-nums', className)}>{final}</span>
 
@@ -62,7 +65,7 @@ export const CountUp: React.FC<CountUpProps> = ({
       <span className="sr-only">{final}</span>
       <span aria-hidden="true" className="invisible col-start-1 row-start-1">{final}</span>
       <span aria-hidden="true" ref={shown} className="col-start-1 row-start-1">
-        {formatCount(0, decimals, locale, prefix, suffix)}
+        {formatCount(0, decimals, locale, prefix, suffix, grouping)}
       </span>
     </span>
   )

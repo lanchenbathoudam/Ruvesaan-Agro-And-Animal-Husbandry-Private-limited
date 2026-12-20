@@ -811,3 +811,47 @@ select, option {
   .glass, .glass-strong, .glass-pill, .glass-topbar { background-color: rgba(255, 255, 255, 0.85); }
   .dark .glass, .dark .glass-strong, .dark .glass-pill, .dark .glass-topbar { background-color: rgba(20, 20, 20, 0.9); }
 }
+
+/* ===== Micro-interactions ===== */
+
+/* 1. Button squeeze: every enabled button dips slightly while pressed (uses the `scale` property so it
+      never clashes with translate-based positioning) */
+@layer base {
+  button { transition-duration: 0.15s; transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+button:not(:disabled) { transition-property: all; }
+button:not(:disabled):active,
+.press:active { scale: 0.95; }
+
+/* 2. Loading shimmer */
+.shimmer { position: relative; overflow: hidden; background: rgba(127, 127, 127, 0.14); }
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: rv-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes rv-shimmer { to { transform: translateX(100%); } }
+
+/* 10. Filling heart */
+.heart-wrap { position: relative; display: inline-block; line-height: 0; }
+.heart-outline { color: #9ca3af; transition: color 0.3s; }
+.heart-fill {
+  position: absolute;
+  inset: 0;
+  color: #f43f5e;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.heart-btn[aria-pressed='true'] .heart-fill { clip-path: inset(0 0 0 0); }
+.heart-btn[aria-pressed='true'] .heart-outline { color: #f43f5e; }
+.heart-pop { animation: rv-heart-pop 0.5s ease-out; }
+@keyframes rv-heart-pop { 0% { scale: 1; } 40% { scale: 1.35; } 100% { scale: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::after { animation: none; }
+  .heart-fill, .heart-pop { transition: none; animation: none; }
+  button:not(:disabled):active, .press:active { scale: 1; }
+}

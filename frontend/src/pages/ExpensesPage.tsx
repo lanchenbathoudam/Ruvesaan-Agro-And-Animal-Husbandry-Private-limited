@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react'
+import Skeleton from '../components/Skeleton'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Plus, Sparkles, Trash2, Pencil, Wand2, BrainCircuit, X } from 'lucide-react'
@@ -337,7 +338,7 @@ export const ExpensesPage: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-black/5 dark:divide-white/5">
               {listQuery.isLoading && (
-                <tr><td colSpan={5} className="py-8 text-center text-neutral-500">Loading…</td></tr>
+                <tr><td colSpan={5} className="py-4"><Skeleton className="h-6 w-full rounded-lg" /></td></tr>
               )}
               {!listQuery.isLoading && expenses.length === 0 && (
                 <tr><td colSpan={5} className="py-8 text-center text-neutral-500">No expenses found for these filters.</td></tr>

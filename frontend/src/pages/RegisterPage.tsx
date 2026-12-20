@@ -5,11 +5,13 @@ import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import axios from 'axios'
 import { motion } from 'motion/react'
-import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, User as UserIcon } from 'lucide-react'
+import { AlertCircle, Eye, EyeOff, Lock, Mail, User as UserIcon } from 'lucide-react'
 import { authApi } from '../services/dairyApi'
 import { extractApiError } from '../services/api'
 import { rememberTermsAccepted } from '../legal/legalContent'
 import HeroBackdrop from '../components/HeroBackdrop'
+import FieldTick from '../components/FieldTick'
+import SendButton, { type SendStatus } from '../components/SendButton'
 import { useReducedMotion } from '../landing/hooks/useReducedMotion'
 
 const fieldCls =
@@ -69,10 +71,12 @@ export const RegisterPage: React.FC = () => {
   const reduced = useReducedMotion()
   const [serverError, setServerError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
+  const [sent, setSent] = useState(false)
 
   const {
     register,
     handleSubmit,
+    watch,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
@@ -102,12 +106,25 @@ export const RegisterPage: React.FC = () => {
         accept_terms: values.accept_terms,
       })
       rememberTermsAccepted()
+      setSent(true)
+      await new Promise(resolve => setTimeout(resolve, 600))
       navigate('/login', { replace: true, state: { registered: true } })
     } catch (err) {
       if (!applyServerErrors(err, setError)) {
         setServerError(extractApiError(err, 'Could not create your account. Please try again.'))
       }
     }
+  }
+
+  const v = watch()
+  const status: SendStatus = sent ? 'sent' : isSubmitting ? 'sending' : 'idle'
+  const passwordOk = (v.password?.length ?? 0) >= 8
+  const ok = {
+    first_name: !!v.first_name?.trim() && !errors.first_name,
+    username: /^[\w.@+-]{3,150}$/.test(v.username?.trim() ?? '') && !errors.username,
+    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email?.trim() ?? '') && !errors.email,
+    password: passwordOk && !errors.password,
+    confirm: passwordOk && !!v.confirm && v.confirm === v.password && !errors.confirm,
   }
 
   return (
@@ -155,14 +172,17 @@ export const RegisterPage: React.FC = () => {
           <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <input
-                  type="text"
-                  placeholder="First name"
-                  aria-label="First name"
-                  autoComplete="given-name"
-                  className={`${fieldCls} !pl-4`}
-                  {...register('first_name')}
-                />
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="First name"
+                    aria-label="First name"
+                    autoComplete="given-name"
+                    className={`${fieldCls} !pl-4 !pr-10`}
+                    {...register('first_name')}
+                  />
+                  <FieldTick show={ok.first_name} className="right-3" />
+                </div>
                 {errors.first_name && <p className={errCls}>{errors.first_name.message}</p>}
               </div>
               <div>
@@ -186,9 +206,10 @@ export const RegisterPage: React.FC = () => {
                   placeholder="Username"
                   aria-label="Username"
                   autoComplete="username"
-                  className={fieldCls}
+                  className={`${fieldCls} !pr-11`}
                   {...register('username')}
                 />
+                <FieldTick show={ok.username} />
               </div>
               {errors.username && <p className={errCls}>{errors.username.message}</p>}
             </div>
@@ -201,9 +222,10 @@ export const RegisterPage: React.FC = () => {
                   placeholder="Email address"
                   aria-label="Email address"
                   autoComplete="email"
-                  className={fieldCls}
+                  className={`${fieldCls} !pr-11`}
                   {...register('email')}
                 />
+                <FieldTick show={ok.email} />
               </div>
               {errors.email && <p className={errCls}>{errors.email.message}</p>}
             </div>
@@ -216,7 +238,7 @@ export const RegisterPage: React.FC = () => {
                   placeholder="Password"
                   aria-label="Password"
                   autoComplete="new-password"
-                  className={`${fieldCls} !pr-12`}
+                  className={`${fieldCls} !pr-[4.75rem]`}
                   {...register('password')}
                 />
                 <button
@@ -227,6 +249,7 @@ export const RegisterPage: React.FC = () => {
                 >
                   {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
                 </button>
+                <FieldTick show={ok.password} className="right-12" />
               </div>
               {errors.password && <p className={errCls}>{errors.password.message}</p>}
             </div>
@@ -239,9 +262,10 @@ export const RegisterPage: React.FC = () => {
                   placeholder="Confirm password"
                   aria-label="Confirm password"
                   autoComplete="new-password"
-                  className={fieldCls}
+                  className={`${fieldCls} !pr-11`}
                   {...register('confirm')}
                 />
+                <FieldTick show={ok.confirm} />
               </div>
               {errors.confirm && <p className={errCls}>{errors.confirm.message}</p>}
             </div>
@@ -259,15 +283,7 @@ export const RegisterPage: React.FC = () => {
               {errors.accept_terms && <p className={errCls}>{errors.accept_terms.message}</p>}
             </div>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="group relative inline-flex h-[3.2rem] w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full border border-[#7dff5a]/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.30)_0%,rgba(255,255,255,0.05)_45%,rgba(0,0,0,0.10)_100%),linear-gradient(90deg,#14561a_0%,#2a9a2b_50%,#14561a_100%)] text-[15px] font-semibold text-white shadow-[0_0_20px_rgba(91,224,74,0.5),inset_0_1.5px_1px_rgba(255,255,255,0.5),inset_0_-3px_8px_rgba(0,40,0,0.4)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : null}
-              <span>Create Account</span>
-              <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-            </button>
+            <SendButton status={status} label="Create Account" sendingLabel="Creating…" sentLabel="Account created" />
           </form>
 
           <p className="mt-5 text-center text-[13.5px] text-white">

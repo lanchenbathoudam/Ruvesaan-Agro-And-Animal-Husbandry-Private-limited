@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Package, Plus, ShoppingBag, IndianRupee, Clock, PackagePlus, Pencil, Power } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
@@ -7,6 +7,10 @@ import { extractApiError } from '../services/api'
 import { storeApi } from '../services/businessApi'
 import Modal from '../components/Modal'
 import PillTabs from '../components/PillTabs'
+import Skeleton from '../components/Skeleton'
+import HeartButton, { useFavourites } from '../components/HeartButton'
+import StickyActionBar from '../components/StickyActionBar'
+import { flyToBasket } from '../utils/flyToBasket'
 import { inr, todayISO } from '../utils/format'
 import {
   PRODUCT_CATEGORIES,
@@ -55,6 +59,8 @@ export const StorePage: React.FC = () => {
   const { cows } = useFarm()
   const queryClient = useQueryClient()
   const canWrite = user?.role === 'ADMIN' || user?.role === 'RECORDER'
+  const actionsRef = useRef<HTMLDivElement>(null)
+  const favourites = useFavourites('products')
 
   const [tab, setTab] = useState<'products' | 'sales'>('products')
   const [filter, setFilter] = useState<'ALL' | ProductCategory>('ALL')
@@ -208,7 +214,7 @@ export const StorePage: React.FC = () => {
           </p>
         </div>
         {canWrite && (
-          <div className="flex gap-2">
+          <div ref={actionsRef} className="flex gap-2">
             <button
               onClick={openNewProduct}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:bg-black/5 cursor-pointer"
@@ -216,6 +222,7 @@ export const StorePage: React.FC = () => {
               <Plus size={16} /> Add Product
             </button>
             <button
+              data-basket-target
               onClick={() => openSale()}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 cursor-pointer"
             >
@@ -289,7 +296,7 @@ export const StorePage: React.FC = () => {
           </div>
 
           {productsQuery.isLoading ? (
-            <div className="glass rounded-3xl h-32 animate-pulse" />
+            <Skeleton className="glass rounded-3xl h-32" />
           ) : visibleProducts.length === 0 ? (
             <div className="glass rounded-3xl p-8 text-center text-sm text-neutral-500">
               {products.length === 0
@@ -311,9 +318,17 @@ export const StorePage: React.FC = () => {
                           </p>
                         )}
                       </div>
-                      <span className={`px-2.5 py-0.5 rounded-full text-micro font-bold shrink-0 ${categoryBadge[p.category]}`}>
-                        {p.category_label.split(' (')[0]}
-                      </span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className={`px-2.5 py-0.5 rounded-full text-micro font-bold ${categoryBadge[p.category]}`}>
+                          {p.category_label.split(' (')[0]}
+                        </span>
+                        <HeartButton
+                          active={favourites.has(p.id)}
+                          onToggle={() => favourites.toggle(p.id)}
+                          label={p.name}
+                          size={17}
+                        />
+                      </div>
                     </div>
                     <p className="text-2xl font-black text-neutral-900 dark:text-white">
                       {inr(p.unit_price)}
@@ -339,7 +354,7 @@ export const StorePage: React.FC = () => {
                       <div className="flex flex-wrap gap-2 pt-1 text-xs">
                         {p.is_active && (
                           <button
-                            onClick={() => openSale(p)}
+                            onClick={e => flyToBasket(e.currentTarget, () => openSale(p))}
                             disabled={p.track_stock && stock <= 0}
                             className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-semibold cursor-pointer"
                           >
@@ -684,6 +699,23 @@ export const StorePage: React.FC = () => {
           </div>
         </form>
       </Modal>
+      {canWrite && (
+        <StickyActionBar watchRef={actionsRef}>
+          <button
+            onClick={openNewProduct}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl glass px-4 py-2.5 text-xs font-semibold text-neutral-800 dark:text-neutral-200 cursor-pointer"
+          >
+            <Plus size={16} /> Add Product
+          </button>
+          <button
+            data-basket-target
+            onClick={() => openSale()}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-emerald-600/30 cursor-pointer"
+          >
+            <ShoppingBag size={16} /> Record Sale
+          </button>
+        </StickyActionBar>
+      )}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Milk,
@@ -19,10 +19,12 @@ import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianG
 import { useFarm } from '../context/FarmContext'
 import StatCard from '../components/StatCard'
 import IntelPanel from '../components/IntelPanel'
-import { todayLocalISO } from '../utils/format'
+import StickyActionBar from '../components/StickyActionBar'
+import { ScrollReveal } from '../landing/components/text'
 
 export const Dashboard: React.FC = () => {
   const chart = useChartAxis()
+  const actionsRef = useRef<HTMLDivElement>(null)
   const { cows, records, sessionTotals, getSessionLitres, supply, payments, rate } = useFarm()
 
   // Calculate dynamic dashboard stats
@@ -34,7 +36,7 @@ export const Dashboard: React.FC = () => {
   const allDates = [...new Set([...records.map(r => r.production_date), ...sessionTotals.map(t => t.date)])].sort()
   const latestDate = allDates.length > 0
     ? allDates[allDates.length - 1]
-    : todayLocalISO()
+    : new Date().toISOString().split('T')[0]
 
   const todayRecords = records.filter(r => r.production_date === latestDate)
   const todayMorningLitres = getSessionLitres(latestDate, 'MORNING')
@@ -87,17 +89,17 @@ export const Dashboard: React.FC = () => {
             Farm Operations Control
           </h2>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div ref={actionsRef} className="flex items-center gap-2.5">
           <Link
             to="/milk-entry"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 transition-all hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 transition-all hover:-translate-y-0.5 press"
           >
             <Sparkles size={15} />
             <span>Record Milking Session</span>
           </Link>
           <Link
             to="/supply"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass text-neutral-700 dark:text-neutral-200 text-xs font-semibold hover:border-emerald-500/40 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass text-neutral-700 dark:text-neutral-200 text-xs font-semibold hover:border-emerald-500/40 transition-all press"
           >
             <Truck size={15} />
             <span>Record Supply</span>
@@ -164,6 +166,7 @@ export const Dashboard: React.FC = () => {
       </div>
 
       {/* Main Charts & Telemetry Bento Section */}
+      <ScrollReveal>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Production Trends Chart (2 Columns) */}
         <div className="lg:col-span-2 glass lg-track rounded-3xl p-5 flex flex-col justify-between">
@@ -287,7 +290,10 @@ export const Dashboard: React.FC = () => {
         </div>
       </div>
 
+      </ScrollReveal>
+
       {/* Herd Status Alert & Recent Milking Table */}
+      <ScrollReveal>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Herd Status Summary (1 Col) */}
         <div className="glass lg-track rounded-3xl p-5 flex flex-col justify-between">
@@ -401,6 +407,24 @@ export const Dashboard: React.FC = () => {
           </div>
         </div>
       </div>
+      </ScrollReveal>
+
+      <StickyActionBar watchRef={actionsRef}>
+        <Link
+          to="/milk-entry"
+          className="press inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-emerald-600/30"
+        >
+          <Sparkles size={15} />
+          <span>Record Milking</span>
+        </Link>
+        <Link
+          to="/supply"
+          className="press inline-flex flex-1 items-center justify-center gap-2 rounded-xl glass px-4 py-2.5 text-xs font-semibold text-neutral-700 dark:text-neutral-200"
+        >
+          <Truck size={15} />
+          <span>Record Supply</span>
+        </Link>
+      </StickyActionBar>
     </div>
   )
 }
