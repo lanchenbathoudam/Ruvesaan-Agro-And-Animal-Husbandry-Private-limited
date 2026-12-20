@@ -8,7 +8,7 @@ test.describe('public landing shell', () => {
   test('/ is public and links guests to login', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    const cta = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Log in' })
+    const cta = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Staff sign-in' })
     await expect(cta).toBeVisible()
     await cta.click()
     await expect(page).toHaveURL(/\/login$/)

@@ -16,12 +16,14 @@ export const LandingPage: React.FC = () => {
         <p className="text-sm font-semibold tracking-wide">
           {BRAND.name} <span className="hidden font-normal text-white/60 sm:inline">· {BRAND.descriptor}</span>
         </p>
-        <Link
-          to={user ? '/dashboard' : '/login'}
-          className="inline-flex h-10 items-center rounded-full bg-[#f2b705] px-5 text-sm font-semibold text-black transition-colors hover:bg-[#ffc81f]"
-        >
-          {user ? 'Open dashboard' : 'Staff sign-in'}
-        </Link>
+        <nav aria-label="Main">
+          <Link
+            to={user ? '/dashboard' : '/login'}
+            className="inline-flex h-10 items-center rounded-full bg-[#f2b705] px-5 text-sm font-semibold text-black transition-colors hover:bg-[#ffc81f]"
+          >
+            {user ? 'Open dashboard' : 'Staff sign-in'}
+          </Link>
+        </nav>
       </header>
 
       <div className="absolute inset-x-0 bottom-0 z-40 flex flex-col items-center gap-3 px-5 pb-6 text-center">
