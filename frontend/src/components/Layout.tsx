@@ -77,8 +77,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   ]
 
   const handleLogout = async () => {
+    // Leave for the landing page first: once the user is cleared, the route guard would send us to /login.
+    navigate('/', { replace: true })
     await logout()
-    navigate('/login')
   }
 
   return (

@@ -4,14 +4,15 @@ import { useForm, type UseFormSetError } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import axios from 'axios'
-import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, Moon, Sun, User as UserIcon } from 'lucide-react'
+import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, User as UserIcon } from 'lucide-react'
 import { authApi } from '../services/dairyApi'
 import { extractApiError } from '../services/api'
 import { rememberTermsAccepted } from '../legal/legalContent'
-import { useTheme } from '../context/ThemeContext'
 import './login.css'
 import './register.css'
+import './register-black.css'
 
+const BRAND = 'Ruvessan'
 
 const registerSchema = z
   .object({
@@ -58,7 +59,6 @@ function applyServerErrors(err: unknown, setError: UseFormSetError<RegisterFormV
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate()
   const [serverError, setServerError] = useState<string | null>(null)
-  const { theme, toggleTheme } = useTheme()
   const [showPassword, setShowPassword] = useState(false)
 
   const {
@@ -102,16 +102,20 @@ export const RegisterPage: React.FC = () => {
   }
 
   return (
-    <div className="rv-login rv-reg">
-      <button
-        type="button"
-        className="rv-theme-toggle"
-        onClick={toggleTheme}
-        aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-      >
-        {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-      </button>
-      <div className="rv-shell rv-shell--single">
+    <div className="rv-login rv-black">
+      <div className="rv-shell">
+        <section className="rv-brand">
+          <img src="/ruvessan-logo.png" alt="Ruvessan logo" className="rv-logo" />
+          <h1 className="rv-brand-name">{BRAND}</h1>
+          <div className="rv-brand-tag">
+            <span>PURE</span><i className="rv-dot" />
+            <span>FRESH</span><i className="rv-dot" />
+            <span>NATURAL</span>
+          </div>
+          <div className="rv-brand-line" />
+          <p className="rv-brand-sub">Agro &amp; Animal Husbandry — Dairy Production Management</p>
+        </section>
+
         <section className="rv-card">
           <h2>Create <span>Account</span></h2>
           <p className="rv-sub">Sign up to get started</p>

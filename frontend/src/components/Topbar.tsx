@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { Sun, Moon, ChevronRight, Sunrise, Sunset, Menu } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { useAuth } from '../context/AuthContext'
+import GlobalSearch from './GlobalSearch'
 
 const PAGE_TITLES: Record<string, string> = {
   '': 'Farm Overview',
@@ -38,7 +39,7 @@ export const Topbar: React.FC<{ onOpenMenu?: () => void }> = ({ onOpenMenu }) =>
   const isMorning = currentHour < 14
 
   return (
-    <div className="app-topbar sticky top-0 z-30 glass-topbar glass-lens px-3 sm:px-8 py-[5px] sm:py-3.5 pt-[max(0.3125rem,var(--sat))] pl-[max(0.75rem,var(--sal))] pr-[max(0.75rem,var(--sar))] flex items-center justify-between gap-3">
+    <div className="app-topbar sticky top-0 z-30 glass-topbar px-3 sm:px-8 py-[5px] sm:py-3.5 pt-[max(0.3125rem,var(--sat))] pl-[max(0.75rem,var(--sal))] pr-[max(0.75rem,var(--sar))] flex items-center justify-between gap-3">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 min-w-0 text-sm">
         <img src="/ruvessan-logo-r.png" alt="" width={32} height={32} className="w-8 h-8 object-contain shrink-0 xl:hidden" />
@@ -49,6 +50,9 @@ export const Topbar: React.FC<{ onOpenMenu?: () => void }> = ({ onOpenMenu }) =>
 
       {/* Right Controls */}
       <div className="flex items-center gap-2 shrink-0">
+        {/* Search pages / shop / cows (Ctrl+K) */}
+        <GlobalSearch />
+
         {/* Session Indicator Pill */}
         <span className="glass-pill font-tele hidden sm:inline-flex items-center gap-2 text-sm font-semibold px-3 py-1 text-emerald-700 dark:text-emerald-300 border-emerald-500/25">
           <span className="live-dot" />

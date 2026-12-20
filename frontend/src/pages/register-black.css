@@ -1,0 +1,97 @@
+/* Register page: plain black background with the same dark glass card as the Login page.
+   Everything is scoped to .rv-black, so Welcome (which also uses login.css) is untouched. */
+.rv-login.rv-black { background: #000; color: #fff; }
+
+/* brand (left) */
+.rv-black .rv-brand-name { color: #fff; }
+.rv-black .rv-brand-tag { color: rgba(255, 255, 255, 0.85); }
+.rv-black .rv-brand-sub { color: rgba(255, 255, 255, 0.6); }
+.rv-black .rv-logo { filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.25)); }
+
+/* card */
+.rv-black .rv-card {
+  background: rgba(7, 26, 51, 0.45);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(186, 230, 253, 0.30);
+  box-shadow:
+    0 0 0 1px rgba(56, 189, 248, 0.25),
+    0 0 36px rgba(37, 140, 255, 0.40),
+    0 30px 80px -20px rgba(0, 0, 0, 0.9),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -1.5px 1px rgba(120, 200, 255, 0.35),
+    inset 0 0 40px rgba(70, 160, 255, 0.12);
+}
+.rv-black .rv-card::before {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.16), transparent 40%, rgba(56, 189, 248, 0.10)),
+    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.14) 50%, transparent 62%);
+  background-size: 100% 100%, 260% 100%;
+  background-position: 0 0, 120% 0;
+  animation: rv-black-sheen 9s ease-in-out infinite;
+}
+@keyframes rv-black-sheen {
+  0%, 100% { background-position: 0 0, 120% 0; }
+  50%      { background-position: 0 0, -20% 0; }
+}
+.rv-black .rv-card::after {
+  background: conic-gradient(from 200deg,
+    rgba(186, 230, 253, 0.85), rgba(56, 189, 248, 0.55) 22%,
+    rgba(255, 255, 255, 0.06) 42%, rgba(56, 189, 248, 0.65) 64%,
+    rgba(255, 255, 255, 0.06) 84%, rgba(186, 230, 253, 0.85));
+}
+.rv-black .rv-card h2 { color: #fff; }
+.rv-black .rv-card h2 span { color: #22d3ee; text-shadow: 0 0 18px rgba(34, 211, 238, 0.55); }
+.rv-black .rv-card .rv-sub { color: rgba(255, 255, 255, 0.8); }
+
+/* fields */
+.rv-black .rv-input {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.10) 50%, rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.35),
+    inset 0 -8px 16px rgba(0, 10, 30, 0.35),
+    0 8px 20px -10px rgba(0, 0, 0, 0.7);
+}
+.rv-black .rv-input::placeholder { color: rgba(255, 255, 255, 0.45); }
+.rv-black .rv-input:focus {
+  border-color: rgba(125, 211, 252, 0.8);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25), inset 0 1.5px 2px rgba(255, 255, 255, 0.35);
+}
+.rv-black .rv-field .rv-ico { color: rgba(255, 255, 255, 0.9); border-right-color: rgba(255, 255, 255, 0.25); }
+.rv-black .rv-eye { color: rgba(255, 255, 255, 0.85); }
+.rv-black .rv-err { color: #ff9b9b; }
+
+/* checkbox + links */
+.rv-black .rv-check { color: #fff; }
+.rv-black .rv-check input {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.40);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+.rv-black .rv-check input:checked { background: linear-gradient(135deg, #0ea5e9, #2563eb); border-color: #7dd3fc; }
+.rv-black .rv-link { color: #22d3ee; }
+.rv-black .rv-link:hover { color: #67e8f9; }
+.rv-black .rv-signup { color: #fff; }
+
+/* primary button */
+.rv-black .rv-btn {
+  border: 1px solid rgba(186, 230, 253, 0.6);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(0, 0, 0, 0.08) 100%),
+    linear-gradient(90deg, #38bdf8 0%, #3b82f6 55%, #1d4ed8 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.7),
+    inset 0 -5px 10px rgba(0, 30, 110, 0.45),
+    0 0 30px rgba(37, 140, 255, 0.6),
+    0 14px 28px -10px rgba(0, 60, 200, 0.8);
+}
+
+/* alerts */
+.rv-black .rv-alert { background: rgba(255, 77, 77, 0.10); border-color: rgba(255, 107, 107, 0.40); color: #ffb3b3; }
+.rv-black .rv-alert.rv-info { background: rgba(56, 189, 248, 0.10); border-color: rgba(125, 211, 252, 0.40); color: #e0f2fe; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-black .rv-card::before { animation: none; }
+}

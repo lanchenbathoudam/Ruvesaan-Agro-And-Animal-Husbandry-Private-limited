@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Milk,
@@ -28,8 +29,17 @@ export const CowsPage: React.FC = () => {
   const { cows, addCow, updateCow } = useFarm()
   const { user } = useAuth()
   const canWrite = user?.role === 'ADMIN' || user?.role === 'RECORDER'
+  const location = useLocation()
+  // The global search can open this page already filtered to one cow.
+  const seedSearch = (location.state as { search?: string } | null)?.search
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL')
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery, setSearchQuery] = useState(seedSearch ?? '')
+  const [seededKey, setSeededKey] = useState(seedSearch ? location.key : '')
+  if (seedSearch && location.key !== seededKey) {
+    setSeededKey(location.key)
+    setSearchQuery(seedSearch)
+    setSelectedStatus('ALL')
+  }
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [selectedCowForEdit, setSelectedCowForEdit] = useState<Cow | null>(null)
   const [selectedCowForHistory, setSelectedCowForHistory] = useState<Cow | null>(null)
