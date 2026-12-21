@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Payment, FarmExpense
+from .models import Payment, FarmExpense, ExpectedIncome
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
@@ -10,3 +10,7 @@ class PaymentAdmin(admin.ModelAdmin):
 class FarmExpenseAdmin(admin.ModelAdmin):
     list_display = ['expense_date', 'category', 'amount', 'description', 'vendor']
     list_filter = ['expense_date', 'category']
+
+@admin.register(ExpectedIncome)
+class ExpectedIncomeAdmin(admin.ModelAdmin):
+    list_display = ['month', 'amount', 'note', 'set_by', 'updated_at']

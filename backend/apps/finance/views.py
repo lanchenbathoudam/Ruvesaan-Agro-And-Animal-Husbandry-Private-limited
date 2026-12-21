@@ -8,9 +8,9 @@ import django_filters
 from django.db.models import Count, Sum
 from django.utils import timezone
 
-from .models import Payment, FarmExpense
-from .serializers import PaymentSerializer, FarmExpenseSerializer
-from . import ai
+from .models import Payment, FarmExpense, ExpectedIncome
+from .serializers import PaymentSerializer, FarmExpenseSerializer, ExpectedIncomeSerializer
+from . import ai, budget_ml
 from apps.supply.models import SupplyRecord
 from apps.accounts.permissions import IsRecorderOrAdmin
 from apps.audit.utils import log_audit_event
@@ -155,3 +155,50 @@ class FarmExpenseViewSet(AuditedUpdateMixin, viewsets.ModelViewSet):
         except ValueError:
             return Response({'detail': 'months must be a number.'}, status=status.HTTP_400_BAD_REQUEST)
         return Response(ai.build_insights(months=months))
+
+    @action(detail=False, methods=['get'], url_path='ai/budget')
+    def ai_budget(self, request):
+        """This month's spending against expected income, plus the ML spending forecast."""
+        try:
+            months = int(request.query_params.get('months', 12))
+        except ValueError:
+            return Response({'detail': 'months must be a number.'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(budget_ml.build_budget_overview(months=months))
+
+
+class ExpectedIncomeViewSet(viewsets.ModelViewSet):
+    """Monthly expected income. Posting a month that already has a value replaces it."""
+    queryset = ExpectedIncome.objects.select_related('set_by').all().order_by('-month')
+    serializer_class = ExpectedIncomeSerializer
+    permission_classes = [IsRecorderOrAdmin]
+    http_method_names = ['get', 'post', 'patch', 'delete', 'head', 'options']
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        month = serializer.validated_data['month']
+        obj, created = ExpectedIncome.objects.update_or_create(
+            month=month,
+            defaults={
+                'amount': serializer.validated_data['amount'],
+                'note': serializer.validated_data.get('note', ''),
+                'set_by': request.user,
+            },
+        )
+        log_audit_event(request, entity="ExpectedIncome", record_id=str(obj.id),
+                        action="CREATE" if created else "UPDATE",
+                        change_summary={"month": str(obj.month), "amount": str(obj.amount)})
+        return Response(self.get_serializer(obj).data,
+                        status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+    def perform_update(self, serializer):
+        obj = serializer.save(set_by=self.request.user)
+        log_audit_event(self.request, entity="ExpectedIncome", record_id=str(obj.id), action="UPDATE",
+                        change_summary={"month": str(obj.month), "amount": str(obj.amount)})
+
+    def perform_destroy(self, instance):
+        summary = {"month": str(instance.month), "amount": str(instance.amount)}
+        record_id = str(instance.id)
+        instance.delete()
+        log_audit_event(self.request, entity="ExpectedIncome", record_id=record_id, action="DELETE",
+                        change_summary=summary)

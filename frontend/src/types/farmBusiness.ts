@@ -215,3 +215,70 @@ export interface ExpenseInsights {
   anomalies: InsightAnomaly[]
   tips: InsightTip[]
 }
+
+// ---------- Expected income & ML spending forecast ----------
+export interface ExpectedIncome {
+  id: number
+  month: string // YYYY-MM-01
+  amount: string
+  note: string
+  set_by_name: string
+  updated_at: string
+}
+
+export interface ExpectedIncomeInput {
+  month: string // YYYY-MM-DD (any day; stored as the 1st)
+  amount: string
+  note?: string
+}
+
+export type BudgetStatus = 'ok' | 'warning' | 'over' | 'no_income'
+export type SpendDirection = 'increasing' | 'decreasing' | 'stable' | 'unknown'
+
+export interface BudgetSeriesPoint {
+  month: string
+  label: string
+  kind: 'actual' | 'current' | 'forecast'
+  spent: string | null
+  fitted: string | null
+  predicted: string | null
+  lower: string | null
+  upper: string | null
+  expected_income: string | null
+  expected_inherited: boolean
+}
+
+export interface BudgetOverview {
+  generated_for: string
+  currency: string
+  month: {
+    month: string
+    label: string
+    expected_income: string | null
+    expected_inherited: boolean
+    spent: string
+    remaining: string | null
+    pct_used: number | null
+    projected_month_end: string | null
+    projected_pct: number | null
+    status: BudgetStatus
+    days_elapsed: number
+    days_in_month: number
+    daily_allowance_left: string | null
+  }
+  model: {
+    trained: boolean
+    name: string | null
+    label: string
+    library: string
+    n_months: number
+    direction: SpendDirection
+    confidence: 'high' | 'medium' | 'low' | 'none'
+    cv_mae?: string
+    cv_relative_error_pct?: number
+    r2?: number | null
+    slope_per_month?: string
+    note: string | null
+  }
+  series: BudgetSeriesPoint[]
+}

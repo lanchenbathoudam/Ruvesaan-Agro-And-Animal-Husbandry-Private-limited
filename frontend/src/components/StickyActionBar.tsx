@@ -34,7 +34,7 @@ export const StickyActionBar: React.FC<StickyActionBarProps> = ({ watchRef, chil
           animate={{ y: 0, opacity: 1 }}
           exit={reduced ? { opacity: 0 } : { y: 90, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-          className="fixed inset-x-3 bottom-[calc(var(--bottom-nav-h,0px)+var(--sab,0px)+0.75rem)] z-30 mx-auto flex max-w-md items-center justify-center gap-2 rounded-2xl glass-strong p-2 shadow-xl shadow-black/20 xl:inset-x-auto xl:bottom-6 xl:right-8 xl:mx-0"
+          className="fixed! inset-x-3 bottom-[calc(var(--bottom-nav-h,0px)+var(--sab,0px)+0.75rem)] z-30 mx-auto flex max-w-md items-center justify-center gap-2 rounded-2xl glass-strong p-2 shadow-xl shadow-black/20 xl:inset-x-auto xl:bottom-6 xl:right-8 xl:mx-0"
         >
           {children}
         </motion.div>

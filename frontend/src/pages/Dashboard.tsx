@@ -19,6 +19,8 @@ import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianG
 import { useFarm } from '../context/FarmContext'
 import StatCard from '../components/StatCard'
 import IntelPanel from '../components/IntelPanel'
+import ExpectedIncomeCard from '../components/ExpectedIncomeCard'
+import { useAuth } from '../context/AuthContext'
 import StickyActionBar from '../components/StickyActionBar'
 import { ScrollReveal } from '../landing/components/text'
 
@@ -26,6 +28,8 @@ export const Dashboard: React.FC = () => {
   const chart = useChartAxis()
   const actionsRef = useRef<HTMLDivElement>(null)
   const { cows, records, sessionTotals, getSessionLitres, supply, payments, rate } = useFarm()
+  const { user } = useAuth()
+  const canEditBudget = user?.role === 'ADMIN' || user?.role === 'RECORDER'
 
   // Calculate dynamic dashboard stats
   const activeCows = cows.filter(c => c.status === 'ACTIVE')
@@ -164,6 +168,11 @@ export const Dashboard: React.FC = () => {
           seed={1}
         />
       </div>
+
+      {/* Expected income vs. spending (ML forecast) */}
+      <ScrollReveal>
+        <ExpectedIncomeCard compact canEdit={canEditBudget} />
+      </ScrollReveal>
 
       {/* Main Charts & Telemetry Bento Section */}
       <ScrollReveal>

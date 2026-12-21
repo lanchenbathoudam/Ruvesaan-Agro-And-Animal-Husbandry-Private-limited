@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.utils import timezone
 from rest_framework import serializers
-from .models import Payment, FarmExpense
+from .models import Payment, FarmExpense, ExpectedIncome
 
 def max_payment_amount() -> Decimal:
     return Decimal(str(getattr(settings, 'DAIRYTRACK_MAX_PAYMENT_AMOUNT', '5000000.00')))
@@ -59,4 +59,31 @@ class FarmExpenseSerializer(serializers.ModelSerializer):
     def validate_amount(self, value):
         if value <= Decimal('0.00'):
             raise serializers.ValidationError("Expense amount must be greater than zero.")
+        return value
+
+
+class ExpectedIncomeSerializer(serializers.ModelSerializer):
+    set_by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ExpectedIncome
+        fields = ['id', 'month', 'amount', 'note', 'set_by', 'set_by_name', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'set_by', 'created_at', 'updated_at']
+        # Uniqueness is handled by the view (saving a month that already has a value replaces it).
+        extra_kwargs = {'month': {'validators': []}}
+
+    def get_set_by_name(self, obj):
+        if not obj.set_by:
+            return ''
+        return obj.set_by.get_full_name() or obj.set_by.username
+
+    def validate_month(self, value):
+        # Any day in the month is accepted; it is stored as the 1st.
+        return value.replace(day=1)
+
+    def validate_amount(self, value):
+        if value <= Decimal('0.00'):
+            raise serializers.ValidationError("Expected income must be greater than zero.")
+        if value > Decimal('999999999.99'):
+            raise serializers.ValidationError("That amount is too large. Check for a typing mistake.")
         return value

@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { extractApiError } from '../services/api'
 import { expenseApi } from '../services/businessApi'
 import Modal from '../components/Modal'
+import ExpectedIncomeCard from '../components/ExpectedIncomeCard'
 import { inr, monthStartISO, todayISO } from '../utils/format'
 import {
   EXPENSE_CATEGORIES,
@@ -47,6 +48,7 @@ export const ExpensesPage: React.FC = () => {
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ['expenses'] })
     queryClient.invalidateQueries({ queryKey: ['expense-insights'] })
+    queryClient.invalidateQueries({ queryKey: ['expense-budget'] })
   }
 
   // ---------- manual add / edit ----------
@@ -292,6 +294,9 @@ export const ExpensesPage: React.FC = () => {
           <input value={filters.search ?? ''} onChange={e => setFilters(f => ({ ...f, search: e.target.value }))} placeholder="Description or vendor" className={inputCls} />
         </div>
       </div>
+
+      {/* Expected income vs spending, with the ML forecast */}
+      <ExpectedIncomeCard canEdit={canWrite} />
 
       {/* Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

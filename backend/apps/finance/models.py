@@ -111,3 +111,42 @@ class FarmExpense(models.Model):
 
     def __str__(self):
         return f"{self.expense_date} [{self.get_category_display()}]: ₹{self.amount} - {self.description[:40]}"
+
+
+class ExpectedIncome(models.Model):
+    """Income the farm expects to earn in a month; expenses are measured against it.
+
+    One row per calendar month (stored as the 1st of the month). A month without its own row
+    inherits the most recent earlier amount, so it only has to be set again when it changes.
+    """
+    month = models.DateField(
+        unique=True,
+        help_text="First day of the month this expectation applies to",
+    )
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal('0.01'))],
+        help_text="Income expected for the month, in local currency",
+    )
+    note = models.CharField(max_length=255, blank=True, default='')
+    set_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='expected_income_entries',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name='expectedincome_amount_gt_0'),
+        ]
+        ordering = ['-month']
+        verbose_name = 'Expected Income'
+        verbose_name_plural = 'Expected Income'
+
+    def __str__(self):
+        return f"{self.month:%Y-%m}: ₹{self.amount}"

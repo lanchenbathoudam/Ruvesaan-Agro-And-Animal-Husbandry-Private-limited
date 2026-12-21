@@ -6,6 +6,9 @@ import type {
   ExpenseInput,
   ExpenseInsights,
   ExpenseSummary,
+  BudgetOverview,
+  ExpectedIncome,
+  ExpectedIncomeInput,
   ParsedExpense,
   Product,
   ProductInput,
@@ -82,6 +85,22 @@ export const expenseApi = {
   },
   async aiInsights(months: number): Promise<ExpenseInsights> {
     return (await apiClient.get<ExpenseInsights>('/finance/expenses/ai/insights/', { params: { months } })).data
+  },
+  async budgetOverview(months = 12): Promise<BudgetOverview> {
+    return (await apiClient.get<BudgetOverview>('/finance/expenses/ai/budget/', { params: { months } })).data
+  },
+}
+
+export const expectedIncomeApi = {
+  async list(): Promise<ExpectedIncome[]> {
+    const res = await apiClient.get<PaginatedResponseLike<ExpectedIncome> | ExpectedIncome[]>('/finance/expected-income/', {
+      params: { page_size: 100 },
+    })
+    return unwrap(res.data)
+  },
+  /** Saves the amount for a month; a month that already has a value is replaced. */
+  async save(payload: ExpectedIncomeInput): Promise<ExpectedIncome> {
+    return (await apiClient.post<ExpectedIncome>('/finance/expected-income/', payload)).data
   },
 }
 
