@@ -12,7 +12,7 @@ export const FieldTick: React.FC<{ show: boolean; className?: string }> = ({ sho
           animate={{ scale: 1, opacity: 1, rotate: 0 }}
           exit={{ scale: 0, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 520, damping: 22 }}
-          className="flex h-5 w-5 items-center justify-center rounded-full bg-[#4cd63a] text-black shadow-[0_0_10px_rgba(76,214,58,0.6)]"
+          className="flex h-5 w-5 items-center justify-center rounded-full bg-[#38bdf8] text-black shadow-[0_0_10px_rgba(56,189,248,0.6)]"
         >
           <Check size={12} strokeWidth={3.5} />
         </motion.span>

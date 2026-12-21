@@ -50,10 +50,10 @@ const fieldCls =
   'w-full h-[3.2rem] rounded-full pl-12 pr-4 text-[15px] text-white placeholder:text-white/50 ' +
   'bg-gradient-to-b from-white/[0.09] to-black/30 border border-white/20 outline-none backdrop-blur-md ' +
   'shadow-[inset_0_1px_1px_rgba(255,255,255,0.14),inset_0_-1px_6px_rgba(0,0,0,0.4)] transition-all ' +
-  'focus:border-[#6cf254] focus:shadow-[0_0_0_2px_rgba(91,224,74,0.25),0_0_18px_rgba(91,224,74,0.35),inset_0_1px_1px_rgba(255,255,255,0.14)]'
+  'focus:border-[#7dd3fc] focus:shadow-[0_0_0_2px_rgba(56,189,248,0.25),0_0_18px_rgba(56,189,248,0.35),inset_0_1px_1px_rgba(255,255,255,0.14)]'
 
-const checkCls = 'cursor-pointer accent-[#4cd63a]'
-const linkCls = 'font-medium text-[#7dff5a] hover:underline'
+const checkCls = 'cursor-pointer accent-[#38bdf8]'
+const linkCls = 'font-medium text-[#7dd3fc] hover:underline'
 const errCls = 'mt-1 text-xs font-medium text-[#ff9b9b]'
 
 export const LoginCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => {
@@ -66,11 +66,7 @@ export const LoginCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => 
   const [showPassword, setShowPassword] = useState(false)
   // "Account created" arrives through the route state (also while the card stays mounted for the flip)
   const registered = (location.state as { registered?: boolean } | null)?.registered
-  const passwordReset = (location.state as { passwordReset?: boolean } | null)?.passwordReset
-  const shownNotice =
-    notice ??
-    (passwordReset && !dismissed ? 'Password updated. Sign in with your new password.' : null) ??
-    (registered && !dismissed ? 'Account created. Sign in to continue.' : null)
+  const shownNotice = notice ?? (registered && !dismissed ? 'Account created. Sign in to continue.' : null)
   const [sent, setSent] = useState(false)
 
   const {
@@ -110,24 +106,24 @@ export const LoginCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => 
     <section
           className={
             'relative isolate w-full max-w-[24rem] overflow-hidden rounded-[2.1rem] p-7 ' +
-            'border border-[#6cf254]/60 backdrop-blur-xl ' +
-            'bg-[linear-gradient(160deg,rgba(30,80,28,0.55)_0%,rgba(2,22,8,0.72)_42%,rgba(1,14,5,0.82)_100%)] ' +
-            'shadow-[0_0_0_1px_rgba(120,255,90,0.10),0_0_34px_rgba(80,235,60,0.42),0_24px_60px_-20px_rgba(0,0,0,0.7),inset_0_1.5px_1px_rgba(255,255,255,0.35),inset_0_0_26px_rgba(80,235,60,0.22)]'
+            'border border-[#7dd3fc]/60 backdrop-blur-xl ' +
+            'bg-[linear-gradient(160deg,rgba(60,75,95,0.45)_0%,rgba(4,8,14,0.78)_42%,rgba(0,0,0,0.88)_100%)] ' +
+            'shadow-[0_0_0_1px_rgba(125,211,252,0.10),0_0_34px_rgba(56,189,248,0.42),0_24px_60px_-20px_rgba(0,0,0,0.7),inset_0_1.5px_1px_rgba(255,255,255,0.35),inset_0_0_26px_rgba(56,189,248,0.22)]'
           }
         >
           {/* glossy glass highlights */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[radial-gradient(120%_40%_at_10%_-6%,rgba(255,255,255,0.16),transparent_60%),radial-gradient(70%_40%_at_100%_100%,rgba(91,224,74,0.22),transparent_70%)]"
+            className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[radial-gradient(120%_40%_at_10%_-6%,rgba(255,255,255,0.16),transparent_60%),radial-gradient(70%_40%_at_100%_100%,rgba(56,189,248,0.22),transparent_70%)]"
           />
           <img
             src="/ruvessan-logo-r.png"
             alt=""
             aria-hidden="true"
-            className="absolute right-6 top-5 h-12 w-auto drop-shadow-[0_0_10px_rgba(120,255,80,0.5)]"
+            className="absolute right-6 top-5 h-12 w-auto drop-shadow-[0_0_10px_rgba(125,211,252,0.5)]"
           />
           <h2 className="!font-sans pt-6 text-[1.8rem] font-bold leading-tight tracking-tight">
-            Welcome <span className="text-[#5be04a]">back</span>
+            Welcome <span className="text-[#38bdf8]">back</span>
           </h2>
           <p className="mt-1 text-sm text-white/90">Sign in to continue</p>
 
@@ -192,9 +188,13 @@ export const LoginCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => 
                 <input type="checkbox" className={`h-4 w-4 ${checkCls}`} {...register('remember')} />
                 Remember me
               </label>
-              <Link to="/forgot-password" className={linkCls}>
+              <button
+                type="button"
+                className={`${linkCls} cursor-pointer`}
+                onClick={() => showNotice('Password reset: please contact the farm owner/admin to reset your password.')}
+              >
                 Forgot Password?
-              </Link>
+              </button>
             </div>
 
             <div>
@@ -230,7 +230,7 @@ export const LoginCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => 
                 type="button"
                 aria-label={`Continue with ${p.label}`}
                 onClick={() => showNotice(`${p.label} sign-in is coming soon.`)}
-                className="flex h-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-gradient-to-b from-white/[0.08] to-black/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] transition-all hover:border-[#7dff5a]/60 hover:shadow-[0_0_16px_rgba(91,224,74,0.35)]"
+                className="flex h-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-gradient-to-b from-white/[0.08] to-black/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] transition-all hover:border-[#7dd3fc]/60 hover:shadow-[0_0_16px_rgba(56,189,248,0.35)]"
               >
                 {p.icon}
               </button>

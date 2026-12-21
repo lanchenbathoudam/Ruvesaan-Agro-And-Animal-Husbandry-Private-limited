@@ -12,9 +12,9 @@ interface SendButtonProps {
 }
 
 const btnCls =
-  'group relative inline-flex h-[3.2rem] w-full cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[#7dff5a]/70 ' +
-  'bg-[linear-gradient(180deg,rgba(255,255,255,0.30)_0%,rgba(255,255,255,0.05)_45%,rgba(0,0,0,0.10)_100%),linear-gradient(90deg,#14561a_0%,#2a9a2b_50%,#14561a_100%)] ' +
-  'text-[15px] font-semibold text-white shadow-[0_0_20px_rgba(91,224,74,0.5),inset_0_1.5px_1px_rgba(255,255,255,0.5),inset_0_-3px_8px_rgba(0,40,0,0.4)] ' +
+  'group relative inline-flex h-[3.2rem] w-full cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[#7dd3fc]/70 ' +
+  'bg-[linear-gradient(180deg,rgba(255,255,255,0.30)_0%,rgba(255,255,255,0.05)_45%,rgba(0,0,0,0.10)_100%),linear-gradient(90deg,#075985_0%,#0284c7_50%,#075985_100%)] ' +
+  'text-[15px] font-semibold text-white shadow-[0_0_20px_rgba(56,189,248,0.5),inset_0_1.5px_1px_rgba(255,255,255,0.5),inset_0_-3px_8px_rgba(0,30,50,0.4)] ' +
   'transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60'
 
 const swap = {
