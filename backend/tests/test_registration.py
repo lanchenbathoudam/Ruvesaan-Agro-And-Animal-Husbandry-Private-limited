@@ -75,6 +75,7 @@ class RegistrationTests(TestCase):
 
     def test_registered_user_can_login_but_not_read_farm_data(self):
         self.client.post(URL, GOOD, format='json')
+        User.objects.filter(username='newbuyer').update(email_verified=True)  # verification itself: test_phase3_email_verification
         login = self.client.post('/api/auth/login/', {'username': 'newbuyer', 'password': GOOD['password']}, format='json')
         self.assertEqual(login.status_code, 200, login.content)
         self.assertTrue(login.data['user']['is_self_registered'])

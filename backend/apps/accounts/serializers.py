@@ -1,18 +1,19 @@
 """Serializers for Accounts app."""
 from django.contrib.auth.password_validation import validate_password
 from django.utils import timezone
-from rest_framework import serializers
+from rest_framework import exceptions, serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from .email_verification import NOT_VERIFIED_MESSAGE, try_send_verification_email
 from .models import User
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'is_active', 'date_joined', 'is_self_registered']
-        read_only_fields = ['id', 'date_joined', 'is_self_registered']
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'is_active', 'date_joined', 'is_self_registered', 'email_verified']
+        read_only_fields = ['id', 'date_joined', 'is_self_registered', 'email_verified']
 
 
-AUDITED_USER_FIELDS = ('username', 'email', 'first_name', 'last_name', 'role', 'is_active', 'is_self_registered')
+AUDITED_USER_FIELDS = ('username', 'email', 'first_name', 'last_name', 'role', 'is_active', 'is_self_registered', 'email_verified')
 
 
 def user_audit_snapshot(user) -> dict:
@@ -34,7 +35,7 @@ class AdminUserUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'is_active',
-                  'is_self_registered', 'date_joined', 'last_login']
+                  'is_self_registered', 'email_verified', 'date_joined', 'last_login']
         read_only_fields = ['id', 'username', 'date_joined', 'last_login']
 
     def validate_email(self, value):
@@ -79,6 +80,9 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     """Adds user details and role to the JWT login response."""
     def validate(self, attrs):
         data = super().validate(attrs)
+        # Only after the password is proven correct do we say why sign-in is blocked.
+        if self.user.is_self_registered and not self.user.email_verified:
+            raise exceptions.PermissionDenied(detail={'detail': NOT_VERIFIED_MESSAGE, 'code': 'email_not_verified'})
         data['user'] = {
             'id': self.user.id,
             'username': self.user.username,
@@ -86,6 +90,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             'name': f"{self.user.first_name} {self.user.last_name}".strip() or self.user.username,
             'role': self.user.role,
             'is_self_registered': self.user.is_self_registered,
+            'email_verified': self.user.email_verified,
         }
         return data
 
@@ -116,7 +121,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         password = validated_data.pop('password')
-        user = User(**validated_data)
+        user = User(**validated_data, email_verified=True)  # an administrator vouches for accounts they create
         user.set_password(password)
         user.save()
         return user
@@ -176,4 +181,5 @@ class PublicRegisterSerializer(serializers.ModelSerializer):
         )
         user.set_password(password)
         user.save()
+        try_send_verification_email(user)
         return user

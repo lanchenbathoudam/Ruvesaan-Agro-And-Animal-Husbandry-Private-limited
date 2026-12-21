@@ -10,6 +10,7 @@ export interface ManagedUser {
   role: UserRole
   is_active: boolean
   is_self_registered: boolean
+  email_verified: boolean
   date_joined: string
   last_login?: string | null
 }
@@ -23,7 +24,7 @@ export interface NewUserInput {
   role: UserRole
 }
 
-export type UserUpdateInput = Partial<Pick<ManagedUser, 'email' | 'first_name' | 'last_name' | 'role'>>
+export type UserUpdateInput = Partial<Pick<ManagedUser, 'email' | 'first_name' | 'last_name' | 'role' | 'email_verified'>>
 
 export interface UserFilters {
   search?: string

@@ -19,6 +19,8 @@ class User(AbstractUser):
     is_self_registered = models.BooleanField(default=False)
     terms_accepted_at = models.DateTimeField(null=True, blank=True)
     terms_version = models.CharField(max_length=20, blank=True, default='')
+    # Self-registered accounts cannot sign in until the email address is confirmed.
+    email_verified = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
         # A newly created superuser (createsuperuser or the Django admin) is always a Farm Administrator.

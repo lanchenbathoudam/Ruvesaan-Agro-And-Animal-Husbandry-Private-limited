@@ -105,7 +105,7 @@ export const RegisterCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) 
       rememberTermsAccepted()
       setSent(true)
       await new Promise(resolve => setTimeout(resolve, 600))
-      navigate('/login', { replace: true, state: { registered: true } })
+      navigate('/login', { replace: true, state: { registered: true, email: values.email.trim() } })
     } catch (err) {
       if (!applyServerErrors(err, setError)) {
         setServerError(extractApiError(err, 'Could not create your account. Please try again.'))

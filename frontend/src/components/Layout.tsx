@@ -9,7 +9,6 @@ import {
   Wallet,
   FileSpreadsheet,
   Settings,
-  Users,
   LogOut,
   X,
   AlertTriangle,
@@ -74,7 +73,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     { to: '/expenses', label: 'Expenses', icon: Receipt },
     { to: '/reports', label: 'Reports', icon: FileSpreadsheet },
     { to: '/assistant', label: 'AI Assistant', icon: Sparkles },
-    ...(user?.role === 'ADMIN' ? [{ to: '/users', label: 'Users', icon: Users }] : []),
     { to: '/settings', label: 'Settings', icon: Settings },
   ]
 
@@ -85,7 +83,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   }
 
   return (
-    <div className={`app-shell relative flex bg-transparent ${isChat ? 'h-(--vvh,100dvh) min-h-0 overflow-hidden' : 'min-h-dvh'}`}>
+    <div className={`app-shell relative flex bg-transparent ${isChat ? 'h-[var(--vvh,100dvh)] min-h-0 overflow-hidden' : 'min-h-dvh'}`}>
       {/* Dynamic Fluid Glass Ambient Blobs */}
       <AmbientBackground />
       <LiquidGlassDefs />
@@ -225,7 +223,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       {/* Mobile bottom tab bar */}
       <nav
         aria-label="Primary"
-        className="app-bottom-nav xl:hidden fixed bottom-0 inset-x-0 z-40 glass-topbar border-t border-black/5 dark:border-white/10 border-b-0 grid grid-cols-5 pb-(--sab) pl-(--sal) pr-(--sar)"
+        className="app-bottom-nav xl:hidden fixed bottom-0 inset-x-0 z-40 glass-topbar border-t border-black/5 dark:border-white/10 border-b-0 grid grid-cols-5 pb-[var(--sab)] pl-[var(--sal)] pr-[var(--sar)]"
         style={{ minHeight: 'calc(var(--bottom-nav-h) + var(--sab))' }}
       >
         {tabs.map(t => {

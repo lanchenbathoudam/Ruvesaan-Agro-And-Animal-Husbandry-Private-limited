@@ -15,11 +15,12 @@ import type { ManagedUser } from '../types/users'
 
 const mk = (over: Partial<ManagedUser>): ManagedUser => ({
   id: 1, username: 'boss', email: 'boss@farm.in', first_name: 'Big', last_name: 'Boss', role: 'ADMIN',
-  is_active: true, is_self_registered: false, date_joined: '2026-01-01T00:00:00Z', last_login: null, ...over,
+  is_active: true, is_self_registered: false, email_verified: true, date_joined: '2026-01-01T00:00:00Z', last_login: null, ...over,
 })
 const BOSS = mk({})
 const REC = mk({ id: 2, username: 'rec', first_name: 'Ravi', last_name: '', email: 'rec@farm.in', role: 'RECORDER' })
 const OLD = mk({ id: 3, username: 'old', role: 'VIEWER', is_active: false })
+const NEWBIE = mk({ id: 4, username: 'newbie', role: 'BUYER', is_self_registered: true, email_verified: false })
 
 const list = vi.mocked(userApi.list)
 const asUser = (role: string, id = 1) =>
@@ -83,6 +84,16 @@ describe('UsersPage', () => {
     await screen.findByText('rec')
     fireEvent.click(screen.getByRole('button', { name: 'Deactivate rec' }))
     expect(await screen.findByText(/last active administrator/i)).toBeInTheDocument()
+  })
+
+  it('lets an admin mark a self-registered email as verified', async () => {
+    list.mockResolvedValue([BOSS, NEWBIE])
+    vi.mocked(userApi.update).mockResolvedValue({ ...NEWBIE, email_verified: true })
+    renderPage()
+    expect(await screen.findByText('Email not verified')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Mark boss email verified' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Mark newbie email verified' }))
+    await waitFor(() => expect(userApi.update).toHaveBeenCalledWith(4, { email_verified: true }))
   })
 
   it('reactivates a deactivated user', async () => {

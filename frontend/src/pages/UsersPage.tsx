@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Plus, UserCheck, UserX } from 'lucide-react'
+import { MailCheck, Pencil, Plus, UserCheck, UserX } from 'lucide-react'
 import Skeleton from '../components/Skeleton'
 import Modal from '../components/Modal'
 import { useAuth } from '../context/AuthContext'
@@ -81,6 +81,14 @@ export const UsersPage: React.FC = () => {
       refresh()
     },
     onError: err => setActionError(extractApiError(err, 'Could not change the account status.')),
+  })
+  const markVerified = useMutation({
+    mutationFn: (u: ManagedUser) => userApi.update(u.id, { email_verified: true }),
+    onSuccess: () => {
+      setActionError(null)
+      refresh()
+    },
+    onError: err => setActionError(extractApiError(err, 'Could not mark the email as verified.')),
   })
   const confirmToggle = (u: ManagedUser) => {
     const msg = u.is_active
@@ -177,6 +185,7 @@ export const UsersPage: React.FC = () => {
                       <td data-label="Role" className="py-3">
                         <span className="px-2.5 py-0.5 rounded-full text-micro font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">{getRoleInfo(u.role).label}</span>
                         {u.is_self_registered && <span className="block text-micro text-neutral-400">Self-registered</span>}
+                        {u.is_self_registered && !u.email_verified && <span className="block text-micro text-amber-600 dark:text-amber-300">Email not verified</span>}
                       </td>
                       <td data-label="Status" className="py-3">
                         <span className={`px-2.5 py-0.5 rounded-full text-micro font-bold ${u.is_active ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'}`}>
@@ -187,6 +196,19 @@ export const UsersPage: React.FC = () => {
                         {u.last_login ? new Date(u.last_login).toLocaleString('en-IN') : 'Never'}
                       </td>
                       <td data-label="Actions" className="py-3 text-right whitespace-nowrap">
+                        {u.is_self_registered && !u.email_verified && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (window.confirm(`Mark ${u.username}'s email as verified? They will be able to sign in without clicking the email link.`)) markVerified.mutate(u)
+                            }}
+                            aria-label={`Mark ${u.username} email verified`}
+                            title="Mark email as verified"
+                            className="p-2 text-neutral-500 hover:text-emerald-600 cursor-pointer"
+                          >
+                            <MailCheck size={14} />
+                          </button>
+                        )}
                         <button type="button" onClick={() => openEdit(u)} aria-label={`Edit ${u.username}`} className="p-2 text-neutral-500 hover:text-neutral-900 dark:hover:text-white cursor-pointer">
                           <Pencil size={14} />
                         </button>

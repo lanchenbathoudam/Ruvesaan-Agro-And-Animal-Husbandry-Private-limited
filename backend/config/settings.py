@@ -163,6 +163,8 @@ REST_FRAMEWORK = {
         'password_reset': os.getenv('DRF_THROTTLE_PASSWORD_RESET', '5/hour'),
         'password_reset_confirm': os.getenv('DRF_THROTTLE_PASSWORD_RESET_CONFIRM', '10/hour'),
         'password_change': os.getenv('DRF_THROTTLE_PASSWORD_CHANGE', '10/hour'),
+        'email_verify': os.getenv('DRF_THROTTLE_EMAIL_VERIFY', '30/hour'),
+        'email_resend': os.getenv('DRF_THROTTLE_EMAIL_RESEND', '5/hour'),
         'assistant': os.getenv('DRF_THROTTLE_ASSISTANT', '20/min'),
     },
     'DEFAULT_FILTER_BACKENDS': (
@@ -226,3 +228,5 @@ DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'DairyTrack <no-reply@local
 FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173').strip().rstrip('/')
 # How long a password-reset link stays valid.
 PASSWORD_RESET_TIMEOUT = int(os.getenv('PASSWORD_RESET_MINUTES', '60')) * 60
+# How long an email-verification link stays valid.
+EMAIL_VERIFICATION_TIMEOUT = int(os.getenv('EMAIL_VERIFICATION_HOURS', '48')) * 3600

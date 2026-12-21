@@ -6,7 +6,9 @@ import {
   USER_STORAGE_KEY,
   extractApiError,
 } from '../services/api'
+import axios from 'axios'
 import { authApi } from '../services/dairyApi'
+import { EmailNotVerifiedError } from '../services/emailVerificationApi'
 
 interface AuthContextType {
   user: User | null
@@ -83,7 +85,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(loggedInUser))
       return loggedInUser
     } catch (err) {
-      throw new Error(extractApiError(err, 'Invalid username or password.'))
+      const message = extractApiError(err, 'Invalid username or password.')
+      if (axios.isAxiosError(err) && (err.response?.data as { code?: string } | undefined)?.code === 'email_not_verified') {
+        throw new EmailNotVerifiedError(message)
+      }
+      throw new Error(message)
     }
   }
 

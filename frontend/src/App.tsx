@@ -22,6 +22,7 @@ const SettingsPage = React.lazy(() => import('./pages/SettingsPage'))
 const UsersPage = React.lazy(() => import('./pages/UsersPage'))
 const ForgotPasswordPage = React.lazy(() => import('./pages/ForgotPasswordPage'))
 const ResetPasswordPage = React.lazy(() => import('./pages/ResetPasswordPage'))
+const VerifyEmailPage = React.lazy(() => import('./pages/VerifyEmailPage'))
 const AssistantPage = React.lazy(() => import('./pages/AssistantPage'))
 const StorePage = React.lazy(() => import('./pages/StorePage'))
 const ExpensesPage = React.lazy(() => import('./pages/ExpensesPage'))
@@ -127,6 +128,16 @@ export const App: React.FC = () => {
                     <PageErrorBoundary>
                       <React.Suspense fallback={<PageFallback />}>
                         <ResetPasswordPage />
+                      </React.Suspense>
+                    </PageErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/verify-email"
+                  element={
+                    <PageErrorBoundary>
+                      <React.Suspense fallback={<PageFallback />}>
+                        <VerifyEmailPage />
                       </React.Suspense>
                     </PageErrorBoundary>
                   }

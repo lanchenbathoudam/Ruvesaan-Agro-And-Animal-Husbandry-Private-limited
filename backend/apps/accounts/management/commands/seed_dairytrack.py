@@ -174,6 +174,7 @@ class Command(BaseCommand):
                     'last_name': last,
                     'email': f'{username}@example.com',
                     'is_self_registered': True,
+                    'email_verified': True,
                     'terms_accepted_at': timezone.now(),
                     'terms_version': TERMS_VERSION,
                 },
