@@ -12,7 +12,7 @@ export const AuthShell: React.FC<{ children: React.ReactNode }> = ({ children })
     <div className="relative isolate min-h-dvh overflow-x-hidden bg-black font-sans text-white">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_35%,rgba(56,189,248,0.16)_0%,rgba(0,0,0,0)_62%)]"
+        className="pointer-events-none absolute inset-0 -z-10"
       >
         <div className="absolute inset-x-0 top-1/2 grid -translate-y-1/2 grid-cols-8">
           {NAME.map((ch, i) => (

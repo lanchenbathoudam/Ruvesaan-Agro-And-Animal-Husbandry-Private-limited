@@ -108,13 +108,13 @@ export const LoginCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => 
             'relative isolate w-full max-w-[24rem] overflow-hidden rounded-[2.1rem] p-7 ' +
             'border border-[#7dd3fc]/60 backdrop-blur-xl ' +
             'bg-[linear-gradient(160deg,rgba(60,75,95,0.45)_0%,rgba(4,8,14,0.78)_42%,rgba(0,0,0,0.88)_100%)] ' +
-            'shadow-[0_0_0_1px_rgba(125,211,252,0.10),0_0_34px_rgba(56,189,248,0.42),0_24px_60px_-20px_rgba(0,0,0,0.7),inset_0_1.5px_1px_rgba(255,255,255,0.35),inset_0_0_26px_rgba(56,189,248,0.22)]'
+            'shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1.5px_1px_rgba(255,255,255,0.25)]'
           }
         >
           {/* glossy glass highlights */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[radial-gradient(120%_40%_at_10%_-6%,rgba(255,255,255,0.16),transparent_60%),radial-gradient(70%_40%_at_100%_100%,rgba(56,189,248,0.22),transparent_70%)]"
+            className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[radial-gradient(120%_40%_at_10%_-6%,rgba(255,255,255,0.16),transparent_60%)]"
           />
           <img
             src="/ruvessan-logo-r.png"
