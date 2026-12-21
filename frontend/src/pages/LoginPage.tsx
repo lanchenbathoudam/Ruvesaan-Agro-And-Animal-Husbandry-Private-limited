@@ -66,7 +66,11 @@ export const LoginCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => 
   const [showPassword, setShowPassword] = useState(false)
   // "Account created" arrives through the route state (also while the card stays mounted for the flip)
   const registered = (location.state as { registered?: boolean } | null)?.registered
-  const shownNotice = notice ?? (registered && !dismissed ? 'Account created. Sign in to continue.' : null)
+  const passwordReset = (location.state as { passwordReset?: boolean } | null)?.passwordReset
+  const shownNotice =
+    notice ??
+    (passwordReset && !dismissed ? 'Password updated. Sign in with your new password.' : null) ??
+    (registered && !dismissed ? 'Account created. Sign in to continue.' : null)
   const [sent, setSent] = useState(false)
 
   const {
@@ -188,13 +192,9 @@ export const LoginCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => 
                 <input type="checkbox" className={`h-4 w-4 ${checkCls}`} {...register('remember')} />
                 Remember me
               </label>
-              <button
-                type="button"
-                className={`${linkCls} cursor-pointer`}
-                onClick={() => showNotice('Password reset: please contact the farm owner/admin to reset your password.')}
-              >
+              <Link to="/forgot-password" className={linkCls}>
                 Forgot Password?
-              </button>
+              </Link>
             </div>
 
             <div>

@@ -20,6 +20,8 @@ const PaymentsPage = React.lazy(() => import('./pages/PaymentsPage'))
 const ReportsPage = React.lazy(() => import('./pages/ReportsPage'))
 const SettingsPage = React.lazy(() => import('./pages/SettingsPage'))
 const UsersPage = React.lazy(() => import('./pages/UsersPage'))
+const ForgotPasswordPage = React.lazy(() => import('./pages/ForgotPasswordPage'))
+const ResetPasswordPage = React.lazy(() => import('./pages/ResetPasswordPage'))
 const AssistantPage = React.lazy(() => import('./pages/AssistantPage'))
 const StorePage = React.lazy(() => import('./pages/StorePage'))
 const ExpensesPage = React.lazy(() => import('./pages/ExpensesPage'))
@@ -109,6 +111,26 @@ export const App: React.FC = () => {
                   <Route path="/login" element={null} />
                   <Route path="/register" element={null} />
                 </Route>
+                <Route
+                  path="/forgot-password"
+                  element={
+                    <PageErrorBoundary>
+                      <React.Suspense fallback={<PageFallback />}>
+                        <ForgotPasswordPage />
+                      </React.Suspense>
+                    </PageErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/reset-password"
+                  element={
+                    <PageErrorBoundary>
+                      <React.Suspense fallback={<PageFallback />}>
+                        <ResetPasswordPage />
+                      </React.Suspense>
+                    </PageErrorBoundary>
+                  }
+                />
                 <Route
                   path="/welcome"
                   element={

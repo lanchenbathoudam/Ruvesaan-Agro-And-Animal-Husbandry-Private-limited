@@ -3,6 +3,7 @@ import { RefreshCw, UserCheck, ShieldCheck } from 'lucide-react'
 import { useFarm } from '../context/FarmContext'
 import { useAuth } from '../context/AuthContext'
 import { getRoleInfo } from '../utils/roles'
+import ChangePasswordCard from '../components/ChangePasswordCard'
 
 export const SettingsPage: React.FC = () => {
   const { rate, buyer, refetchAll } = useFarm()
@@ -104,6 +105,8 @@ export const SettingsPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <ChangePasswordCard />
 
       {/* Database & Sync */}
       <div className="glass rounded-3xl p-5 space-y-4">

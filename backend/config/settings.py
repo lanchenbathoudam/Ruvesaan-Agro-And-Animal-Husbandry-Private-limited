@@ -160,6 +160,9 @@ REST_FRAMEWORK = {
         'anon': os.getenv('DRF_THROTTLE_ANON', '20/min'),
         'user': os.getenv('DRF_THROTTLE_USER', '300/min'),
         'login': os.getenv('DRF_THROTTLE_LOGIN', '5/min'),
+        'password_reset': os.getenv('DRF_THROTTLE_PASSWORD_RESET', '5/hour'),
+        'password_reset_confirm': os.getenv('DRF_THROTTLE_PASSWORD_RESET_CONFIRM', '10/hour'),
+        'password_change': os.getenv('DRF_THROTTLE_PASSWORD_CHANGE', '10/hour'),
         'assistant': os.getenv('DRF_THROTTLE_ASSISTANT', '20/min'),
     },
     'DEFAULT_FILTER_BACKENDS': (
@@ -204,3 +207,22 @@ DAIRYTRACK_MAX_SESSION_LITRES = os.getenv('DAIRYTRACK_MAX_SESSION_LITRES', '45.0
 DAIRYTRACK_WARNING_SESSION_LITRES = os.getenv('DAIRYTRACK_WARNING_SESSION_LITRES', '20.00')
 # Largest single payment accepted (rupees); guards against typing mistakes.
 DAIRYTRACK_MAX_PAYMENT_AMOUNT = os.getenv('DAIRYTRACK_MAX_PAYMENT_AMOUNT', '5000000.00')
+
+# --- Email (password reset, later email verification) ---------------------------------------
+# Development (DJANGO_DEBUG=True) prints emails to the console. Production defaults to SMTP.
+EMAIL_BACKEND = os.getenv(
+    'DJANGO_EMAIL_BACKEND',
+    'django.core.mail.backends.console.EmailBackend' if DEBUG else 'django.core.mail.backends.smtp.EmailBackend',
+)
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = _env_bool('EMAIL_USE_TLS', True)
+EMAIL_USE_SSL = _env_bool('EMAIL_USE_SSL', False)
+EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '10'))
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'DairyTrack <no-reply@localhost>')
+# Base URL of the web app, used to build links inside emails.
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173').strip().rstrip('/')
+# How long a password-reset link stays valid.
+PASSWORD_RESET_TIMEOUT = int(os.getenv('PASSWORD_RESET_MINUTES', '60')) * 60
