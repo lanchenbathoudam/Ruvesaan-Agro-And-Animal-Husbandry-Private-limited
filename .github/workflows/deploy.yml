@@ -1,0 +1,29 @@
+name: Deploy
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build images
+        run: |
+          cp .env.production.example .env
+          POSTGRES_PASSWORD=build SITE_ADDRESS=localhost docker compose build
+      - name: Test backend image
+        run: |
+          POSTGRES_PASSWORD=build SITE_ADDRESS=localhost docker compose run --rm -e DJANGO_DEBUG=True backend python manage.py test tests
+      - name: Deploy over SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TARGET: ${{ secrets.DEPLOY_TARGET }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          echo "$HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id "$TARGET" "cd dairytrack && git fetch --tags && git checkout '$TAG' && docker compose up -d --build --wait"

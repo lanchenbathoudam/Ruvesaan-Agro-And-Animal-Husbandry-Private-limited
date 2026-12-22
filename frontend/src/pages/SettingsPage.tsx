@@ -1,8 +1,9 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { RefreshCw, UserCheck, ShieldCheck } from 'lucide-react'
 import { useFarm } from '../context/FarmContext'
 import { useAuth } from '../context/AuthContext'
 import { getRoleInfo } from '../utils/roles'
+import { apiClient as api } from '../services/api'
 import ChangePasswordCard from '../components/ChangePasswordCard'
 
 export const SettingsPage: React.FC = () => {
@@ -12,11 +13,21 @@ export const SettingsPage: React.FC = () => {
   const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username || 'Guest'
   const { label: roleLabel, access: roleAccess } = getRoleInfo(user?.role)
 
+  const [lastBackup, setLastBackup] = useState('Checking…')
+  const isAdmin = user?.role === 'ADMIN'
+
+  useEffect(() => {
+    if (!isAdmin) return
+    api.get('/ops/backup-status/')
+      .then(({ data }) => setLastBackup(data.last_backup ? new Date(data.last_backup).toLocaleString() : 'No backup recorded'))
+      .catch(() => setLastBackup('Unavailable'))
+  }, [isAdmin])
+
   const triggerCacheRefresh = () => {
     setSyncStatus('Refreshing live API cache...')
     refetchAll()
     setTimeout(() => {
-      setSyncStatus('Client cache refreshed from Django API (server backups run in Phase 8)')
+      setSyncStatus('Client cache refreshed from Django API (server backups run daily)')
     }, 800)
   }
 
@@ -31,6 +42,12 @@ export const SettingsPage: React.FC = () => {
           Your signed-in account, farm parameters, active wholesale pricing and sync status
         </p>
       </div>
+
+      {isAdmin && (
+        <div className="glass rounded-3xl p-5 text-sm text-neutral-900 dark:text-white">
+          Last database backup: <span className="font-semibold">{lastBackup}</span>
+        </div>
+      )}
 
       {/* Signed-in Account */}
       <div className="glass rounded-3xl p-5 space-y-4">

@@ -67,3 +67,7 @@ frontend/test-results/
 frontend/playwright-report/
 
 *.tsbuildinfo
+
+backups/
+.env
+backend/status/

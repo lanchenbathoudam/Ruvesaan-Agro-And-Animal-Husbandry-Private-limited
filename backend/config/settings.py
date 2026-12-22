@@ -142,6 +142,8 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+BACKUP_STATUS_FILE = os.getenv('BACKUP_STATUS_FILE', str(BASE_DIR / 'status' / 'last_backup.txt'))
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 CORS_ALLOWED_ORIGINS = _env_list(
@@ -209,6 +211,7 @@ AXES_HTTP_RESPONSE_CODE = 429
 AXES_COOLOFF_MESSAGE = 'Too many failed login attempts. Account temporarily locked.'
 
 if not DEBUG:
+    SECURE_REDIRECT_EXEMPT = [r'^health/$']
     SECURE_SSL_REDIRECT = _env_bool('DJANGO_SECURE_SSL_REDIRECT', True)
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
@@ -229,12 +232,34 @@ DAIRYTRACK_MAX_PAYMENT_AMOUNT = os.getenv('DAIRYTRACK_MAX_PAYMENT_AMOUNT', '5000
 # Daily cap on tokens sent to and received from paid AI providers, all users together. 0 blocks paid calls.
 ASSISTANT_DAILY_TOKEN_LIMIT = int(os.getenv('ASSISTANT_DAILY_TOKEN_LIMIT', '500000'))
 
+# Logs go to stdout; Docker handles rotation (see docker-compose.yml).
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
-    'handlers': {'console': {'class': 'logging.StreamHandler'}},
-    'loggers': {'apps.assistant': {'handlers': ['console'], 'level': 'INFO'}},
+    'formatters': {
+        'json': {'()': 'config.logfmt.JsonFormatter'},
+        'plain': {'format': '%(levelname)s %(name)s: %(message)s'},
+    },
+    'handlers': {'console': {
+        'class': 'logging.StreamHandler',
+        'formatter': 'plain' if DEBUG else 'json',
+    }},
+    'root': {'handlers': ['console'], 'level': 'INFO'},
 }
+
+SENTRY_DSN = os.getenv('SENTRY_DSN', '').strip()
+if SENTRY_DSN:
+    import sentry_sdk
+    sentry_sdk.init(dsn=SENTRY_DSN, send_default_pii=False)
+
+# Behind a trusted proxy, lock out by the real client address, not the proxy's.
+if REST_FRAMEWORK['NUM_PROXIES']:
+    def AXES_CLIENT_IP_CALLABLE(request):
+        chain = request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')
+        hops = REST_FRAMEWORK['NUM_PROXIES']
+        if len(chain) >= hops and chain[-hops].strip():
+            return chain[-hops].strip()
+        return request.META.get('REMOTE_ADDR')
 
 # --- Email (password reset, later email verification) ---------------------------------------
 # Development (DJANGO_DEBUG=True) prints emails to the console. Production defaults to SMTP.
