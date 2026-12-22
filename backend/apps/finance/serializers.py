@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.utils import timezone
 from rest_framework import serializers
-from .models import Payment, FarmExpense, ExpectedIncome
+from .models import Payment, FarmExpense, ExpectedIncome, FeedItem
 
 def max_payment_amount() -> Decimal:
     return Decimal(str(getattr(settings, 'DAIRYTRACK_MAX_PAYMENT_AMOUNT', '5000000.00')))
@@ -87,3 +87,22 @@ class ExpectedIncomeSerializer(serializers.ModelSerializer):
         if value > Decimal('999999999.99'):
             raise serializers.ValidationError("That amount is too large. Check for a typing mistake.")
         return value
+
+
+class FeedItemSerializer(serializers.ModelSerializer):
+    stock_value = serializers.SerializerMethodField()
+    is_low_stock = serializers.SerializerMethodField()
+
+    class Meta:
+        model = FeedItem
+        fields = [
+            'id', 'name', 'unit', 'stock_quantity', 'reorder_level',
+            'unit_cost', 'stock_value', 'is_low_stock', 'updated_at',
+        ]
+        read_only_fields = ['id', 'stock_value', 'is_low_stock', 'updated_at']
+
+    def get_stock_value(self, obj):
+        return f"{(obj.stock_quantity * obj.unit_cost):.2f}"
+
+    def get_is_low_stock(self, obj):
+        return obj.stock_quantity <= obj.reorder_level

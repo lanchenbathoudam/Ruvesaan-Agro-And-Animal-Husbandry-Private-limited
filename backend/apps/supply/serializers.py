@@ -108,9 +108,20 @@ class SupplyRecordSerializer(serializers.ModelSerializer):
             'id', 'buyer', 'buyer_name', 'supply_date', 'session',
             'quantity_litres', 'rate', 'rate_per_litre_applied',
             'rate_per_litre_current', 'rate_changed_since',
+            'fat_percent', 'snf_percent',
             'total_amount', 'notes', 'created_at'
         ]
         read_only_fields = ['id', 'created_at', 'rate', 'rate_per_litre_applied', 'total_amount']
+
+    def validate_fat_percent(self, value):
+        if value is not None and not (Decimal('0.00') <= value <= Decimal('15.00')):
+            raise serializers.ValidationError('Fat percentage must be between 0 and 15.')
+        return value
+
+    def validate_snf_percent(self, value):
+        if value is not None and not (Decimal('0.00') <= value <= Decimal('15.00')):
+            raise serializers.ValidationError('SNF percentage must be between 0 and 15.')
+        return value
 
     def get_rate_per_litre_current(self, obj):
         return str(obj.rate.rate_per_litre) if obj.rate_id else None

@@ -8,8 +8,8 @@ import django_filters
 from django.db.models import Count, Sum
 from django.utils import timezone
 
-from .models import Payment, FarmExpense, ExpectedIncome
-from .serializers import PaymentSerializer, FarmExpenseSerializer, ExpectedIncomeSerializer
+from .models import Payment, FarmExpense, ExpectedIncome, FeedItem
+from .serializers import PaymentSerializer, FarmExpenseSerializer, ExpectedIncomeSerializer, FeedItemSerializer
 from . import ai, budget_ml
 from apps.supply.models import SupplyRecord
 from apps.accounts.permissions import IsRecorderOrAdmin
@@ -202,3 +202,35 @@ class ExpectedIncomeViewSet(viewsets.ModelViewSet):
         instance.delete()
         log_audit_event(self.request, entity="ExpectedIncome", record_id=record_id, action="DELETE",
                         change_summary=summary)
+
+
+class FeedItemViewSet(viewsets.ModelViewSet):
+    """CRUD API for feed inventory and feed cost-per-litre summary."""
+    queryset = FeedItem.objects.all().order_by('name')
+    serializer_class = FeedItemSerializer
+    permission_classes = [IsRecorderOrAdmin]
+
+    @action(detail=False, methods=['get'])
+    def cost_summary(self, request):
+        """Return inventory value, low-stock items, and feed expense cost per litre produced."""
+        from apps.production.models import MilkRecord
+
+        items = list(self.get_queryset())
+        inventory_value = sum((i.stock_quantity * i.unit_cost for i in items), Decimal('0.00'))
+        low_stock_count = sum(1 for i in items if i.stock_quantity <= i.reorder_level)
+
+        feed_expense_total = FarmExpense.objects.filter(category=FarmExpense.Category.FEED).aggregate(
+            total=Sum('amount')
+        )['total'] or Decimal('0.00')
+        milk_total = MilkRecord.objects.aggregate(total=Sum('quantity_litres'))['total'] or Decimal('0.00')
+        cost_per_litre = (
+            (feed_expense_total / milk_total).quantize(Decimal('0.01'))
+            if milk_total > 0 else Decimal('0.00')
+        )
+        return Response({
+            "inventory_value": f"{inventory_value:.2f}",
+            "low_stock_count": low_stock_count,
+            "feed_expense_total": f"{feed_expense_total:.2f}",
+            "total_milk_litres": f"{milk_total:.2f}",
+            "feed_cost_per_litre": f"{cost_per_litre:.2f}",
+        })

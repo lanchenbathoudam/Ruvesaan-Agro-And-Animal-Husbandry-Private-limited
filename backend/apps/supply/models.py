@@ -116,6 +116,20 @@ class SupplyRecord(models.Model):
         validators=[MinValueValidator(Decimal('0.00'))],
         help_text="Computed: quantity_litres x rate_per_litre_applied (exact decimal arithmetic)",
     )
+    fat_percent = models.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Measured milk fat percentage (optional)",
+    )
+    snf_percent = models.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Measured solids-not-fat (SNF) percentage (optional)",
+    )
     notes = models.TextField(blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
 

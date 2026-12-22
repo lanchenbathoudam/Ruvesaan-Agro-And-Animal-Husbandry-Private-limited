@@ -150,3 +150,40 @@ class ExpectedIncome(models.Model):
 
     def __str__(self):
         return f"{self.month:%Y-%m}: ₹{self.amount}"
+
+
+class FeedItem(models.Model):
+    """Feed stock inventory item tracked for cost-per-litre analysis."""
+    name = models.CharField(max_length=120, unique=True)
+    unit = models.CharField(max_length=30, default='kg')
+    stock_quantity = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        validators=[MinValueValidator(Decimal('0.00'))],
+    )
+    reorder_level = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        validators=[MinValueValidator(Decimal('0.00'))],
+    )
+    unit_cost = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        validators=[MinValueValidator(Decimal('0.00'))],
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(stock_quantity__gte=0), name='feeditem_stock_gte_0'),
+            models.CheckConstraint(condition=models.Q(unit_cost__gte=0), name='feeditem_unit_cost_gte_0'),
+        ]
+        ordering = ['name']
+        verbose_name = 'Feed Item'
+        verbose_name_plural = 'Feed Items'
+
+    def __str__(self):
+        return f"{self.name} ({self.stock_quantity} {self.unit})"
