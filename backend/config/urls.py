@@ -35,6 +35,11 @@ def api_root(request):
                 "records": "/api/supply/records/",
                 "reconciliation": "/api/supply/records/reconciliation/",
             },
+            "portal": {
+                "me": "/api/portal/me/",
+                "supplies": "/api/portal/supplies/",
+                "payments": "/api/portal/payments/",
+            },
             "finance": {
                 "payments": "/api/finance/payments/",
                 "summary": "/api/finance/payments/summary/",
@@ -72,6 +77,7 @@ urlpatterns = [
     path('api/cows/', include('apps.cows.urls')),
     path('api/production/', include('apps.production.urls')),
     path('api/supply/', include('apps.supply.urls')),
+    path('api/portal/', include('apps.supply.portal_urls')),
     path('api/finance/', include('apps.finance.urls')),
     path('api/store/', include('apps.store.urls')),
     path('api/analytics/', include('apps.analytics.urls')),

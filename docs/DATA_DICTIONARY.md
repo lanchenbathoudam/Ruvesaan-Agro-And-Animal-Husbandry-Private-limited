@@ -88,6 +88,7 @@ Profiles the primary wholesale dairy or cooperative collecting the farm's milk.
 | `address` | `TEXT` | Yes | `''` | — | Collection center / depot address |
 | `is_active` | `BOOLEAN` | No | `TRUE` | — | Active commercial relationship |
 | `created_at` | `TIMESTAMPTZ` | No | `NOW()` | — | Account creation timestamp |
+| `user_id` | `BIGINT` | Yes | NULL | One-to-one FK $\rightarrow$ `accounts_user(id)` ON DELETE SET NULL | Buyer portal login linked by an administrator (Phase 3.5) |
 
 ---
 

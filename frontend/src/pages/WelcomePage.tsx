@@ -65,6 +65,11 @@ export const WelcomePage: React.FC = () => {
         <section className="rv-card rv-wide">
           <h2>Welcome, <span>{name}</span></h2>
           <p className="rv-sub">{ROLE_LABEL[user.role] ?? 'Public'} account · Farm Store</p>
+          {user.role === 'BUYER' && (
+            <p className="rv-shop-note">
+              <Link to="/portal" className="rv-link">Open my buyer portal</Link> to see your supplies, payments and balance.
+            </p>
+          )}
 
           <div className="rv-shop-tools">
             <input

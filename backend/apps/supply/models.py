@@ -1,4 +1,5 @@
 from decimal import Decimal
+from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 
@@ -13,6 +14,15 @@ class Buyer(models.Model):
     email = models.EmailField(max_length=254, blank=True, default='')
     address = models.TextField(blank=True, default='')
     is_active = models.BooleanField(default=True)
+    # Phase 3.5: the sign-in account (role BUYER) that may see this buyer's own supplies, payments and balance.
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='buyer_account',
+        help_text="Buyer portal login linked to this buyer (set by an administrator)",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

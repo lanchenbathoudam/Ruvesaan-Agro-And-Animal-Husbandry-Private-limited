@@ -38,6 +38,9 @@ export interface Buyer {
   is_active: boolean
   total_supplied_litres?: number
   total_billed_amount?: number
+  /** Buyer-portal login linked to this buyer (set by an admin), if any. */
+  linked_user_id?: number | null
+  linked_username?: string | null
 }
 
 export interface MilkRate {

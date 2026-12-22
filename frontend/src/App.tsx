@@ -29,6 +29,7 @@ const ExpensesPage = React.lazy(() => import('./pages/ExpensesPage'))
 const ExpenseInsightsPage = React.lazy(() => import('./pages/ExpenseInsightsPage'))
 const AuthPage = React.lazy(() => import('./pages/AuthPage'))
 const WelcomePage = React.lazy(() => import('./pages/WelcomePage'))
+const PortalPage = React.lazy(() => import('./pages/PortalPage'))
 const LegalPage = React.lazy(() => import('./pages/LegalPage'))
 
 // Public site: its own chunks, so staff opening the app never download the landing code or fonts.
@@ -78,7 +79,11 @@ const ProtectedLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
     // Remember the page they asked for so login can send them back to it.
     return <Navigate to="/login" replace state={{ from: location }} />
   }
-  // Public Viewer/Buyer accounts have no access to the farm app.
+  // Buyer accounts only ever see their own data, in the buyer portal.
+  if (user.role === 'BUYER') {
+    return <Navigate to="/portal" replace />
+  }
+  // Public Viewer accounts have no access to the farm app.
   if (user.is_self_registered) {
     return <Navigate to="/welcome" replace />
   }
@@ -148,6 +153,16 @@ export const App: React.FC = () => {
                     <PageErrorBoundary>
                       <React.Suspense fallback={<PageFallback />}>
                         <WelcomePage />
+                      </React.Suspense>
+                    </PageErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/portal"
+                  element={
+                    <PageErrorBoundary>
+                      <React.Suspense fallback={<PageFallback />}>
+                        <PortalPage />
                       </React.Suspense>
                     </PageErrorBoundary>
                   }

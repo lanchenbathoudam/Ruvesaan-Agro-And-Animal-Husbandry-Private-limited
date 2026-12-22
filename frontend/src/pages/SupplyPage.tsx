@@ -15,6 +15,7 @@ import { useFarm } from '../context/FarmContext'
 import { useAuth } from '../context/AuthContext'
 import { extractApiError } from '../services/api'
 import Modal from '../components/Modal'
+import BuyerPortalLink from '../components/BuyerPortalLink'
 import { SupplyRecord } from '../types'
 import { todayLocalISO } from '../utils/format'
 
@@ -245,6 +246,7 @@ export const SupplyPage: React.FC = () => {
               <span className="truncate">{buyer.address}</span>
             </div>
           </div>
+          {isAdmin && <BuyerPortalLink buyer={buyer} />}
         </div>
 
         {/* Pricing Agreement Card */}

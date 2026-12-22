@@ -10,14 +10,21 @@ from .services import find_rate_for_date, compute_total
 class BuyerSerializer(serializers.ModelSerializer):
     total_supplied_litres = serializers.SerializerMethodField()
     total_billed_amount = serializers.SerializerMethodField()
+    linked_user_id = serializers.IntegerField(source='user_id', read_only=True)
+    linked_username = serializers.SerializerMethodField()
 
     class Meta:
         model = Buyer
         fields = [
             'id', 'name', 'contact_person', 'phone', 'email', 'address',
-            'is_active', 'created_at', 'total_supplied_litres', 'total_billed_amount'
+            'is_active', 'created_at', 'total_supplied_litres', 'total_billed_amount',
+            'linked_user_id', 'linked_username',
         ]
-        read_only_fields = ['id', 'created_at', 'total_supplied_litres', 'total_billed_amount']
+        read_only_fields = ['id', 'created_at', 'total_supplied_litres', 'total_billed_amount',
+                            'linked_user_id', 'linked_username']
+
+    def get_linked_username(self, obj):
+        return obj.user.username if obj.user_id else None
 
     def get_total_supplied_litres(self, obj):
         from django.db.models import Sum

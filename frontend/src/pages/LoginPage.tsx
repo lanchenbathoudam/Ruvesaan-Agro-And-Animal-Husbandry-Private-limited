@@ -8,7 +8,8 @@ import { useAuth } from '../context/AuthContext'
 import AuthShell from '../components/AuthShell'
 import FieldTick from '../components/FieldTick'
 import SendButton, { type SendStatus } from '../components/SendButton'
-import { getPostLoginTarget } from '../utils/postLoginTarget'
+import { getHomeAfterLogin } from '../utils/postLoginTarget'
+import { EmailNotVerifiedError, emailVerificationApi } from '../services/emailVerificationApi'
 import { hasAcceptedTerms, rememberTermsAccepted } from '../legal/legalContent'
 
 const loginSchema = z.object({
@@ -65,8 +66,20 @@ export const LoginCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => 
   const [dismissed, setDismissed] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   // "Account created" arrives through the route state (also while the card stays mounted for the flip)
-  const registered = (location.state as { registered?: boolean } | null)?.registered
-  const shownNotice = notice ?? (registered && !dismissed ? 'Account created. Sign in to continue.' : null)
+  const routeState = location.state as { registered?: boolean; email?: string; passwordReset?: boolean } | null
+  const registered = routeState?.registered
+  const registeredNotice = routeState?.email
+    ? `Account created. We sent a verification link to ${routeState.email}. Open it, then sign in.`
+    : 'Account created. Sign in to continue.'
+  const routeNotice = registered
+    ? registeredNotice
+    : routeState?.passwordReset
+      ? 'Password updated. Sign in with your new password.'
+      : null
+  const shownNotice = notice ?? (routeNotice && !dismissed ? routeNotice : null)
+  // Set when the password was right but the email address is not verified yet: offers a new link.
+  const [unverifiedUser, setUnverifiedUser] = useState<string | null>(null)
+  const [resending, setResending] = useState(false)
   const [sent, setSent] = useState(false)
 
   const {
@@ -82,15 +95,32 @@ export const LoginCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => 
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null)
     setNotice(null)
+    setUnverifiedUser(null)
     setDismissed(true)
     try {
       const signedIn = await loginWithCredentials(values.username, values.password)
       rememberTermsAccepted()
       setSent(true)
       await new Promise(resolve => setTimeout(resolve, 500))
-      navigate(signedIn.is_self_registered ? '/welcome' : getPostLoginTarget(location.state), { replace: true })
+      navigate(getHomeAfterLogin(signedIn, location.state), { replace: true })
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Login failed. Check your credentials.')
+      if (err instanceof EmailNotVerifiedError) setUnverifiedUser(values.username.trim())
+    }
+  }
+
+  const resendVerification = async () => {
+    if (!unverifiedUser) return
+    setResending(true)
+    try {
+      const detail = await emailVerificationApi.resend({ username: unverifiedUser })
+      setServerError(null)
+      setUnverifiedUser(null)
+      setNotice(detail)
+    } catch (err) {
+      setServerError(err instanceof Error ? err.message : 'Could not send a new link. Please try again later.')
+    } finally {
+      setResending(false)
     }
   }
 
@@ -132,6 +162,16 @@ export const LoginCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => 
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <span>{serverError}</span>
             </div>
+          )}
+          {serverError && unverifiedUser && (
+            <button
+              type="button"
+              disabled={resending}
+              onClick={resendVerification}
+              className={`${linkCls} mt-2 cursor-pointer text-xs disabled:opacity-60`}
+            >
+              {resending ? 'Sending…' : 'Resend verification email'}
+            </button>
           )}
           {shownNotice && (
             <div role="status" className="mt-5 flex items-start gap-2 rounded-xl border border-[#f2b705]/40 bg-[#f2b705]/10 p-3 text-xs text-[#ffe08a]">
@@ -188,13 +228,9 @@ export const LoginCard: React.FC<{ onSwitch?: () => void }> = ({ onSwitch }) => 
                 <input type="checkbox" className={`h-4 w-4 ${checkCls}`} {...register('remember')} />
                 Remember me
               </label>
-              <button
-                type="button"
-                className={`${linkCls} cursor-pointer`}
-                onClick={() => showNotice('Password reset: please contact the farm owner/admin to reset your password.')}
-              >
+              <Link to="/forgot-password" className={linkCls}>
                 Forgot Password?
-              </button>
+              </Link>
             </div>
 
             <div>

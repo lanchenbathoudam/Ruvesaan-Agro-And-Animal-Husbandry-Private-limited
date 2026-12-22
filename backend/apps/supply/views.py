@@ -32,13 +32,64 @@ class SupplyRecordFilter(django_filters.FilterSet):
 
 class BuyerViewSet(AuditedUpdateMixin, AuditedDestroyMixin, viewsets.ModelViewSet):
     """CRUD API for wholesale buyer accounts."""
-    queryset = Buyer.objects.all().order_by('-is_active', 'name')
+    queryset = Buyer.objects.select_related('user').order_by('-is_active', 'name')
     serializer_class = BuyerSerializer
     audit_entity = 'Buyer'
     delete_blocked_message = 'This buyer has supply records or payments and cannot be deleted. Mark the buyer inactive instead.'
     permission_classes = [IsRecorderOrAdmin]
     filter_backends = [filters.SearchFilter]
     search_fields = ['name', 'phone']
+
+    @action(detail=True, methods=['post'], url_path='link-user', permission_classes=[IsAdminRole])
+    def link_user(self, request, pk=None):
+        """Admin only: let a BUYER account see this buyer's own supplies, payments and balance.
+
+        Body: ``{"user": <id>}``. The account must be an active BUYER not linked to another buyer.
+        Unlink first to move a login to a different buyer.
+        """
+        from apps.accounts.models import User
+        buyer = self.get_object()
+        raw = request.data.get('user')
+        try:
+            user_id = int(raw)
+        except (TypeError, ValueError):
+            raise ValidationError({'user': 'Give the id of the buyer account to link.'})
+        if buyer.user_id:
+            raise ValidationError({'user': f'This buyer is already linked to "{buyer.user.username}". Unlink it first.'})
+        user = User.objects.filter(pk=user_id).first()
+        if user is None:
+            raise ValidationError({'user': 'No such user.'})
+        if user.role != User.Role.BUYER:
+            raise ValidationError({'user': 'Only accounts with the Buyer role can be linked to a buyer.'})
+        if not user.is_active:
+            raise ValidationError({'user': 'This account is deactivated.'})
+        other = Buyer.objects.filter(user=user).first()
+        if other:
+            raise ValidationError({'user': f'This account is already linked to the buyer "{other.name}".'})
+        with transaction.atomic():
+            buyer.user = user
+            buyer.save(update_fields=['user'])
+            log_audit_event(request, entity='Buyer', record_id=str(buyer.pk), action='UPDATE',
+                            change_summary={'event': 'PORTAL_USER_LINKED', 'label': str(buyer),
+                                            'changes': {'user': {'old': None, 'new': user.pk}},
+                                            'username': user.username})
+        return Response(self.get_serializer(buyer).data)
+
+    @action(detail=True, methods=['post'], url_path='unlink-user', permission_classes=[IsAdminRole])
+    def unlink_user(self, request, pk=None):
+        """Admin only: remove the portal login from this buyer. The account itself is kept."""
+        buyer = self.get_object()
+        if not buyer.user_id:
+            raise ValidationError({'user': 'This buyer has no linked account.'})
+        old = buyer.user
+        with transaction.atomic():
+            buyer.user = None
+            buyer.save(update_fields=['user'])
+            log_audit_event(request, entity='Buyer', record_id=str(buyer.pk), action='UPDATE',
+                            change_summary={'event': 'PORTAL_USER_UNLINKED', 'label': str(buyer),
+                                            'changes': {'user': {'old': old.pk, 'new': None}},
+                                            'username': old.username})
+        return Response(self.get_serializer(buyer).data)
 
 
 class MilkRateViewSet(AuditedUpdateMixin, AuditedDestroyMixin, viewsets.ModelViewSet):

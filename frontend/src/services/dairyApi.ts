@@ -72,6 +72,8 @@ interface RawBuyer {
   is_active: boolean
   total_supplied_litres?: string
   total_billed_amount?: string
+  linked_user_id?: number | null
+  linked_username?: string | null
 }
 
 interface RawMilkRate {
@@ -143,6 +145,8 @@ const mapBuyer = (raw: RawBuyer): Buyer => ({
   is_active: raw.is_active,
   total_supplied_litres: Number(raw.total_supplied_litres || 0),
   total_billed_amount: Number(raw.total_billed_amount || 0),
+  linked_user_id: raw.linked_user_id ?? null,
+  linked_username: raw.linked_username ?? null,
 })
 
 const mapMilkRate = (raw: RawMilkRate): MilkRate => ({
@@ -358,6 +362,15 @@ export const supplyApi = {
   async listBuyers(): Promise<Buyer[]> {
     const res = await apiClient.get<PaginatedResponse<RawBuyer> | RawBuyer[]>('/supply/buyers/?page_size=50')
     return unwrapResults(res.data).map(mapBuyer)
+  },
+  /** Admin only: let a BUYER account see this buyer's own data in the buyer portal. */
+  async linkBuyerUser(buyerId: number, userId: number): Promise<Buyer> {
+    const res = await apiClient.post<RawBuyer>(`/supply/buyers/${buyerId}/link-user/`, { user: userId })
+    return mapBuyer(res.data)
+  },
+  async unlinkBuyerUser(buyerId: number): Promise<Buyer> {
+    const res = await apiClient.post<RawBuyer>(`/supply/buyers/${buyerId}/unlink-user/`)
+    return mapBuyer(res.data)
   },
   async getCurrentRate(): Promise<MilkRate> {
     const res = await apiClient.get<RawMilkRate>('/supply/rates/current/')

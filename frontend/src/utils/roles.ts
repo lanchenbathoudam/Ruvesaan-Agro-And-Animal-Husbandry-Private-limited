@@ -19,7 +19,7 @@ const ROLES: Record<string, RoleInfo> = {
   },
   BUYER: {
     label: 'Buyer',
-    access: 'Can see the public product catalogue. Farm records are not available to buyer accounts.',
+    access: 'Can see your own supplies, payments and balance in the buyer portal. Other farm records are not available to buyer accounts.',
   },
 }
 
