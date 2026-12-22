@@ -144,6 +144,8 @@ CSRF_TRUSTED_ORIGINS = _env_list(
 )
 
 REST_FRAMEWORK = {
+    # Trusted reverse proxies in front of Django. 0 ignores X-Forwarded-For, which clients can fake.
+    'NUM_PROXIES': int(os.getenv('DRF_NUM_PROXIES', '0')),
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'apps.accounts.cookies.CookieJWTAuthentication',
         'rest_framework.authentication.SessionAuthentication',
@@ -160,6 +162,7 @@ REST_FRAMEWORK = {
         'anon': os.getenv('DRF_THROTTLE_ANON', '20/min'),
         'user': os.getenv('DRF_THROTTLE_USER', '300/min'),
         'login': os.getenv('DRF_THROTTLE_LOGIN', '5/min'),
+        'login_ip': os.getenv('DRF_THROTTLE_LOGIN_IP', '30/min'),
         'password_reset': os.getenv('DRF_THROTTLE_PASSWORD_RESET', '5/hour'),
         'password_reset_confirm': os.getenv('DRF_THROTTLE_PASSWORD_RESET_CONFIRM', '10/hour'),
         'password_change': os.getenv('DRF_THROTTLE_PASSWORD_CHANGE', '10/hour'),
@@ -212,6 +215,16 @@ DAIRYTRACK_MAX_SESSION_LITRES = os.getenv('DAIRYTRACK_MAX_SESSION_LITRES', '45.0
 DAIRYTRACK_WARNING_SESSION_LITRES = os.getenv('DAIRYTRACK_WARNING_SESSION_LITRES', '20.00')
 # Largest single payment accepted (rupees); guards against typing mistakes.
 DAIRYTRACK_MAX_PAYMENT_AMOUNT = os.getenv('DAIRYTRACK_MAX_PAYMENT_AMOUNT', '5000000.00')
+
+# Daily cap on tokens sent to and received from paid AI providers, all users together. 0 blocks paid calls.
+ASSISTANT_DAILY_TOKEN_LIMIT = int(os.getenv('ASSISTANT_DAILY_TOKEN_LIMIT', '500000'))
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {'apps.assistant': {'handlers': ['console'], 'level': 'INFO'}},
+}
 
 # --- Email (password reset, later email verification) ---------------------------------------
 # Development (DJANGO_DEBUG=True) prints emails to the console. Production defaults to SMTP.
