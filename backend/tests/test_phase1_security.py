@@ -67,8 +67,8 @@ class Phase1SecurityLockdownTests(TestCase):
             format='json',
         )
         self.assertEqual(login_resp.status_code, status.HTTP_200_OK)
-        access = login_resp.data['access']
-        refresh_1 = login_resp.data['refresh']
+        access = login_resp.cookies['dairytrack_access'].value
+        refresh_1 = login_resp.cookies['dairytrack_refresh'].value
 
         # Rotating refresh token invalidates the first refresh token
         refresh_resp = self.client.post('/api/auth/refresh/', {'refresh': refresh_1}, format='json')

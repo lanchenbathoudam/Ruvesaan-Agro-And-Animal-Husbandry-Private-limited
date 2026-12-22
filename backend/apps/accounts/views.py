@@ -2,17 +2,19 @@
 import logging
 from django.db import transaction
 from django.db.models import Q
+from django.middleware.csrf import get_token
 from rest_framework import filters, generics, mixins, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
-from rest_framework_simplejwt.exceptions import TokenError
-from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 
+from .cookies import REFRESH_COOKIE, clear_auth_cookies, enforce_csrf, set_auth_cookies
 from .models import User
 from apps.audit.utils import log_audit_event
 from .serializers import (
@@ -31,29 +33,62 @@ logger = logging.getLogger(__name__)
 
 
 class CustomTokenObtainPairView(TokenObtainPairView):
-    """POST /api/auth/login/ - returns access, refresh tokens and user info."""
+    """POST /api/auth/login/ - sets the auth cookies and returns the user info."""
     serializer_class = CustomTokenObtainPairSerializer
     throttle_scope = 'login'
 
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        set_auth_cookies(response, response.data.pop('access'), response.data.pop('refresh'))
+        get_token(request)  # sends the CSRF cookie the web app echoes back on writes
+        return response
+
+
+class CookieTokenRefreshView(TokenRefreshView):
+    """POST /api/auth/refresh/ - rotates the refresh cookie. Scripts may send ``refresh`` in the body instead."""
+
+    def post(self, request, *args, **kwargs):
+        if request.data.get('refresh'):
+            return super().post(request, *args, **kwargs)
+        cookie = request.COOKIES.get(REFRESH_COOKIE)
+        if not cookie:
+            return Response({'detail': 'You are not signed in.'}, status=status.HTTP_401_UNAUTHORIZED)
+        enforce_csrf(request)
+        serializer = self.get_serializer(data={'refresh': cookie})
+        try:
+            serializer.is_valid(raise_exception=True)
+        except TokenError as exc:
+            raise InvalidToken(exc.args[0])
+        data = serializer.validated_data
+        response = Response({'detail': 'Session refreshed.'})
+        set_auth_cookies(response, data['access'], data.get('refresh'))
+        return response
+
 
 class LogoutView(APIView):
-    """POST /api/auth/logout/ - blacklists or invalidates refresh token."""
-    permission_classes = [permissions.IsAuthenticated]
+    """POST /api/auth/logout/ - blacklists the refresh token and clears the cookies.
+
+    Works even after the access token has expired: holding the refresh token is enough.
+    """
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
 
     def post(self, request):
         refresh_token = request.data.get("refresh")
         if not refresh_token:
+            refresh_token = request.COOKIES.get(REFRESH_COOKIE)
+            if refresh_token:
+                enforce_csrf(request)
+        if not refresh_token:
             return Response({"detail": "Refresh token is required."}, status=status.HTTP_400_BAD_REQUEST)
         try:
-            token = RefreshToken(refresh_token)
-            token.blacklist()
-            return Response({"detail": "Successfully logged out."}, status=status.HTTP_200_OK)
+            RefreshToken(refresh_token).blacklist()
+            response = Response({"detail": "Successfully logged out."}, status=status.HTTP_200_OK)
         except TokenError as exc:
-            logger.warning("Logout token error for user %s: %s", request.user.username, exc)
-            return Response({"detail": "Invalid or expired refresh token."}, status=status.HTTP_400_BAD_REQUEST)
-        except Exception:
-            logger.exception("Unexpected error during logout for user %s", request.user.username)
-            return Response({"detail": "Failed to process logout."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logger.warning("Logout token error: %s", exc)
+            response = Response({"detail": "Invalid or expired refresh token."}, status=status.HTTP_400_BAD_REQUEST)
+        clear_auth_cookies(response)
+        return response
 
 
 class CurrentUserView(APIView):
@@ -61,6 +96,7 @@ class CurrentUserView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
+        get_token(request)
         serializer = UserSerializer(request.user)
         return Response(serializer.data)
 

@@ -6,8 +6,6 @@ test.use({ viewport: { width: 390, height: 900 } })
 
 test('whole-herd totals load and save', async ({ page }) => {
   await page.addInitScript(u => {
-    localStorage.setItem('dairytrack_access_token', 't')
-    localStorage.setItem('dairytrack_refresh_token', 't')
     localStorage.setItem('dairytrack_user', JSON.stringify(u))
   }, USER)
 
@@ -44,8 +42,6 @@ test('whole-herd totals load and save', async ({ page }) => {
 
 test('no NaN and fields stay editable when the backend has no total yet', async ({ page }) => {
   await page.addInitScript(u => {
-    localStorage.setItem('dairytrack_access_token', 't')
-    localStorage.setItem('dairytrack_refresh_token', 't')
     localStorage.setItem('dairytrack_user', JSON.stringify(u))
   }, USER)
   await page.route('**/api/**', route => {
@@ -67,8 +63,6 @@ test('no NaN and fields stay editable when the backend has no total yet', async 
 
 test('per-cow section is optional and collapsed by default', async ({ page }) => {
   await page.addInitScript(u => {
-    localStorage.setItem('dairytrack_access_token', 't')
-    localStorage.setItem('dairytrack_refresh_token', 't')
     localStorage.setItem('dairytrack_user', JSON.stringify(u))
   }, USER)
   await page.route('**/api/**', route =>
