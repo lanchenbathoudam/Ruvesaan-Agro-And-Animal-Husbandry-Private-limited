@@ -253,8 +253,6 @@ export function respond(pathname: string): unknown {
 /** Seed a signed-in session and stub the whole API. */
 export async function seed(page: Page, theme: 'light' | 'dark', opts: { empty?: boolean } = {}) {
   await page.addInitScript(([user, t]) => {
-    localStorage.setItem('dairytrack_access_token', 'test')
-    localStorage.setItem('dairytrack_refresh_token', 'test')
     localStorage.setItem('dairytrack_user', JSON.stringify(user))
     localStorage.setItem('theme', t as string)
     localStorage.setItem('dairytrack_theme', t as string)

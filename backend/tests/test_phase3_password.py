@@ -52,7 +52,7 @@ class PasswordChangeTests(Base):
         self.assertTrue(BlacklistedToken.objects.filter(token__jti=old_refresh['jti']).exists())
         self.assertEqual(APIClient().post('/api/auth/refresh/', {'refresh': str(old_refresh)}, format='json').status_code, 401)
         # the pair returned keeps the current device signed in
-        self.assertEqual(APIClient().post('/api/auth/refresh/', {'refresh': res.data['refresh']}, format='json').status_code, 200)
+        self.assertEqual(APIClient().post('/api/auth/refresh/', {'refresh': res.cookies['dairytrack_refresh'].value}, format='json').status_code, 200)
 
     def test_wrong_current_password(self):
         self.auth()

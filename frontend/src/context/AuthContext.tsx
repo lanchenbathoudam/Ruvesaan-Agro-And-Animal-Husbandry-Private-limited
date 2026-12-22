@@ -1,8 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { User } from '../types'
 import {
-  ACCESS_TOKEN_KEY,
-  REFRESH_TOKEN_KEY,
+  SESSION_EXPIRED_EVENT,
   USER_STORAGE_KEY,
   extractApiError,
 } from '../services/api'
@@ -30,13 +29,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   })
   const [isLoading, setIsLoading] = useState<boolean>(() => {
-    return Boolean(localStorage.getItem(ACCESS_TOKEN_KEY))
+    return Boolean(localStorage.getItem(USER_STORAGE_KEY))
   })
 
-  // Verify existing JWT session on startup
+  // Verify the cookie session on startup
   useEffect(() => {
-    const token = localStorage.getItem(ACCESS_TOKEN_KEY)
-    if (!token) {
+    if (!localStorage.getItem(USER_STORAGE_KEY)) {
       setIsLoading(false)
       return
     }
@@ -51,8 +49,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       })
       .catch(() => {
         if (!cancelled) {
-          localStorage.removeItem(ACCESS_TOKEN_KEY)
-          localStorage.removeItem(REFRESH_TOKEN_KEY)
           localStorage.removeItem(USER_STORAGE_KEY)
           setUser(null)
         }
@@ -65,12 +61,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [])
 
+  useEffect(() => {
+    const onExpired = () => setUser(null)
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
+  }, [])
+
   const loginWithCredentials = async (username: string, password: string): Promise<User> => {
     try {
       const data = await authApi.login(username, password)
-      localStorage.setItem(ACCESS_TOKEN_KEY, data.access)
-      localStorage.setItem(REFRESH_TOKEN_KEY, data.refresh)
-
       const parts = (data.user.name || data.user.username).split(' ')
       const loggedInUser: User = {
         id: data.user.id,
@@ -94,16 +93,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }
 
   const logout = async () => {
-    const refresh = localStorage.getItem(REFRESH_TOKEN_KEY)
     try {
-      if (refresh) {
-        await authApi.logout(refresh)
-      }
+      await authApi.logout()
     } catch {
       // Proceed clearing local state even if network fails
     } finally {
-      localStorage.removeItem(ACCESS_TOKEN_KEY)
-      localStorage.removeItem(REFRESH_TOKEN_KEY)
       localStorage.removeItem(USER_STORAGE_KEY)
       setUser(null)
     }

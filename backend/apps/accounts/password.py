@@ -16,6 +16,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.audit.utils import log_audit_event
 
+from .cookies import set_auth_cookies
 from .models import User
 from .views import revoke_all_tokens
 
@@ -66,7 +67,7 @@ class PasswordChangeView(APIView):
     """POST /api/auth/password/change/ - signed-in user sets a new password.
 
     All older refresh tokens are blacklisted (other devices are signed out) and a fresh
-    access/refresh pair is returned so the current device stays signed in.
+    access/refresh pair is set as cookies so the current device stays signed in.
     """
     permission_classes = [permissions.IsAuthenticated]
     throttle_scope = 'password_change'
@@ -82,7 +83,9 @@ class PasswordChangeView(APIView):
             log_audit_event(request, entity='User', record_id=str(user.pk), action='UPDATE',
                             change_summary={'event': 'PASSWORD_CHANGED', 'label': user.username, 'sessions_revoked': revoked})
         refresh = RefreshToken.for_user(user)
-        return Response({'detail': 'Password changed.', 'access': str(refresh.access_token), 'refresh': str(refresh)})
+        response = Response({'detail': 'Password changed.'})
+        set_auth_cookies(response, str(refresh.access_token), str(refresh))
+        return response
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):

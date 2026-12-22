@@ -79,7 +79,7 @@ class RegistrationTests(TestCase):
         login = self.client.post('/api/auth/login/', {'username': 'newbuyer', 'password': GOOD['password']}, format='json')
         self.assertEqual(login.status_code, 200, login.content)
         self.assertTrue(login.data['user']['is_self_registered'])
-        self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + login.data['access'])
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + login.cookies['dairytrack_access'].value)
         self.assertEqual(self.client.get('/api/auth/me/').status_code, 200)
         for path in ('/api/cows/', '/api/production/records/', '/api/supply/buyers/',
                      '/api/finance/payments/', '/api/store/products/', '/api/analytics/summary/',
@@ -90,5 +90,5 @@ class RegistrationTests(TestCase):
     def test_seeded_staff_viewer_still_reads(self):
         User.objects.create_user(username='famviewer', password='Str0ng!Pass-2026', role='VIEWER')
         login = self.client.post('/api/auth/login/', {'username': 'famviewer', 'password': 'Str0ng!Pass-2026'}, format='json')
-        self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + login.data['access'])
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + login.cookies['dairytrack_access'].value)
         self.assertEqual(self.client.get('/api/cows/').status_code, 200)

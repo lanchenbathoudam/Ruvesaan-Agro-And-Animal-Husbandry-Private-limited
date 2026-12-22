@@ -145,7 +145,7 @@ CSRF_TRUSTED_ORIGINS = _env_list(
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'apps.accounts.cookies.CookieJWTAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': [
@@ -183,6 +183,9 @@ SIMPLE_JWT = {
     'BLACKLIST_AFTER_ROTATION': True,
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
+
+# Auth cookies are HTTPS-only outside local development.
+AUTH_COOKIE_SECURE = not DEBUG
 
 AXES_ENABLED = _env_bool('AXES_ENABLED', True)
 AXES_FAILURE_LIMIT = int(os.getenv('AXES_FAILURE_LIMIT', '5'))

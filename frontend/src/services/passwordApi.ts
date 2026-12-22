@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, apiClient, extractApiError } from './api'
+import { apiClient, extractApiError } from './api'
 
 export const PASSWORD_RULES = 'At least 8 characters. Not a common password, not all numbers, not too similar to your username or email.'
 
@@ -17,14 +17,12 @@ export function passwordErrorMessage(error: unknown, fallback: string): string {
 }
 
 export const passwordApi = {
-  /** Signed-in user changes password. The server revokes older sessions and returns a fresh token pair, which we store. */
+  /** Signed-in user changes password. The server revokes older sessions and sets fresh session cookies. */
   async change(oldPassword: string, newPassword: string): Promise<void> {
-    const res = await apiClient.post<{ access: string; refresh: string }>('/auth/password/change/', {
+    await apiClient.post('/auth/password/change/', {
       old_password: oldPassword,
       new_password: newPassword,
     })
-    localStorage.setItem(ACCESS_TOKEN_KEY, res.data.access)
-    localStorage.setItem(REFRESH_TOKEN_KEY, res.data.refresh)
   },
   async requestReset(email: string): Promise<string> {
     const res = await apiClient.post<{ detail: string }>('/auth/password/reset/', { email })

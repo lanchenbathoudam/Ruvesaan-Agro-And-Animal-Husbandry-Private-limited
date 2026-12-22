@@ -2,9 +2,13 @@ import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL || '/api'
 
-export const ACCESS_TOKEN_KEY = 'dairytrack_access_token'
-export const REFRESH_TOKEN_KEY = 'dairytrack_refresh_token'
 export const USER_STORAGE_KEY = 'dairytrack_user'
+/** Fired when the session can no longer be refreshed, so the app can sign the user out. */
+export const SESSION_EXPIRED_EVENT = 'dairytrack:session-expired'
+
+// Tokens are HttpOnly cookies set by the server. Remove any left in storage by older versions.
+localStorage.removeItem('dairytrack_access_token')
+localStorage.removeItem('dairytrack_refresh_token')
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -12,33 +16,23 @@ export const apiClient = axios.create({
     'Content-Type': 'application/json',
   },
   timeout: 15000,
+  // Django expects its CSRF cookie echoed back in this header on every write.
+  xsrfCookieName: 'csrftoken',
+  xsrfHeaderName: 'X-CSRFToken',
 })
 
-// Attach Bearer access token automatically
-apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  const token = localStorage.getItem(ACCESS_TOKEN_KEY)
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`
+let refreshing: Promise<unknown> | null = null
+
+/** One refresh at a time, across tabs where the browser supports it: each refresh token works only once. */
+function refreshSession(): Promise<unknown> {
+  if (!refreshing) {
+    const run = () => apiClient.post('/auth/refresh/')
+    const locked = navigator.locks ? navigator.locks.request('dairytrack-refresh', run) : run()
+    refreshing = Promise.resolve(locked).finally(() => {
+      refreshing = null
+    })
   }
-  return config
-})
-
-// Automatic token refresh on 401 Unauthorized
-let isRefreshing = false
-let failedQueue: Array<{
-  resolve: (value?: unknown) => void
-  reject: (reason?: unknown) => void
-}> = []
-
-const processQueue = (error: unknown, token: string | null = null) => {
-  failedQueue.forEach(prom => {
-    if (error) {
-      prom.reject(error)
-    } else {
-      prom.resolve(token)
-    }
-  })
-  failedQueue = []
+  return refreshing
 }
 
 apiClient.interceptors.response.use(
@@ -47,59 +41,24 @@ apiClient.interceptors.response.use(
     const originalRequest = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined
 
     if (
-      error.response?.status === 401 &&
-      originalRequest &&
-      !originalRequest._retry &&
-      !originalRequest.url?.includes('/auth/login/') &&
-      !originalRequest.url?.includes('/auth/refresh/')
+      error.response?.status !== 401 ||
+      !originalRequest ||
+      originalRequest._retry ||
+      originalRequest.url?.includes('/auth/login/') ||
+      originalRequest.url?.includes('/auth/refresh/')
     ) {
-      const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
-      if (!refreshToken) {
-        return Promise.reject(error)
-      }
-
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject })
-        })
-          .then(token => {
-            if (originalRequest.headers) {
-              originalRequest.headers.Authorization = `Bearer ${token}`
-            }
-            return apiClient(originalRequest)
-          })
-          .catch(err => Promise.reject(err))
-      }
-
-      originalRequest._retry = true
-      isRefreshing = true
-
-      try {
-        const res = await axios.post(`${API_BASE_URL}/auth/refresh/`, {
-          refresh: refreshToken,
-        })
-        const newAccess = res.data.access
-        localStorage.setItem(ACCESS_TOKEN_KEY, newAccess)
-        if (res.data.refresh) {
-          localStorage.setItem(REFRESH_TOKEN_KEY, res.data.refresh)
-        }
-        processQueue(null, newAccess)
-        if (originalRequest.headers) {
-          originalRequest.headers.Authorization = `Bearer ${newAccess}`
-        }
-        return apiClient(originalRequest)
-      } catch (refreshErr) {
-        processQueue(refreshErr, null)
-        localStorage.removeItem(ACCESS_TOKEN_KEY)
-        localStorage.removeItem(REFRESH_TOKEN_KEY)
-        localStorage.removeItem(USER_STORAGE_KEY)
-        return Promise.reject(refreshErr)
-      } finally {
-        isRefreshing = false
-      }
+      return Promise.reject(error)
     }
 
-    return Promise.reject(error)
+    originalRequest._retry = true
+    try {
+      await refreshSession()
+    } catch {
+      localStorage.removeItem(USER_STORAGE_KEY)
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+      return Promise.reject(error)
+    }
+    return apiClient(originalRequest)
   }
 )
 

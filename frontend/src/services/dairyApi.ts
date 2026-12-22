@@ -182,8 +182,6 @@ const mapPayment = (raw: RawPayment): Payment => ({
 })
 
 export interface LoginResponse {
-  access: string
-  refresh: string
   user: {
     id: number
     username: string
@@ -212,8 +210,8 @@ export const authApi = {
   async register(payload: RegisterPayload): Promise<void> {
     await apiClient.post('/auth/register/', payload)
   },
-  async logout(refreshToken: string | null): Promise<void> {
-    await apiClient.post('/auth/logout/', { refresh: refreshToken })
+  async logout(): Promise<void> {
+    await apiClient.post('/auth/logout/')
   },
   async me(): Promise<User> {
     const res = await apiClient.get<User>('/auth/me/')

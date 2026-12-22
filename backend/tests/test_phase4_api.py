@@ -57,8 +57,8 @@ class Phase4APITestCase(TestCase):
         url = reverse('token_obtain_pair')
         resp = self.client.post(url, {'username': 'admin_boss', 'password': 'Password123!'}, format='json')
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
-        self.assertIn('access', resp.data)
-        self.assertIn('refresh', resp.data)
+        self.assertIn('dairytrack_access', resp.cookies)
+        self.assertIn('dairytrack_refresh', resp.cookies)
         self.assertEqual(resp.data['user']['role'], 'ADMIN')
         self.assertEqual(resp.data['user']['username'], 'admin_boss')
 
