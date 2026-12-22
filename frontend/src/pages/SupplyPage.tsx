@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import {
-  Truck,
   Plus,
   Scale,
   Receipt,
@@ -8,7 +7,6 @@ import {
   Phone,
   Mail,
   MapPin,
-  CheckCircle2,
   Pencil,
 } from 'lucide-react'
 import { useFarm } from '../context/FarmContext'
@@ -55,9 +53,6 @@ export const SupplyPage: React.FC = () => {
     .filter(s => s.supply_date === latestDate)
     .reduce((sum, s) => sum + s.quantity_litres, 0)
   const farmRetentionLitres = Math.max(0, producedOnLatestDate - suppliedOnLatestDate)
-
-  const totalSuppliedAllTime = supply.reduce((sum, s) => sum + s.quantity_litres, 0)
-  const totalAmountAllTime = supply.reduce((sum, s) => sum + s.total_amount, 0)
 
   const handleSubmitSupply = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -380,7 +375,7 @@ export const SupplyPage: React.FC = () => {
             <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Session</label>
             <select
               value={session}
-              onChange={e => setSession(e.target.value as any)}
+              onChange={e => setSession(e.target.value as 'FULL_DAY' | 'MORNING' | 'EVENING')}
               className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none"
             >
               <option value="FULL_DAY">Full Day Combined</option>

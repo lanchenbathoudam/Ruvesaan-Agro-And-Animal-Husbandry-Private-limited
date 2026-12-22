@@ -68,6 +68,11 @@ frontend/playwright-report/
 
 *.tsbuildinfo
 
+# Coverage output
+.coverage
+htmlcov/
+frontend/coverage/
+
 backups/
 .env
 backend/status/

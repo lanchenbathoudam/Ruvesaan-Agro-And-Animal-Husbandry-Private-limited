@@ -2,17 +2,12 @@ import React, { useState, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  Milk,
   Plus,
   Search,
-  Filter,
   ShieldCheck,
   AlertTriangle,
   HeartPulse,
   Ban,
-  Calendar,
-  Tag,
-  CheckCircle2,
   History,
   Sunrise,
   Sunset,

@@ -14,6 +14,7 @@ function read(ns: string): string[] {
 }
 
 /** Remembers favourites per list (e.g. "products") in localStorage. */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useFavourites(ns: string) {
   const [ids, setIds] = useState<string[]>(() => read(ns))
 

@@ -1,14 +1,5 @@
 import React, { useState } from 'react'
-import {
-  Wallet,
-  Plus,
-  ArrowUpRight,
-  CheckCircle2,
-  Calendar,
-  Building,
-  CreditCard,
-  DollarSign,
-} from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useFarm } from '../context/FarmContext'
 import { useAuth } from '../context/AuthContext'
 import { extractApiError } from '../services/api'
@@ -194,7 +185,7 @@ export const PaymentsPage: React.FC = () => {
             <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Payment Method</label>
             <select
               value={method}
-              onChange={e => setMethod(e.target.value as any)}
+              onChange={e => setMethod(e.target.value as 'BANK_TRANSFER' | 'UPI' | 'CASH' | 'CHEQUE')}
               className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none"
             >
               <option value="BANK_TRANSFER">Bank Transfer (NEFT/RTGS/IMPS)</option>

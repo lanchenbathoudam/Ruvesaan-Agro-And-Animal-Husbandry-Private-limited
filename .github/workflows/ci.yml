@@ -56,8 +56,10 @@ jobs:
       - name: Check migrations are up to date
         run: python manage.py makemigrations --check --dry-run
 
-      - name: Run backend tests
-        run: python manage.py test tests
+      - name: Run backend tests with coverage
+        run: |
+          coverage run --source=apps,config manage.py test tests
+          coverage report --skip-covered --fail-under=85 -m
 
       - name: Static security scan (fails on high severity)
         run: bandit -r apps config -lll
@@ -90,8 +92,8 @@ jobs:
       - name: ESLint
         run: npm run lint
 
-      - name: Unit tests
-        run: npm run test
+      - name: Unit tests with coverage
+        run: npm run test:coverage
 
       - name: Production build
         run: npm run build
@@ -102,9 +104,6 @@ jobs:
   e2e:
     name: Responsive e2e (phones, tablets, desktop)
     runs-on: ubuntu-latest
-    # Phase 1 baseline: failures are expected until the layout fixes in Phases 2-4 land.
-    # Delete the next line once the suite is green so failures block merges.
-    continue-on-error: true
     defaults:
       run:
         working-directory: frontend

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Sunrise, Sunset, Scale, CheckCircle2, AlertCircle } from 'lucide-react'
 import { productionApi } from '../services/dairyApi'
@@ -29,20 +29,31 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved, s
     MORNING: sessionTotals.find(t => t.date === date && t.session === 'MORNING')?.litres ?? null,
     EVENING: sessionTotals.find(t => t.date === date && t.session === 'EVENING')?.litres ?? null,
   }
-  const dataKey = `${data.MORNING}|${data.EVENING}`
+  const dataKey = `${date}|${data.MORNING}|${data.EVENING}`
 
-  const [inputs, setInputs] = useState<Record<MilkingSession, string>>({ MORNING: '', EVENING: '' })
-  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+  const [draft, setDraft] = useState<{ key: string; values: Partial<Record<MilkingSession, string>> }>({
+    key: dataKey,
+    values: {},
+  })
+  const [messageState, setMessageState] = useState<{ date: string; kind: 'ok' | 'error'; text: string } | null>(null)
 
-  // Reset the fields to what is stored whenever the date (or stored data) changes
-  useEffect(() => {
-    setInputs({
-      MORNING: data.MORNING !== null ? String(data.MORNING) : '',
-      EVENING: data.EVENING !== null ? String(data.EVENING) : '',
-    })
-  }, [dataKey, date]) // eslint-disable-line react-hooks/exhaustive-deps
+  const inputs: Record<MilkingSession, string> = {
+    MORNING: (draft.key === dataKey && draft.values.MORNING !== undefined)
+      ? draft.values.MORNING
+      : (data.MORNING !== null ? String(data.MORNING) : ''),
+    EVENING: (draft.key === dataKey && draft.values.EVENING !== undefined)
+      ? draft.values.EVENING
+      : (data.EVENING !== null ? String(data.EVENING) : ''),
+  }
 
-  useEffect(() => setMessage(null), [date])
+  const message = messageState && messageState.date === date ? messageState : null
+  const setMessage = (next: { kind: 'ok' | 'error'; text: string } | null) =>
+    setMessageState(next ? { ...next, date } : null)
+  const setInput = (key: MilkingSession, value: string) =>
+    setDraft(prev => ({
+      key: dataKey,
+      values: { ...(prev.key === dataKey ? prev.values : {}), [key]: value },
+    }))
 
   const save = useMutation({
     mutationFn: (vars: { session: MilkingSession; value: string }) =>
@@ -106,7 +117,7 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved, s
                     placeholder="Not recorded"
                     disabled={!canWrite}
                     value={raw}
-                    onChange={e => NUMBER.test(e.target.value) && setInputs(p => ({ ...p, [key]: e.target.value }))}
+                    onChange={e => NUMBER.test(e.target.value) && setInput(key, e.target.value)}
                     className="w-full min-h-12 text-right pr-8 pl-3 py-2 rounded-xl glass font-bold text-base text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 disabled:opacity-60"
                   />
                   <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-400 pointer-events-none">L</span>

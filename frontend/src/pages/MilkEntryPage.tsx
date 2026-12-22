@@ -33,18 +33,33 @@ export const MilkEntryPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPerCow, setShowPerCow] = useState(false)
 
-  const [yieldInputs, setYieldInputs] = useState<Record<number, string>>({})
+  const draftKey = `${date}|${session}`
+  const [draft, setDraft] = useState<{ key: string; values: Record<number, string> }>({
+    key: draftKey,
+    values: {},
+  })
 
-  // Populate inputs with existing DB records for selected (date, session); leave unrecorded cows blank (Missing)
-  React.useEffect(() => {
+  // Derive inputs from existing DB records for selected (date, session) overlaid with user edits
+  const yieldInputs = useMemo(() => {
     const existing = records.filter(r => r.production_date === date && r.session === session)
     const map: Record<number, string> = {}
     cows.forEach(c => {
       const found = existing.find(r => r.cow_id === c.id)
       map[c.id] = found !== undefined ? String(found.quantity_litres) : ''
     })
-    setYieldInputs(map)
-  }, [date, session, records, cows])
+    if (draft.key === draftKey) {
+      return { ...map, ...draft.values }
+    }
+    return map
+  }, [date, session, records, cows, draft, draftKey])
+
+  const setYieldInputs = (next: Record<number, string> | ((prev: Record<number, string>) => Record<number, string>)) => {
+    setDraft(prev => {
+      const base = prev.key === draftKey ? prev.values : {}
+      const values = typeof next === 'function' ? next(base) : next
+      return { key: draftKey, values }
+    })
+  }
 
   const handleInputChange = (cowId: number, val: string) => {
     if (val === '' || /^\d*\.?\d{0,2}$/.test(val)) {

@@ -396,6 +396,7 @@ export const FarmProvider: React.FC<{ children: React.ReactNode }> = ({ children
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useFarm = () => {
   const ctx = useContext(FarmContext)
   if (!ctx) throw new Error('useFarm must be used within FarmProvider')

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -39,14 +39,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const { user, logout } = useAuth()
   const { cows, isLoading, isError, errorMessage, refetchAll } = useFarm()
   const navigate = useNavigate()
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const location = useLocation()
+  const [menuPath, setMenuPath] = useState<string | null>(null)
+  const mobileMenuOpen = menuPath === location.pathname
+  const setMobileMenuOpen = (open: boolean) => setMenuPath(open ? location.pathname : null)
   useGlassPointer()
-
-  // Close the drawer on route change
-  useEffect(() => {
-    setMobileMenuOpen(false)
-  }, [location.pathname])
 
   // Lock body scroll while the drawer is open (shared counter, so modals over the drawer are safe)
   useScrollLock(mobileMenuOpen)

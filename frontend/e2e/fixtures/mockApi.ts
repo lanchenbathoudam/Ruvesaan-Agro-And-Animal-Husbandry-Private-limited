@@ -220,6 +220,33 @@ export function respond(pathname: string): unknown {
   if (p.startsWith('/supply/rates')) return page([])
   if (p.startsWith('/supply/records')) return page(supply)
   if (p.startsWith('/finance/payments')) return page(payments)
+  if (p.startsWith('/finance/expenses/ai/budget')) {
+    return {
+      month: {
+        month: iso(0).slice(0, 7) + '-01',
+        label: 'Dec 2026',
+        days_elapsed: 22,
+        days_in_month: 31,
+        spent: '142000.00',
+        expected_income: '200000.00',
+        expected_inherited: false,
+        remaining: '58000.00',
+        pct_used: 71,
+        projected_spend: '198000.00',
+        projected_pct: 99,
+        status: 'ok',
+        message: 'Within expected income',
+      },
+      series: [
+        { month: iso(-60).slice(0, 7) + '-01', label: 'Oct 2026', kind: 'actual', spent: '130000.00', expected_income: '200000.00', fitted: '128000.00', predicted: null, lower: null, upper: null },
+        { month: iso(-30).slice(0, 7) + '-01', label: 'Nov 2026', kind: 'actual', spent: '138000.00', expected_income: '200000.00', fitted: '136000.00', predicted: null, lower: null, upper: null },
+        { month: iso(0).slice(0, 7) + '-01', label: 'Dec 2026', kind: 'actual', spent: '142000.00', expected_income: '200000.00', fitted: '142000.00', predicted: null, lower: null, upper: null },
+        { month: iso(30).slice(0, 7) + '-01', label: 'Jan 2027', kind: 'forecast', spent: null, expected_income: '200000.00', fitted: null, predicted: '148000.00', lower: '135000.00', upper: '161000.00' },
+      ],
+      model: { name: 'Linear trend', direction: 'stable', slope_per_month: '4000.00', r2: 0.92, months_used: 3, mae: '2000.00' },
+      notes: [],
+    }
+  }
   if (p.startsWith('/finance/expenses/ai/insights')) return insights
   if (p.startsWith('/finance/expenses/summary')) {
     return { total: '412345.50', count: expenses.length, by_category: CATS.map((c, i) => ({ category: c, label: CAT_LABELS[i], total: String(90000 - i * 9000), count: 4 })) }
