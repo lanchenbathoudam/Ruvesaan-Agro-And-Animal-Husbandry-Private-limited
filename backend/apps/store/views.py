@@ -106,7 +106,7 @@ class SaleViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.Retriev
     def perform_create(self, serializer):
         data = serializer.validated_data
         with transaction.atomic():
-            product = Product.objects.select_for_update().select_related('cow').get(pk=data['product'].pk)
+            product = Product.objects.select_for_update(of=('self',)).select_related('cow').get(pk=data['product'].pk)
             if not product.is_active:
                 raise serializers.ValidationError({'product': 'This product is not currently on sale.'})
 
