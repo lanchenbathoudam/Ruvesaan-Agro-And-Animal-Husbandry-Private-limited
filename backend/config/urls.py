@@ -6,6 +6,8 @@ from django_otp.admin import OTPAdminSite
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
+from config.ops import backup_status, health
+
 admin.site.__class__ = OTPAdminSite
 
 
@@ -72,6 +74,8 @@ def api_root(request):
 
 urlpatterns = [
     path(settings.ADMIN_URL_PATH, admin.site.urls),
+    path('health/', health),
+    path('api/ops/backup-status/', backup_status),
     path('api/', api_root, name='api_root'),
     path('api/auth/', include('apps.accounts.urls')),
     path('api/cows/', include('apps.cows.urls')),
