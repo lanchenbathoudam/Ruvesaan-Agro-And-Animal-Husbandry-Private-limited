@@ -202,11 +202,12 @@ export const MilkEntryPage: React.FC = () => {
       <div className={`glass rounded-3xl p-5 grid grid-cols-1 gap-4 items-center ${showPerCow ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
         {/* Date Selector */}
         <div>
-          <label className="block text-mini font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+          <label htmlFor="milking-date" className="block text-mini font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
             <Calendar size={13} />
             Milking Date
           </label>
           <input
+            id="milking-date"
             type="date"
             value={date}
             onChange={e => setDate(e.target.value)}

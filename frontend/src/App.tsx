@@ -2,6 +2,7 @@ import React from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ThemeProvider } from './context/ThemeContext'
+import { I18nProvider } from './context/I18nContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { FarmProvider } from './context/FarmContext'
 
@@ -100,9 +101,10 @@ export const App: React.FC = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <AuthProvider>
-          <FarmProvider>
-            <BrowserRouter>
+        <I18nProvider>
+          <AuthProvider>
+            <FarmProvider>
+              <BrowserRouter>
               <Routes>
                 {/* One layout route keeps the card mounted, so switching /login <-> /register flips it */}
                 <Route
@@ -287,9 +289,10 @@ export const App: React.FC = () => {
                 />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
-            </BrowserRouter>
-          </FarmProvider>
-        </AuthProvider>
+              </BrowserRouter>
+            </FarmProvider>
+          </AuthProvider>
+        </I18nProvider>
       </ThemeProvider>
     </QueryClientProvider>
   )

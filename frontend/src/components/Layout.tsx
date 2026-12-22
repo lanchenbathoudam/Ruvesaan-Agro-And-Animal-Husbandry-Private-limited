@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useFarm } from '../context/FarmContext'
+import { useI18n } from '../context/I18nContext'
 import AmbientBackground from './AmbientBackground'
 import Topbar from './Topbar'
 import CowIcon from './CowIcon'
@@ -38,6 +39,7 @@ interface NavItem {
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, logout } = useAuth()
   const { cows, isLoading, isError, errorMessage, refetchAll } = useFarm()
+  const { t } = useI18n()
   const navigate = useNavigate()
   const location = useLocation()
   const [menuPath, setMenuPath] = useState<string | null>(null)
@@ -52,25 +54,25 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const isChat = location.pathname.startsWith('/assistant')
 
   const tabs = [
-    { to: '/dashboard', label: 'Home', icon: LayoutDashboard, end: true },
-    { to: '/milk-entry', label: 'Milk', icon: Milk },
-    { to: '/cows', label: 'Cows', icon: CowIcon },
-    { to: '/records', label: 'Records', icon: ClipboardList },
+    { to: '/dashboard', label: t('tab.home'), icon: LayoutDashboard, end: true },
+    { to: '/milk-entry', label: t('tab.milk'), icon: Milk },
+    { to: '/cows', label: t('tab.cows'), icon: CowIcon },
+    { to: '/records', label: t('tab.records'), icon: ClipboardList },
   ]
 
   const navItems: NavItem[] = [
-    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/cows', label: 'Cows Register', icon: CowIcon, badge: cows.length > 0 ? String(cows.length) : undefined },
-    { to: '/milk-entry', label: 'Milking Session', icon: Milk },
-    { to: '/records', label: 'Milk Records', icon: ClipboardList },
-    { to: '/analytics', label: 'Analytics', icon: LineChart },
-    { to: '/supply', label: 'Wholesale Supply', icon: Truck },
-    { to: '/payments', label: 'Payments Ledger', icon: Wallet },
-    { to: '/store', label: 'Farm Store', icon: Store },
-    { to: '/expenses', label: 'Expenses', icon: Receipt },
-    { to: '/reports', label: 'Reports', icon: FileSpreadsheet },
-    { to: '/assistant', label: 'AI Assistant', icon: Sparkles },
-    { to: '/settings', label: 'Settings', icon: Settings },
+    { to: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
+    { to: '/cows', label: t('nav.cows'), icon: CowIcon, badge: cows.length > 0 ? String(cows.length) : undefined },
+    { to: '/milk-entry', label: t('nav.milkEntry'), icon: Milk },
+    { to: '/records', label: t('nav.records'), icon: ClipboardList },
+    { to: '/analytics', label: t('nav.analytics'), icon: LineChart },
+    { to: '/supply', label: t('nav.supply'), icon: Truck },
+    { to: '/payments', label: t('nav.payments'), icon: Wallet },
+    { to: '/store', label: t('nav.store'), icon: Store },
+    { to: '/expenses', label: t('nav.expenses'), icon: Receipt },
+    { to: '/reports', label: t('nav.reports'), icon: FileSpreadsheet },
+    { to: '/assistant', label: t('nav.assistant'), icon: Sparkles },
+    { to: '/settings', label: t('nav.settings'), icon: Settings },
   ]
 
   const handleLogout = async () => {

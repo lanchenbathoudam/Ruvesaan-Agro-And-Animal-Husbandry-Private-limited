@@ -7,6 +7,8 @@ import { useAuth } from '../context/AuthContext'
 import { extractApiError } from '../services/api'
 import { expenseApi } from '../services/businessApi'
 import Modal from '../components/Modal'
+import ConfirmDialog from '../components/ConfirmDialog'
+import QueryStateError from '../components/QueryStateError'
 import ExpectedIncomeCard from '../components/ExpectedIncomeCard'
 import { inr, monthStartISO, todayISO } from '../utils/format'
 import {
@@ -106,7 +108,14 @@ export const ExpensesPage: React.FC = () => {
     onError: err => setError(extractApiError(err, 'Could not save the expense.')),
   })
 
-  const remove = useMutation({ mutationFn: (id: number) => expenseApi.remove(id), onSuccess: refresh })
+  const [confirmDelete, setConfirmDelete] = useState<Expense | null>(null)
+  const remove = useMutation({
+    mutationFn: (id: number) => expenseApi.remove(id),
+    onSuccess: () => {
+      setConfirmDelete(null)
+      refresh()
+    },
+  })
 
   // ---------- AI smart entry ----------
   const [text, setText] = useState('')
@@ -178,7 +187,7 @@ export const ExpensesPage: React.FC = () => {
           {canWrite && (
             <button
               onClick={openNew}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 cursor-pointer"
             >
               <Plus size={16} /> Add Expense
             </button>
@@ -208,7 +217,7 @@ export const ExpensesPage: React.FC = () => {
             <button
               onClick={() => parse.mutate()}
               disabled={!text.trim() || parse.isPending}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
             >
               <Wand2 size={14} /> {parse.isPending ? 'Reading…' : 'Read with AI'}
             </button>
@@ -261,7 +270,7 @@ export const ExpensesPage: React.FC = () => {
               <button
                 onClick={() => saveDrafts.mutate()}
                 disabled={readyCount === 0 || saveDrafts.isPending}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
               >
                 {saveDrafts.isPending ? 'Saving…' : `Save ${readyCount} expense${readyCount === 1 ? '' : 's'}`}
               </button>
@@ -273,16 +282,16 @@ export const ExpensesPage: React.FC = () => {
       {/* Filters */}
       <div className="glass rounded-3xl p-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
         <div>
-          <label className={labelCls}>From</label>
-          <input type="date" value={filters.date_from ?? ''} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value, date_to: f.date_to && e.target.value > f.date_to ? e.target.value : f.date_to }))} className={inputCls} />
+          <label htmlFor="expenses-date-from" className={labelCls}>From</label>
+          <input id="expenses-date-from" type="date" value={filters.date_from ?? ''} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value, date_to: f.date_to && e.target.value > f.date_to ? e.target.value : f.date_to }))} className={inputCls} />
         </div>
         <div>
-          <label className={labelCls}>To</label>
-          <input type="date" value={filters.date_to ?? ''} min={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} className={inputCls} />
+          <label htmlFor="expenses-date-to" className={labelCls}>To</label>
+          <input id="expenses-date-to" type="date" value={filters.date_to ?? ''} min={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} className={inputCls} />
         </div>
         <div>
-          <label className={labelCls}>Category</label>
-          <select value={filters.category ?? ''} onChange={e => setFilters(f => ({ ...f, category: e.target.value }))} className={inputCls}>
+          <label htmlFor="expenses-category" className={labelCls}>Category</label>
+          <select id="expenses-category" value={filters.category ?? ''} onChange={e => setFilters(f => ({ ...f, category: e.target.value }))} className={inputCls}>
             <option value="">All categories</option>
             {EXPENSE_CATEGORIES.map(c => (
               <option key={c.value} value={c.value}>{c.label}</option>
@@ -345,7 +354,18 @@ export const ExpensesPage: React.FC = () => {
               {listQuery.isLoading && (
                 <tr><td colSpan={5} className="py-4"><Skeleton className="h-6 w-full rounded-lg" /></td></tr>
               )}
-              {!listQuery.isLoading && expenses.length === 0 && (
+              {listQuery.isError && (
+                <tr>
+                  <td colSpan={5} className="py-4">
+                    <QueryStateError
+                      title="Could not load expenses"
+                      message={extractApiError(listQuery.error, 'Check your connection and try again.')}
+                      onRetry={() => listQuery.refetch()}
+                    />
+                  </td>
+                </tr>
+              )}
+              {!listQuery.isLoading && !listQuery.isError && expenses.length === 0 && (
                 <tr><td colSpan={5} className="py-8 text-center text-neutral-500">No expenses found for these filters.</td></tr>
               )}
               {expenses.map(e => (
@@ -372,9 +392,7 @@ export const ExpensesPage: React.FC = () => {
                         <Pencil size={14} />
                       </button>
                       <button
-                        onClick={() => {
-                          if (window.confirm(`Delete this ${inr(e.amount)} expense?`)) remove.mutate(e.id)
-                        }}
+                        onClick={() => setConfirmDelete(e)}
                         aria-label="Delete expense"
                         className="p-2 text-neutral-500 hover:text-rose-600 cursor-pointer"
                       >
@@ -448,12 +466,23 @@ export const ExpensesPage: React.FC = () => {
           </div>
           <div className="flex justify-end gap-2.5 pt-2">
             <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded-xl glass text-neutral-600 dark:text-neutral-300 hover:bg-black/5 cursor-pointer">Cancel</button>
-            <button type="submit" disabled={save.isPending} className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold cursor-pointer">
+            <button type="submit" disabled={save.isPending} className="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-semibold cursor-pointer">
               {save.isPending ? 'Saving…' : 'Save Expense'}
             </button>
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        isOpen={Boolean(confirmDelete)}
+        title="Delete Expense"
+        message={confirmDelete ? `Delete this ${inr(confirmDelete.amount, 2)} expense (${confirmDelete.description || confirmDelete.category_label})? This action cannot be undone.` : ''}
+        confirmLabel="Delete"
+        destructive
+        isPending={remove.isPending}
+        onConfirm={() => confirmDelete && remove.mutate(confirmDelete.id)}
+        onCancel={() => setConfirmDelete(null)}
+      />
     </div>
   )
 }

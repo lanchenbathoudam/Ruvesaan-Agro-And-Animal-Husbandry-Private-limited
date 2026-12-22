@@ -185,6 +185,7 @@ export const MilkRecordsPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <input
               type="date"
+              aria-label="Completeness check date"
               value={completenessDate}
               onChange={e => setCompletenessDate(e.target.value)}
               className="px-3 py-1.5 rounded-xl glass text-xs text-neutral-900 dark:text-white focus:outline-none"
@@ -280,10 +281,11 @@ export const MilkRecordsPage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 items-center">
           <div>
-            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label htmlFor="records-date-from" className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               From Date
             </label>
             <input
+              id="records-date-from"
               type="date"
               value={dateFrom}
               onChange={e => setDateFrom(e.target.value)}
@@ -292,10 +294,11 @@ export const MilkRecordsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label htmlFor="records-date-to" className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               To Date
             </label>
             <input
+              id="records-date-to"
               type="date"
               value={dateTo}
               onChange={e => setDateTo(e.target.value)}
@@ -304,10 +307,11 @@ export const MilkRecordsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label htmlFor="records-cow-filter" className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               Filter by Cow
             </label>
             <select
+              id="records-cow-filter"
               value={filterCow}
               onChange={e => setFilterCow(e.target.value)}
               className="w-full px-3 py-2 rounded-xl glass text-xs text-neutral-900 dark:text-white focus:outline-none"
@@ -322,10 +326,11 @@ export const MilkRecordsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
+            <label htmlFor="records-session-filter" className="block text-micro font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">
               Milking Session
             </label>
             <select
+              id="records-session-filter"
               value={filterSession}
               onChange={e => setFilterSession(e.target.value)}
               className="w-full px-3 py-2 rounded-xl glass text-xs text-neutral-900 dark:text-white focus:outline-none"
@@ -393,7 +398,12 @@ export const MilkRecordsPage: React.FC = () => {
                     {r.notes || '—'}
                   </td>
                   <td data-label="Recorded By" className="col-lowpri py-3 text-right text-neutral-400">
-                    {r.entered_by || 'Staff'}
+                    <span className="block">{r.entered_by || 'Staff'}</span>
+                    {r.created_at && (
+                      <span className="block text-micro text-neutral-500">
+                        {new Date(r.created_at).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}
+                      </span>
+                    )}
                   </td>
                   {canWrite && (
                     <td data-label="Action" className="py-3 text-right">

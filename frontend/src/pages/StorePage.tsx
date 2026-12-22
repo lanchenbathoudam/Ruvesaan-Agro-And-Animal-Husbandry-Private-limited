@@ -6,6 +6,7 @@ import { useFarm } from '../context/FarmContext'
 import { extractApiError } from '../services/api'
 import { storeApi } from '../services/businessApi'
 import Modal from '../components/Modal'
+import QueryStateError from '../components/QueryStateError'
 import PillTabs from '../components/PillTabs'
 import Skeleton from '../components/Skeleton'
 import HeartButton, { useFavourites } from '../components/HeartButton'
@@ -224,7 +225,7 @@ export const StorePage: React.FC = () => {
             <button
               data-basket-target
               onClick={() => openSale()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 cursor-pointer"
             >
               <ShoppingBag size={16} /> Record Sale
             </button>
@@ -286,7 +287,7 @@ export const StorePage: React.FC = () => {
                 onClick={() => setFilter(c.value as 'ALL' | ProductCategory)}
                 className={`px-3 py-1.5 rounded-full font-semibold cursor-pointer transition-colors ${
                   filter === c.value
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-emerald-700 text-white'
                     : 'glass text-neutral-600 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/10'
                 }`}
               >
@@ -297,6 +298,12 @@ export const StorePage: React.FC = () => {
 
           {productsQuery.isLoading ? (
             <Skeleton className="glass rounded-3xl h-32" />
+          ) : productsQuery.isError ? (
+            <QueryStateError
+              title="Could not load products"
+              message={extractApiError(productsQuery.error, 'Check your connection and try again.')}
+              onRetry={() => productsQuery.refetch()}
+            />
           ) : visibleProducts.length === 0 ? (
             <div className="glass rounded-3xl p-8 text-center text-sm text-neutral-500">
               {products.length === 0
@@ -356,7 +363,7 @@ export const StorePage: React.FC = () => {
                           <button
                             onClick={e => flyToBasket(e.currentTarget, () => openSale(p))}
                             disabled={p.track_stock && stock <= 0}
-                            className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-semibold cursor-pointer"
+                            className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white font-semibold cursor-pointer"
                           >
                             Sell
                           </button>
@@ -571,7 +578,7 @@ export const StorePage: React.FC = () => {
           </div>
           <div className="flex justify-end gap-2.5 pt-2">
             <button type="button" onClick={() => setProductOpen(false)} className="px-4 py-2 rounded-xl glass text-neutral-600 dark:text-neutral-300 hover:bg-black/5 cursor-pointer">Cancel</button>
-            <button type="submit" disabled={saveProduct.isPending} className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold cursor-pointer">
+            <button type="submit" disabled={saveProduct.isPending} className="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-semibold cursor-pointer">
               {saveProduct.isPending ? 'Saving…' : 'Save Product'}
             </button>
           </div>
@@ -666,7 +673,7 @@ export const StorePage: React.FC = () => {
           </div>
           <div className="flex justify-end gap-2.5 pt-2">
             <button type="button" onClick={() => setSaleOpen(false)} className="px-4 py-2 rounded-xl glass text-neutral-600 dark:text-neutral-300 hover:bg-black/5 cursor-pointer">Cancel</button>
-            <button type="submit" disabled={saveSale.isPending || !sProduct} className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold cursor-pointer">
+            <button type="submit" disabled={saveSale.isPending || !sProduct} className="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-semibold cursor-pointer">
               {saveSale.isPending ? 'Saving…' : 'Record Sale'}
             </button>
           </div>
@@ -693,7 +700,7 @@ export const StorePage: React.FC = () => {
           </div>
           <div className="flex justify-end gap-2.5 pt-2">
             <button type="button" onClick={() => setRestockFor(null)} className="px-4 py-2 rounded-xl glass text-neutral-600 dark:text-neutral-300 hover:bg-black/5 cursor-pointer">Cancel</button>
-            <button type="submit" disabled={restock.isPending} className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold cursor-pointer">
+            <button type="submit" disabled={restock.isPending} className="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-semibold cursor-pointer">
               {restock.isPending ? 'Saving…' : 'Add Stock'}
             </button>
           </div>

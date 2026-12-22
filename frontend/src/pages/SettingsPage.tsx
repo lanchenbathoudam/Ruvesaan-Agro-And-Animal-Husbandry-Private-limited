@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { RefreshCw, UserCheck, ShieldCheck } from 'lucide-react'
+import { RefreshCw, UserCheck, ShieldCheck, Globe } from 'lucide-react'
 import { useFarm } from '../context/FarmContext'
 import { useAuth } from '../context/AuthContext'
+import { useI18n } from '../context/I18nContext'
 import { getRoleInfo } from '../utils/roles'
 import { apiClient as api } from '../services/api'
 import ChangePasswordCard from '../components/ChangePasswordCard'
@@ -9,6 +10,7 @@ import ChangePasswordCard from '../components/ChangePasswordCard'
 export const SettingsPage: React.FC = () => {
   const { rate, buyer, refetchAll } = useFarm()
   const { user } = useAuth()
+  const { language, setLanguage, t } = useI18n()
   const [syncStatus, setSyncStatus] = useState('Idle')
   const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username || 'Guest'
   const { label: roleLabel, access: roleAccess } = getRoleInfo(user?.role)
@@ -36,7 +38,7 @@ export const SettingsPage: React.FC = () => {
       {/* Header */}
       <div>
         <h2 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-white">
-          Farm System Settings
+          {t('settings.title')}
         </h2>
         <p className="subtitle text-sm sm:text-base text-neutral-700 dark:text-neutral-400 mt-0.5">
           Your signed-in account, farm parameters, active wholesale pricing and sync status
@@ -98,10 +100,11 @@ export const SettingsPage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
-            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">
+            <label htmlFor="settings-unit" className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">
               Measurement Unit
             </label>
             <input
+              id="settings-unit"
               type="text"
               disabled
               value="Litres (L) — 2 Decimal Precision"
@@ -110,10 +113,11 @@ export const SettingsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">
+            <label htmlFor="settings-price" className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">
               Active Wholesale Price ({buyer.name})
             </label>
             <input
+              id="settings-price"
               type="text"
               disabled
               value={`₹${rate.rate_per_litre.toFixed(2)} / Litre`}
@@ -124,6 +128,43 @@ export const SettingsPage: React.FC = () => {
       </div>
 
       <ChangePasswordCard />
+
+      {/* Language (English / Hindi) */}
+      <div className="glass rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="icon-chip icon-chip-sky shrink-0"><Globe size={16} /></div>
+          <div>
+            <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
+              {t('settings.language')}
+            </h3>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+              {t('settings.languageHint')}
+            </p>
+          </div>
+        </div>
+        <div className="inline-flex rounded-xl glass p-1 shrink-0" role="group" aria-label="Language switcher">
+          <button
+            type="button"
+            aria-pressed={language === 'en'}
+            onClick={() => setLanguage('en')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+              language === 'en' ? 'bg-emerald-700 text-white' : 'text-neutral-700 dark:text-neutral-300'
+            }`}
+          >
+            English
+          </button>
+          <button
+            type="button"
+            aria-pressed={language === 'hi'}
+            onClick={() => setLanguage('hi')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+              language === 'hi' ? 'bg-emerald-700 text-white' : 'text-neutral-700 dark:text-neutral-300'
+            }`}
+          >
+            हिंदी
+          </button>
+        </div>
+      </div>
 
       {/* Database & Sync */}
       <div className="glass rounded-3xl p-5 space-y-4">
@@ -155,7 +196,7 @@ export const SettingsPage: React.FC = () => {
           </div>
           <div className="flex justify-between text-neutral-500 dark:text-neutral-400">
             <span>Database Backups:</span>
-            <span>Managed at server/ops layer (automated backup status planned for Phase 8)</span>
+            <span>{isAdmin ? lastBackup : 'Managed at server/ops layer'}</span>
           </div>
         </div>
       </div>
