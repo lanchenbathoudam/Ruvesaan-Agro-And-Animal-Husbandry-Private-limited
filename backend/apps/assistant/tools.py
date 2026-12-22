@@ -10,6 +10,7 @@ Design rules:
 """
 import logging
 from collections import defaultdict
+from contextvars import ContextVar
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
@@ -22,6 +23,10 @@ from apps.finance.models import FarmExpense, Payment
 from apps.production.models import MilkRecord
 from apps.production.services import effective_session_litres
 from apps.supply.models import Buyer, MilkRate, SupplyRecord
+
+logger = logging.getLogger(__name__)
+# Id of the user asking, for the tool-call log.
+acting_user: ContextVar[int | None] = ContextVar('assistant_user', default=None)
 
 MAX_ROWS = 100
 DEFAULT_WINDOW_DAYS = 30
@@ -342,6 +347,8 @@ def tool_definitions() -> list[dict]:
 
 def run_tool(name: str, args: dict | None) -> dict:
     """Execute a tool by name. Never raises: errors are returned so the model can recover."""
+    # %r escapes newlines, so model-supplied text cannot forge log lines.
+    logger.info('tool_call user=%s tool=%r args=%.300r', acting_user.get(), name, args)
     entry = TOOLS.get(name)
     if not entry:
         return {'error': f"Unknown tool '{name}'."}
@@ -350,5 +357,5 @@ def run_tool(name: str, args: dict | None) -> dict:
     except ValueError as exc:
         return {'error': str(exc)}
     except Exception:  # noqa: BLE001 - keep the chat alive; details stay server-side
-        logging.getLogger(__name__).exception('Assistant tool %s failed', name)
+        logger.exception('Assistant tool %s failed', name)
         return {'error': 'The data lookup failed. Try rephrasing or a narrower date range.'}

@@ -7,6 +7,7 @@ import urllib.request
 from django.utils import timezone
 
 from .tools import run_tool, tool_definitions
+from .usage import check_budget, record
 
 MAX_TOOL_ROUNDS = 6
 MAX_HISTORY_MESSAGES = 10
@@ -64,9 +65,12 @@ def _ask_anthropic(messages: list[dict]) -> dict:
     used: list[str] = []
 
     for _ in range(MAX_TOOL_ROUNDS):
+        check_budget()
         resp = client.messages.create(
             model=model, max_tokens=1500, system=system, tools=tools, messages=convo,
         )
+        usage = getattr(resp, 'usage', None)
+        record(getattr(usage, 'input_tokens', 0), getattr(usage, 'output_tokens', 0))
         if resp.stop_reason != 'tool_use':
             text = ''.join(b.text for b in resp.content if getattr(b, 'type', '') == 'text').strip()
             return {'reply': text or "I couldn't produce an answer. Please try rephrasing.", 'tools_used': used}
@@ -124,7 +128,13 @@ def _ask_gemini(messages: list[dict]) -> dict:
     used: list[str] = []
 
     for _ in range(MAX_TOOL_ROUNDS):
+        check_budget()
         resp = client.models.generate_content(model=model, contents=contents, config=config)
+        usage = getattr(resp, 'usage_metadata', None)
+        record(
+            getattr(usage, 'prompt_token_count', 0),
+            (getattr(usage, 'candidates_token_count', 0) or 0) + (getattr(usage, 'thoughts_token_count', 0) or 0),
+        )
         calls = resp.function_calls or []
         if not calls:
             return {'reply': (resp.text or '').strip() or "I couldn't produce an answer. Please try rephrasing.",

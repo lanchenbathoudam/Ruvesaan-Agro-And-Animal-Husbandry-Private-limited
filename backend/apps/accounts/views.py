@@ -28,6 +28,7 @@ from .serializers import (
     RegisterSerializer,
 )
 from .permissions import IsAdminRole
+from .throttles import LoginAccountThrottle, LoginIPThrottle
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +36,7 @@ logger = logging.getLogger(__name__)
 class CustomTokenObtainPairView(TokenObtainPairView):
     """POST /api/auth/login/ - sets the auth cookies and returns the user info."""
     serializer_class = CustomTokenObtainPairSerializer
-    throttle_scope = 'login'
+    throttle_classes = [LoginAccountThrottle, LoginIPThrottle]
 
     def post(self, request, *args, **kwargs):
         response = super().post(request, *args, **kwargs)
