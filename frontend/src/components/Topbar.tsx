@@ -82,7 +82,7 @@ export const Topbar: React.FC<{ onOpenMenu?: () => void }> = ({ onOpenMenu }) =>
           aria-label={tx('Toggle theme')}
           className="glass-pill glass-interactive flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 text-neutral-600 dark:text-neutral-300 cursor-pointer"
         >
-          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+          <span key={theme} className="icon-morph inline-flex">{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}</span>
         </button>
 
         {/* Menu button (drawer) below xl */}

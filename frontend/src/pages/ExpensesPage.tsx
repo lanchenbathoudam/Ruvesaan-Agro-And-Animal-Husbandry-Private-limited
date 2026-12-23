@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { motion } from 'motion/react'
 import Skeleton from '../components/Skeleton'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -118,6 +119,32 @@ export const ExpensesPage: React.FC = () => {
   })
 
   // ---------- AI smart entry ----------
+  // Delete waits 5 seconds so it can be undone; leaving the page commits it.
+  const [pending, setPending] = useState<number | null>(null)
+  const pendingRef = useRef<{ id: number; timer: number } | null>(null)
+  const commitDelete = () => {
+    const p = pendingRef.current
+    if (!p) return
+    window.clearTimeout(p.timer)
+    pendingRef.current = null
+    remove.mutate(p.id, { onSettled: () => setPending(cur => (cur === p.id ? null : cur)) })
+  }
+  const commitRef = useRef(commitDelete)
+  useEffect(() => { commitRef.current = commitDelete })
+  useEffect(() => () => commitRef.current(), [])
+  const queueDelete = (id: number) => {
+    commitDelete()
+    setConfirmDelete(null)
+    setPending(id)
+    pendingRef.current = { id, timer: window.setTimeout(() => commitRef.current(), 5000) }
+  }
+  const undoDelete = () => {
+    window.clearTimeout(pendingRef.current?.timer)
+    pendingRef.current = null
+    setPending(null)
+  }
+  const [byAmount, setByAmount] = useState(false)
+
   const [text, setText] = useState('')
   const [drafts, setDrafts] = useState<Draft[]>([])
   const [aiError, setAiError] = useState<string | null>(null)
@@ -340,6 +367,9 @@ export const ExpensesPage: React.FC = () => {
       {/* Table */}
       <div className="glass rounded-3xl p-5">
         <div className="overflow-x-auto">
+          <button type="button" aria-pressed={byAmount} onClick={() => setByAmount(v => !v)} className="glass-pill mb-2 px-3 py-1.5 text-xs font-semibold cursor-pointer">
+            {byAmount ? 'Sorted by amount' : 'Sort by amount'}
+          </button>
           <table className="stack-table w-full text-left text-xs">
             <thead>
               <tr className="border-b border-black/5 dark:border-white/10 text-neutral-400 font-medium">
@@ -368,8 +398,11 @@ export const ExpensesPage: React.FC = () => {
               {!listQuery.isLoading && !listQuery.isError && expenses.length === 0 && (
                 <tr><td colSpan={5} className="py-8 text-center text-neutral-500">No expenses found for these filters.</td></tr>
               )}
-              {expenses.map(e => (
-                <tr key={e.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+              {expenses
+                .filter(e => e.id !== pending)
+                .sort((a, b) => (byAmount ? Number(b.amount) - Number(a.amount) : 0))
+                .map(e => (
+                <motion.tr layout="position" key={e.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
                   <td data-label="Date" className="py-3 font-semibold text-neutral-900 dark:text-white">{e.expense_date}</td>
                   <td data-label="Category" className="py-3">
                     <span className="px-2.5 py-0.5 rounded-full text-micro font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">
@@ -400,7 +433,7 @@ export const ExpensesPage: React.FC = () => {
                       </button>
                     </td>
                   )}
-                </tr>
+                </motion.tr>
               ))}
             </tbody>
           </table>
@@ -473,6 +506,13 @@ export const ExpensesPage: React.FC = () => {
         </form>
       </Modal>
 
+      {pending !== null && (
+        <div role="status" className="page-in fixed bottom-24 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-4 whitespace-nowrap rounded-full bg-neutral-900 px-5 py-3 text-sm text-white shadow-xl">
+          Expense deleted
+          <button type="button" onClick={undoDelete} className="font-bold text-emerald-300 cursor-pointer">Undo</button>
+        </div>
+      )}
+
       <ConfirmDialog
         isOpen={Boolean(confirmDelete)}
         title="Delete Expense"
@@ -480,7 +520,7 @@ export const ExpensesPage: React.FC = () => {
         confirmLabel="Delete"
         destructive
         isPending={remove.isPending}
-        onConfirm={() => confirmDelete && remove.mutate(confirmDelete.id)}
+        onConfirm={() => confirmDelete && queueDelete(confirmDelete.id)}
         onCancel={() => setConfirmDelete(null)}
       />
     </div>

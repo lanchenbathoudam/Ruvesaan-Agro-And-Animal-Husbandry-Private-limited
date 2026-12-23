@@ -1,5 +1,6 @@
 import React from 'react'
 import Modal from './Modal'
+import HoldButton from './HoldButton'
 
 interface ConfirmDialogProps {
   isOpen: boolean
@@ -37,18 +38,15 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           >
             {cancelLabel}
           </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={isPending}
-            className={`px-4 py-2 rounded-xl text-white font-semibold cursor-pointer disabled:opacity-50 ${
-              destructive
-                ? 'bg-rose-600 hover:bg-rose-700'
-                : 'bg-emerald-700 hover:bg-emerald-800'
-            }`}
-          >
-            {isPending ? 'Working…' : confirmLabel}
-          </button>
+          {destructive ? (
+            <HoldButton onConfirm={onConfirm} disabled={isPending} className="px-4 py-2 rounded-xl text-white font-semibold cursor-pointer disabled:opacity-50 bg-rose-600">
+              {isPending ? 'Working…' : confirmLabel}
+            </HoldButton>
+          ) : (
+            <button type="button" onClick={onConfirm} disabled={isPending} className="px-4 py-2 rounded-xl text-white font-semibold cursor-pointer disabled:opacity-50 bg-emerald-700 hover:bg-emerald-800">
+              {isPending ? 'Working…' : confirmLabel}
+            </button>
+          )}
         </div>
       </div>
     </Modal>

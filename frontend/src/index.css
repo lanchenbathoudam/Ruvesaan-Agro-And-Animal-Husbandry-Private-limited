@@ -885,3 +885,21 @@ html:not(.dark) .app-shell :is([class*="text-neutral-"], [class*="text-slate-"],
 html:not(.dark) .app-shell :is(input, textarea)::placeholder { color: #334155; }
 html:not(.dark) .app-shell .recharts-text { fill: #000; }
 
+/* Micro-interactions */
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: scale .15s, translate .2s ease-out, background-color .2s, color .2s; }
+  button:not(:disabled):active { scale: .95; }
+  .lg-track { transition: rotate .25s ease-out; }
+  input[type='checkbox']:checked { animation: toggle-squash .3s ease-out; }
+  .shimmer + *, .page-in { animation: handoff .3s ease-out; }
+  /* Search grows out of its trigger, top right */
+  [aria-label='Search'][role='dialog'] { transform-origin: 85% 0; animation: from-origin .2s ease-out; }
+}
+@keyframes toggle-squash { 40% { scale: 1.3 .75; } 70% { scale: .9 1.1; } }
+@keyframes handoff { from { opacity: 0; } }
+@keyframes from-origin { from { opacity: 0; scale: .7; } }
+.hold-btn { position: relative; overflow: hidden; touch-action: none; user-select: none; }
+.hold-btn::before { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / .3); transform: scaleX(0); transform-origin: left; }
+.hold-btn.is-holding::before { transform: scaleX(1); transition: transform .9s linear; }
+@media (prefers-reduced-motion: no-preference) { .icon-morph { animation: icon-morph .35s ease-out; } }
+@keyframes icon-morph { from { opacity: 0; rotate: -90deg; scale: .4; } }

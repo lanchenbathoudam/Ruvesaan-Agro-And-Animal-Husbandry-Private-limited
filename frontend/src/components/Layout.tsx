@@ -28,6 +28,7 @@ import { useScrollLock } from '../hooks/useScrollLock'
 import OfflineBanner from './OfflineBanner'
 import LiquidGlassDefs from './LiquidGlassDefs'
 import { useGlassPointer } from './useGlassPointer'
+import { useMicroMotion } from './useMicroMotion'
 
 interface NavItem {
   to: string
@@ -46,6 +47,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const mobileMenuOpen = menuPath === location.pathname
   const setMobileMenuOpen = (open: boolean) => setMenuPath(open ? location.pathname : null)
   useGlassPointer()
+  useMicroMotion()
 
   // Lock body scroll while the drawer is open (shared counter, so modals over the drawer are safe)
   useScrollLock(mobileMenuOpen)
