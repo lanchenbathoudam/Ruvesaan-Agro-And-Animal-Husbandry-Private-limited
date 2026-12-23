@@ -1,3 +1,4 @@
+import { useI18n } from '../context/I18nContext'
 import React, { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import Skeleton from '../components/Skeleton'
@@ -38,6 +39,7 @@ interface Draft extends ParsedExpense {
 }
 
 export const ExpensesPage: React.FC = () => {
+  const { tx } = useI18n()
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const canWrite = user?.role === 'ADMIN' || user?.role === 'RECORDER'
@@ -199,7 +201,7 @@ export const ExpensesPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-white">Expenses</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-white">{tx("Expenses")}</h2>
           <p className="subtitle text-sm sm:text-base text-neutral-700 dark:text-neutral-400 mt-0.5">
             Everything spent on running the farm: feed, vet, wages, electricity and more
           </p>
@@ -209,14 +211,14 @@ export const ExpensesPage: React.FC = () => {
             to="/expenses/ai"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:bg-black/5"
           >
-            <BrainCircuit size={16} /> AI Insights
+            <BrainCircuit size={16} /> {tx("AI Insights")}
           </Link>
           {canWrite && (
             <button
               onClick={openNew}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 cursor-pointer"
             >
-              <Plus size={16} /> Add Expense
+              <Plus size={16} /> {tx("Add Expense")}
             </button>
           )}
         </div>
@@ -227,7 +229,7 @@ export const ExpensesPage: React.FC = () => {
         <div className="glass rounded-3xl p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Sparkles size={16} className="text-emerald-500" />
-            <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">Smart Entry</h3>
+            <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">{tx("Smart Entry")}</h3>
           </div>
           <p className="text-xs text-neutral-500 dark:text-neutral-400">
             Type or paste expenses the way you'd say them, one per line. The AI finds the amount, date and category for you to check.
@@ -309,7 +311,7 @@ export const ExpensesPage: React.FC = () => {
       {/* Filters */}
       <div className="glass rounded-3xl p-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
         <div>
-          <label htmlFor="expenses-date-from" className={labelCls}>From</label>
+          <label htmlFor="expenses-date-from" className={labelCls}>{tx("From")}</label>
           <input id="expenses-date-from" type="date" value={filters.date_from ?? ''} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value, date_to: f.date_to && e.target.value > f.date_to ? e.target.value : f.date_to }))} className={inputCls} />
         </div>
         <div>
@@ -317,17 +319,17 @@ export const ExpensesPage: React.FC = () => {
           <input id="expenses-date-to" type="date" value={filters.date_to ?? ''} min={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} className={inputCls} />
         </div>
         <div>
-          <label htmlFor="expenses-category" className={labelCls}>Category</label>
+          <label htmlFor="expenses-category" className={labelCls}>{tx("Category")}</label>
           <select id="expenses-category" value={filters.category ?? ''} onChange={e => setFilters(f => ({ ...f, category: e.target.value }))} className={inputCls}>
-            <option value="">All categories</option>
+            <option value="">{tx("All categories")}</option>
             {EXPENSE_CATEGORIES.map(c => (
               <option key={c.value} value={c.value}>{c.label}</option>
             ))}
           </select>
         </div>
         <div>
-          <label className={labelCls}>Search</label>
-          <input value={filters.search ?? ''} onChange={e => setFilters(f => ({ ...f, search: e.target.value }))} placeholder="Description or vendor" className={inputCls} />
+          <label className={labelCls}>{tx("Search")}</label>
+          <input value={filters.search ?? ''} onChange={e => setFilters(f => ({ ...f, search: e.target.value }))} placeholder={tx("Description or vendor")} className={inputCls} />
         </div>
       </div>
 
@@ -337,12 +339,12 @@ export const ExpensesPage: React.FC = () => {
       {/* Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="glass rounded-3xl p-5 space-y-1">
-          <span className="text-mini font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">Total spent (selected dates)</span>
+          <span className="text-mini font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">{tx("Total spent (selected dates)")}</span>
           <p className="text-3xl font-black text-neutral-900 dark:text-white">{inr(summary?.total, 2)}</p>
           <p className="text-xs text-neutral-500">{summary?.count ?? 0} expenses</p>
         </div>
         <div className="glass rounded-3xl p-5 lg:col-span-2 space-y-2">
-          <span className="text-mini font-bold text-neutral-400 uppercase tracking-wider">Where the money went</span>
+          <span className="text-mini font-bold text-neutral-400 uppercase tracking-wider">{tx("Where the money went")}</span>
           {(summary?.by_category ?? []).length === 0 ? (
             <p className="text-xs text-neutral-500">No expenses in this range.</p>
           ) : (
@@ -368,16 +370,16 @@ export const ExpensesPage: React.FC = () => {
       <div className="glass rounded-3xl p-5">
         <div className="overflow-x-auto">
           <button type="button" aria-pressed={byAmount} onClick={() => setByAmount(v => !v)} className="glass-pill mb-2 px-3 py-1.5 text-xs font-semibold cursor-pointer">
-            {byAmount ? 'Sorted by amount' : 'Sort by amount'}
+            {tx(byAmount ? 'Sorted by amount' : 'Sort by amount')}
           </button>
           <table className="stack-table w-full text-left text-xs">
             <thead>
               <tr className="border-b border-black/5 dark:border-white/10 text-neutral-400 font-medium">
-                <th className="pb-3">Date</th>
-                <th className="pb-3">Category</th>
-                <th className="pb-3">Description</th>
-                <th className="pb-3 text-right">Amount</th>
-                {canWrite && <th className="pb-3 text-right">Actions</th>}
+                <th className="pb-3">{tx("Date")}</th>
+                <th className="pb-3">{tx("Category")}</th>
+                <th className="pb-3">{tx("Description")}</th>
+                <th className="pb-3 text-right">{tx("Amount")}</th>
+                {canWrite && <th className="pb-3 text-right">{tx("Actions")}</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-black/5 dark:divide-white/5">
@@ -388,7 +390,7 @@ export const ExpensesPage: React.FC = () => {
                 <tr>
                   <td colSpan={5} className="py-4">
                     <QueryStateError
-                      title="Could not load expenses"
+                      title={tx("Could not load expenses")}
                       message={extractApiError(listQuery.error, 'Check your connection and try again.')}
                       onRetry={() => listQuery.refetch()}
                     />
@@ -396,7 +398,7 @@ export const ExpensesPage: React.FC = () => {
                 </tr>
               )}
               {!listQuery.isLoading && !listQuery.isError && expenses.length === 0 && (
-                <tr><td colSpan={5} className="py-8 text-center text-neutral-500">No expenses found for these filters.</td></tr>
+                <tr><td colSpan={5} className="py-8 text-center text-neutral-500">{tx("No expenses found for these filters.")}</td></tr>
               )}
               {expenses
                 .filter(e => e.id !== pending)
@@ -421,12 +423,12 @@ export const ExpensesPage: React.FC = () => {
                   <td data-label="Amount" className="py-3 text-right font-black text-rose-600 dark:text-rose-400 text-sm">{inr(e.amount, 2)}</td>
                   {canWrite && (
                     <td data-label="Actions" className="py-3 text-right">
-                      <button onClick={() => openEdit(e)} aria-label="Edit expense" className="p-2 text-neutral-500 hover:text-neutral-900 dark:hover:text-white cursor-pointer">
+                      <button onClick={() => openEdit(e)} aria-label={tx("Edit expense")} className="p-2 text-neutral-500 hover:text-neutral-900 dark:hover:text-white cursor-pointer">
                         <Pencil size={14} />
                       </button>
                       <button
                         onClick={() => setConfirmDelete(e)}
-                        aria-label="Delete expense"
+                        aria-label={tx("Delete expense")}
                         className="p-2 text-neutral-500 hover:text-rose-600 cursor-pointer"
                       >
                         <Trash2 size={14} />
@@ -452,16 +454,16 @@ export const ExpensesPage: React.FC = () => {
           {error && <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300">{error}</div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className={labelCls}>Date</label>
+              <label className={labelCls}>{tx("Date")}</label>
               <input required type="date" value={form.expense_date} onChange={e => setForm(f => ({ ...f, expense_date: e.target.value }))} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Amount (₹)</label>
+              <label className={labelCls}>{tx("Amount (₹)")}</label>
               <input required type="number" inputMode="decimal" step="0.01" min="0.01" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} className={`${inputCls} font-bold text-sm`} />
             </div>
           </div>
           <div>
-            <label className={labelCls}>What was it for?</label>
+            <label className={labelCls}>{tx("What was it for?")}</label>
             <input
               required
               maxLength={255}
@@ -473,11 +475,11 @@ export const ExpensesPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className={labelCls}>Paid to (optional)</label>
+            <label className={labelCls}>{tx("Paid to (optional)")}</label>
             <input maxLength={150} value={form.vendor} onChange={e => setForm(f => ({ ...f, vendor: e.target.value }))} onBlur={suggest} className={inputCls} />
           </div>
           <div>
-            <label className={labelCls}>Category</label>
+            <label className={labelCls}>{tx("Category")}</label>
             <select
               value={form.category}
               onChange={e => {
@@ -498,7 +500,7 @@ export const ExpensesPage: React.FC = () => {
             )}
           </div>
           <div className="flex justify-end gap-2.5 pt-2">
-            <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded-xl glass text-neutral-600 dark:text-neutral-300 hover:bg-black/5 cursor-pointer">Cancel</button>
+            <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded-xl glass text-neutral-600 dark:text-neutral-300 hover:bg-black/5 cursor-pointer">{tx("Cancel")}</button>
             <button type="submit" disabled={save.isPending} className="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-semibold cursor-pointer">
               {save.isPending ? 'Saving…' : 'Save Expense'}
             </button>
@@ -508,8 +510,8 @@ export const ExpensesPage: React.FC = () => {
 
       {pending !== null && (
         <div role="status" className="page-in fixed bottom-24 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-4 whitespace-nowrap rounded-full bg-neutral-900 px-5 py-3 text-sm text-white shadow-xl">
-          Expense deleted
-          <button type="button" onClick={undoDelete} className="font-bold text-emerald-300 cursor-pointer">Undo</button>
+          {tx("Expense deleted")}
+          <button type="button" onClick={undoDelete} className="font-bold text-emerald-300 cursor-pointer">{tx("Undo")}</button>
         </div>
       )}
 

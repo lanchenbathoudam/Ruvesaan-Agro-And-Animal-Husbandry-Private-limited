@@ -1,3 +1,4 @@
+import { useI18n } from '../context/I18nContext'
 import React, { useEffect, useId, useRef } from 'react'
 import { X } from 'lucide-react'
 import { useScrollLock } from '../hooks/useScrollLock'
@@ -34,6 +35,7 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   maxWidth = 'max-w-lg',
 }) => {
+  const { tx } = useI18n()
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
   // Keep the latest onClose without re-running the focus effect on every render.
@@ -109,7 +111,7 @@ export const Modal: React.FC<ModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tx("Close")}
             className="w-11 h-11 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
           >
             <X size={18} />

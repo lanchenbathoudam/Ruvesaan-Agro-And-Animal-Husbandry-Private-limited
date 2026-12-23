@@ -29,9 +29,13 @@ function translate(language: AppLanguage, key: MessageKey, vars?: Vars): string 
 
 const PHRASE_COLUMN = { hi: 0, bn: 1, mni: 2, ta: 3 } as const
 
+// Matching ignores letter case and extra spaces.
+const normalise = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase()
+const LOOKUP = new Map(Object.entries(phrases).map(([k, v]) => [normalise(k), v]))
+
 /** Translate screen text by its English wording; unknown text stays English. */
 function translatePhrase(language: AppLanguage, english: string, vars?: Vars): string {
-  const text = (language === 'en' ? undefined : phrases[english]?.[PHRASE_COLUMN[language]]) || english
+  const text = (language === 'en' ? undefined : (phrases[english] ?? LOOKUP.get(normalise(english)))?.[PHRASE_COLUMN[language]]) || english
   return vars ? text.replace(/\{(\w+)\}/g, (match, name) => String(vars[name] ?? match)) : text
 }
 
