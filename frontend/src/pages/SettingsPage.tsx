@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { RefreshCw, UserCheck, ShieldCheck, Globe } from 'lucide-react'
 import { useFarm } from '../context/FarmContext'
 import { useAuth } from '../context/AuthContext'
-import { useI18n } from '../context/I18nContext'
+import { useI18n, LANGUAGES } from '../context/I18nContext'
 import { getRoleInfo } from '../utils/roles'
 import { apiClient as api } from '../services/api'
 import ChangePasswordCard from '../components/ChangePasswordCard'
@@ -142,27 +142,21 @@ export const SettingsPage: React.FC = () => {
             </p>
           </div>
         </div>
-        <div className="inline-flex rounded-xl glass p-1 shrink-0" role="group" aria-label="Language switcher">
-          <button
-            type="button"
-            aria-pressed={language === 'en'}
-            onClick={() => setLanguage('en')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-              language === 'en' ? 'bg-emerald-700 text-white' : 'text-neutral-700 dark:text-neutral-300'
-            }`}
-          >
-            English
-          </button>
-          <button
-            type="button"
-            aria-pressed={language === 'hi'}
-            onClick={() => setLanguage('hi')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-              language === 'hi' ? 'bg-emerald-700 text-white' : 'text-neutral-700 dark:text-neutral-300'
-            }`}
-          >
-            हिंदी
-          </button>
+        <div className="flex flex-wrap gap-1 rounded-xl glass p-1 shrink-0" role="group" aria-label="Language switcher">
+          {LANGUAGES.map(({ code, label }) => (
+            <button
+              key={code}
+              type="button"
+              lang={code}
+              aria-pressed={language === code}
+              onClick={() => setLanguage(code)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                language === code ? 'bg-emerald-700 text-white' : 'text-neutral-700 dark:text-neutral-300'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 

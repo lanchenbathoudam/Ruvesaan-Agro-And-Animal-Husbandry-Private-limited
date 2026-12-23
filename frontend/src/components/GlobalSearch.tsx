@@ -20,6 +20,7 @@ import {
 import { useFarm } from '../context/FarmContext'
 import { useScrollLock } from '../hooks/useScrollLock'
 import CowIcon from './CowIcon'
+import { useI18n } from '../context/I18nContext'
 
 type IconType = React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>
 
@@ -81,6 +82,7 @@ const isTypingTarget = (el: EventTarget | null) => {
 }
 
 export const GlobalSearch: React.FC = () => {
+  const { tx } = useI18n()
   const navigate = useNavigate()
   const { cows } = useFarm()
   const [open, setOpen] = useState(false)
@@ -194,7 +196,7 @@ export const GlobalSearch: React.FC = () => {
         className="glass-pill glass-interactive flex h-11 w-11 items-center justify-center gap-2 text-neutral-600 dark:text-neutral-300 cursor-pointer sm:h-9 sm:w-auto sm:min-w-9 sm:px-3 lg:w-72 lg:justify-start xl:w-80"
       >
         <Search size={16} />
-        <span className="hidden text-sm font-medium lg:inline">Search</span>
+        <span className="hidden text-sm font-medium lg:inline">{tx('Search')}</span>
         <kbd className="font-tele ml-auto hidden rounded-md bg-black/5 px-1.5 py-0.5 text-[10px] font-bold text-neutral-500 dark:bg-white/10 dark:text-neutral-400 lg:inline">
           {isMac ? '⌘K' : 'Ctrl K'}
         </kbd>

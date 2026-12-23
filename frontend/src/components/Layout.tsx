@@ -177,7 +177,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 className="w-full flex items-center justify-center gap-1.5 text-sm font-medium text-rose-600 dark:text-rose-400 py-2.5 rounded-xl hover:bg-rose-500/10 border border-rose-500/20 transition-colors cursor-pointer"
               >
                 <LogOut size={16} />
-                Sign Out
+                {t('nav.signOut')}
               </button>
             </div>
           </div>
@@ -251,7 +251,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           className="flex flex-col items-center justify-center gap-0.5 py-1 text-mini font-semibold text-neutral-500 dark:text-neutral-400 cursor-pointer"
         >
           <MoreHorizontal size={22} />
-          <span className="nav-label text-center leading-tight">More</span>
+          <span className="nav-label text-center leading-tight">{t('tab.more')}</span>
         </button>
       </nav>
     </div>

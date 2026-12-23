@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useFarm } from '../context/FarmContext'
 import { useAuth } from '../context/AuthContext'
+import { useI18n } from '../context/I18nContext'
 import { extractApiError } from '../services/api'
 import { MilkingSession } from '../types'
 import HerdTotalsCard from '../components/HerdTotalsCard'
@@ -23,6 +24,7 @@ export const MilkEntryPage: React.FC = () => {
   const { user } = useAuth()
   const canWrite = user?.role === 'ADMIN' || user?.role === 'RECORDER'
   const navigate = useNavigate()
+  const { t } = useI18n()
 
   const [date, setDate] = useState(todayLocalISO())
   const [session, setSession] = useState<MilkingSession>(() => {
@@ -124,7 +126,7 @@ export const MilkEntryPage: React.FC = () => {
       }))
 
     if (entries.length === 0) {
-      setErrorMessage('Enter milk yield for at least one active cow before submitting.')
+      setErrorMessage(t('milk.needOne'))
       return
     }
 
@@ -133,7 +135,7 @@ export const MilkEntryPage: React.FC = () => {
     )
     if (invalidEntry) {
       setErrorMessage(
-        `All quantities must be between ${limits.min_session_litres.toFixed(2)} L and ${limits.max_session_litres.toFixed(2)} L.`
+        t('milk.outOfRange', { min: limits.min_session_litres.toFixed(2), max: limits.max_session_litres.toFixed(2) })
       )
       return
     }
@@ -141,16 +143,17 @@ export const MilkEntryPage: React.FC = () => {
     setIsSubmitting(true)
     try {
       await recordMilkingSession(date, session, entries)
-      setSuccessMessage(
-        `Saved ${session.toLowerCase()} session for ${date}: ${liveTotalLitres.toFixed(2)} L (${entries.length} cows recorded${missingCount > 0 ? `, ${missingCount} left missing` : ''}).`
-      )
+      const saved = t(session === 'MORNING' ? 'milk.savedMorning' : 'milk.savedEvening', {
+        date, total: liveTotalLitres.toFixed(2), count: entries.length,
+      })
+      setSuccessMessage(missingCount > 0 ? `${saved} ${t('milk.leftMissing', { count: missingCount })}` : saved)
 
       setTimeout(() => {
         setSuccessMessage(null)
         navigate('/records')
       }, 1500)
     } catch (err) {
-      setErrorMessage(extractApiError(err, 'Failed to submit milking session.'))
+      setErrorMessage(extractApiError(err, t('milk.submitFailed')))
     } finally {
       setIsSubmitting(false)
     }
@@ -170,10 +173,10 @@ export const MilkEntryPage: React.FC = () => {
       {/* Header */}
       <div>
         <h2 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-white">
-          Milking Session Data Capture
+          {t('milk.title')}
         </h2>
         <p className="subtitle text-sm sm:text-base text-neutral-700 dark:text-neutral-400 mt-0.5">
-          Enter the whole-herd morning and evening milk for the day. Per-cow litres are optional.
+          {t('milk.subtitle')}
         </p>
       </div>
 
@@ -194,7 +197,7 @@ export const MilkEntryPage: React.FC = () => {
       {!canWrite && (
         <div className="p-4 rounded-2xl glass border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 flex items-center gap-3">
           <AlertCircle size={18} className="text-amber-500 shrink-0" />
-          <p className="text-xs font-semibold">Read-only viewer role active. Switch to Recorder or Admin to submit milk sessions.</p>
+          <p className="text-xs font-semibold">{t('milk.readOnly')}</p>
         </div>
       )}
 
@@ -204,7 +207,7 @@ export const MilkEntryPage: React.FC = () => {
         <div>
           <label htmlFor="milking-date" className="block text-mini font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
             <Calendar size={13} />
-            Milking Date
+            {t('milk.date')}
           </label>
           <input
             id="milking-date"
@@ -218,7 +221,7 @@ export const MilkEntryPage: React.FC = () => {
         {/* Session Toggle */}
         <div>
           <label className="block text-mini font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5">
-            Milking Session
+            {t('milk.session')}
           </label>
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -231,7 +234,7 @@ export const MilkEntryPage: React.FC = () => {
               }`}
             >
               <Sunrise size={16} />
-              Morning
+              {t('session.morning')}
             </button>
             <button
               type="button"
@@ -243,7 +246,7 @@ export const MilkEntryPage: React.FC = () => {
               }`}
             >
               <Sunset size={16} />
-              Evening
+              {t('session.evening')}
             </button>
           </div>
         </div>
@@ -253,13 +256,13 @@ export const MilkEntryPage: React.FC = () => {
         {/* Live Running Total Badge */}
         <div className="flex flex-col justify-center items-start md:items-end p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
           <span className="text-micro font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-            Session Total / Daily Projected
+            {t('milk.sessionTotal')}
           </span>
           <span className="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-300">
             {liveTotalLitres.toFixed(1)} <span className="text-xs font-semibold">/ {dailyProjectedTotal.toFixed(1)} L</span>
           </span>
           <span className="text-mini text-neutral-500 dark:text-neutral-400">
-            {enteredCount} logged · <span className={missingCount > 0 ? 'text-amber-600 dark:text-amber-400 font-semibold' : ''}>{missingCount} missing</span>
+            {t('milk.logged', { count: enteredCount })} · <span className={missingCount > 0 ? 'text-amber-600 dark:text-amber-400 font-semibold' : ''}>{t('milk.missingCount', { count: missingCount })}</span>
           </span>
         </div>
           </>
@@ -278,10 +281,10 @@ export const MilkEntryPage: React.FC = () => {
       >
         <span>
           <span className="block text-sm font-bold text-neutral-900 dark:text-white">
-            Per-cow breakdown <span className="font-medium text-neutral-500 dark:text-neutral-400">(optional)</span>
+            {t('milk.perCow')} <span className="font-medium text-neutral-500 dark:text-neutral-400">{t('milk.optional')}</span>
           </span>
           <span className="block text-xs text-neutral-600 dark:text-neutral-400">
-            Record litres for each cow only when you want cow-wise history.
+            {t('milk.perCowHint')}
           </span>
         </span>
         {showPerCow ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
@@ -292,10 +295,10 @@ export const MilkEntryPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-black/5 dark:border-white/10">
           <div>
             <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
-              Cows in Active Milking ({activeCows.length})
+              {t('milk.activeCows', { count: activeCows.length })}
             </h3>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Valid range: 0.00 L – {limits.max_session_litres.toFixed(0)} L (warning above {limits.warning_session_litres.toFixed(0)} L).
+              {t('milk.range', { max: limits.max_session_litres.toFixed(0), warn: limits.warning_session_litres.toFixed(0) })}
             </p>
           </div>
           <button
@@ -303,7 +306,7 @@ export const MilkEntryPage: React.FC = () => {
             onClick={handleQuickFillAverage}
             className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <RotateCcw size={13} /> Quick Fill Averages
+            <RotateCcw size={13} /> {t('milk.quickFill')}
           </button>
         </div>
 
@@ -338,15 +341,15 @@ export const MilkEntryPage: React.FC = () => {
                   </div>
                   {isBlank ? (
                     <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                      Missing
+                      {t('milk.missing')}
                     </span>
                   ) : isZero ? (
                     <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-neutral-500/15 text-neutral-600 dark:text-neutral-300">
-                      Zero (0 L)
+                      {t('milk.zero')}
                     </span>
                   ) : (
                     <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                      Logged
+                      {t('milk.done')}
                     </span>
                   )}
                 </div>
@@ -356,7 +359,7 @@ export const MilkEntryPage: React.FC = () => {
                     <input
                       type="text"
                       inputMode="decimal"
-                      placeholder="Missing"
+                      placeholder={t('milk.missing')}
                       value={val}
                       onChange={e => handleInputChange(cow.id, e.target.value)}
                       className="w-full min-h-12 text-right pr-8 pl-3 py-2 rounded-xl glass font-bold text-base text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
@@ -367,8 +370,8 @@ export const MilkEntryPage: React.FC = () => {
                   </div>
                   <button
                     type="button"
-                    title="Record explicit 0.00 L yield"
-                    aria-label="Record explicit 0.00 litre yield"
+                    title={t('milk.zeroTitle')}
+                    aria-label={t('milk.zeroLabel')}
                     onClick={() => handleInputChange(cow.id, '0')}
                     className="min-h-12 min-w-12 px-2.5 py-2 rounded-xl glass hover:bg-neutral-500/15 text-mini font-bold text-neutral-600 dark:text-neutral-300 cursor-pointer shrink-0"
                   >
@@ -378,12 +381,12 @@ export const MilkEntryPage: React.FC = () => {
 
                 {isOverMax && (
                   <span className="text-micro text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-1">
-                    <AlertCircle size={11} /> Exceeds max limit ({limits.max_session_litres} L)
+                    <AlertCircle size={11} /> {t('milk.overMax', { max: limits.max_session_litres })}
                   </span>
                 )}
                 {isHighWarning && (
                   <span className="text-micro text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
-                    <AlertCircle size={11} /> Above high-yield threshold ({limits.warning_session_litres} L)
+                    <AlertCircle size={11} /> {t('milk.highWarning', { warn: limits.warning_session_litres })}
                   </span>
                 )}
               </div>
@@ -394,10 +397,10 @@ export const MilkEntryPage: React.FC = () => {
         {/* Resting Cows Notice */}
         <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 text-xs text-neutral-500 dark:text-neutral-400 flex items-center justify-between">
           <span>
-            {cows.filter(c => c.status !== 'ACTIVE').length} cows currently dry, sick, or inactive (excluded from milking session).
+            {t('milk.resting', { count: cows.filter(c => c.status !== 'ACTIVE').length })}
           </span>
           <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-            Atomic Transaction Protection
+            {t('milk.atomic')}
           </span>
         </div>
 
@@ -408,7 +411,7 @@ export const MilkEntryPage: React.FC = () => {
             onClick={() => navigate('/dashboard')}
             className="px-5 py-2.5 rounded-2xl glass text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-black/5 cursor-pointer"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="submit"
@@ -418,8 +421,8 @@ export const MilkEntryPage: React.FC = () => {
             <Sparkles size={15} />
             <span>
               {isSubmitting
-                ? 'Saving Session...'
-                : `Submit ${session.toLowerCase()} Session (${liveTotalLitres.toFixed(1)} L)`}
+                ? t('milk.saving')
+                : t(session === 'MORNING' ? 'milk.submitMorning' : 'milk.submitEvening', { total: liveTotalLitres.toFixed(1) })}
             </span>
           </button>
         </div>

@@ -4,6 +4,7 @@ import { Sunrise, Sunset, Scale, CheckCircle2, AlertCircle } from 'lucide-react'
 import { productionApi } from '../services/dairyApi'
 import { extractApiError } from '../services/api'
 import { useFarm } from '../context/FarmContext'
+import { useI18n, type MessageKey } from '../context/I18nContext'
 import { MilkingSession } from '../types'
 
 interface Props {
@@ -15,9 +16,9 @@ interface Props {
   session?: MilkingSession
 }
 
-const SESSIONS: { key: MilkingSession; label: string; icon: typeof Sunrise }[] = [
-  { key: 'MORNING', label: 'Morning total', icon: Sunrise },
-  { key: 'EVENING', label: 'Evening total', icon: Sunset },
+const SESSIONS: { key: MilkingSession; label: MessageKey; icon: typeof Sunrise }[] = [
+  { key: 'MORNING', label: 'herd.morningTotal', icon: Sunrise },
+  { key: 'EVENING', label: 'herd.eveningTotal', icon: Sunset },
 ]
 
 const NUMBER = /^\d{0,6}(\.\d{0,2})?$/
@@ -25,9 +26,10 @@ const NUMBER = /^\d{0,6}(\.\d{0,2})?$/
 export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved, session }) => {
   const queryClient = useQueryClient()
   const { sessionTotals } = useFarm()
+  const { t } = useI18n()
   const data = {
-    MORNING: sessionTotals.find(t => t.date === date && t.session === 'MORNING')?.litres ?? null,
-    EVENING: sessionTotals.find(t => t.date === date && t.session === 'EVENING')?.litres ?? null,
+    MORNING: sessionTotals.find(s => s.date === date && s.session === 'MORNING')?.litres ?? null,
+    EVENING: sessionTotals.find(s => s.date === date && s.session === 'EVENING')?.litres ?? null,
   }
   const dataKey = `${date}|${data.MORNING}|${data.EVENING}`
 
@@ -68,11 +70,11 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved, s
       setMessage({
         kind: 'ok',
         text: vars.value === ''
-          ? `${vars.session === 'MORNING' ? 'Morning' : 'Evening'} total cleared.`
-          : `${vars.session === 'MORNING' ? 'Morning' : 'Evening'} total saved: ${parseFloat(vars.value).toFixed(2)} L.`,
+          ? t(vars.session === 'MORNING' ? 'herd.clearedMorning' : 'herd.clearedEvening')
+          : t(vars.session === 'MORNING' ? 'herd.savedMorning' : 'herd.savedEvening', { total: parseFloat(vars.value).toFixed(2) }),
       })
     },
-    onError: err => setMessage({ kind: 'error', text: extractApiError(err, 'Could not save the total.') }),
+    onError: err => setMessage({ kind: 'error', text: extractApiError(err, t('herd.saveFailed')) }),
   })
 
   const dayTotal = (['MORNING', 'EVENING'] as const).reduce((sum, k) => {
@@ -86,11 +88,10 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved, s
         <div className="icon-chip icon-chip-sky shrink-0"><Scale /></div>
         <div>
           <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
-            Whole-herd milk total
+            {t('herd.title')}
           </h3>
           <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">
-            Enter the total litres for the whole herd for each session on {date}. This is all you need
-            each day. Pick another date above to add or correct an earlier day.
+            {t('herd.hint', { date })}
           </p>
         </div>
       </div>
@@ -106,7 +107,7 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved, s
           return (
             <div key={key} className="rounded-2xl p-3.5 space-y-2 bg-white/40 dark:bg-white/5 border border-white/60 dark:border-white/10">
               <label htmlFor={`herd-total-${key}`} className="flex items-center gap-2 text-xs font-bold text-neutral-800 dark:text-neutral-200">
-                <Icon size={15} className="text-emerald-500" /> {label}
+                <Icon size={15} className="text-emerald-500" /> {t(label)}
               </label>
               <div className="flex items-center gap-2">
                 <div className="relative flex-1">
@@ -114,7 +115,7 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved, s
                     id={`herd-total-${key}`}
                     type="text"
                     inputMode="decimal"
-                    placeholder="Not recorded"
+                    placeholder={t('herd.notRecorded')}
                     disabled={!canWrite}
                     value={raw}
                     onChange={e => NUMBER.test(e.target.value) && setInput(key, e.target.value)}
@@ -128,16 +129,16 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved, s
                   onClick={() => save.mutate({ session: key, value: raw })}
                   className="min-h-12 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
                 >
-                  Save
+                  {t('common.save')}
                 </button>
               </div>
               <p className="text-mini text-neutral-500 dark:text-neutral-400">
                 {perCow > 0
-                  ? <>Per-cow entries (optional): <span className="font-semibold">{perCow.toFixed(2)} L</span>
+                  ? <>{t('herd.perCowEntries')} <span className="font-semibold">{perCow.toFixed(2)} L</span>
                       {diff !== null && Math.abs(diff) >= 0.005 && (
-                        <span className="font-semibold"> · {diff > 0 ? '+' : '−'}{Math.abs(diff).toFixed(2)} L vs total</span>
+                        <span className="font-semibold"> · {t('herd.vsTotal', { diff: `${diff > 0 ? '+' : '−'}${Math.abs(diff).toFixed(2)}` })}</span>
                       )}</>
-                  : saved !== null ? 'Counted in dashboard and reports.' : 'Not recorded for this session.'}
+                  : saved !== null ? t('herd.counted') : t('herd.noneForSession')}
               </p>
             </div>
           )
@@ -145,7 +146,7 @@ export const HerdTotalsCard: React.FC<Props> = ({ date, canWrite, perCowSaved, s
       </div>
 
       <div className="flex items-center justify-between text-xs">
-        <span className="font-semibold text-neutral-600 dark:text-neutral-300">Day total (morning + evening)</span>
+        <span className="font-semibold text-neutral-600 dark:text-neutral-300">{t('herd.dayTotal')}</span>
         <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">{dayTotal.toFixed(2)} L</span>
       </div>
 

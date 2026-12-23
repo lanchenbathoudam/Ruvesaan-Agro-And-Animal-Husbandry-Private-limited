@@ -22,6 +22,7 @@ import { extractApiError } from '../services/api'
 import { expectedIncomeApi, expenseApi } from '../services/businessApi'
 import { inr, todayISO } from '../utils/format'
 import type { BudgetStatus, SpendDirection } from '../types/farmBusiness'
+import { useI18n } from '../context/I18nContext'
 
 const tooltipStyle = {
   backgroundColor: 'rgba(20, 20, 20, 0.88)',
@@ -58,6 +59,7 @@ interface Props {
 
 export const ExpectedIncomeCard: React.FC<Props> = ({ compact = false, canEdit = false }) => {
   const chart = useChartAxis()
+  const { tx } = useI18n()
   const queryClient = useQueryClient()
   const query = useQuery({
     queryKey: ['expense-budget', 12],
@@ -75,7 +77,7 @@ export const ExpectedIncomeCard: React.FC<Props> = ({ compact = false, canEdit =
       queryClient.invalidateQueries({ queryKey: ['expense-budget'] })
       setOpen(false)
     },
-    onError: err => setError(extractApiError(err, 'Could not save the expected income.')),
+    onError: err => setError(extractApiError(err, tx('Could not save the expected income.'))),
   })
 
   const data = query.data
@@ -104,7 +106,7 @@ export const ExpectedIncomeCard: React.FC<Props> = ({ compact = false, canEdit =
     if (compact) return null // e.g. accounts that cannot see expenses simply do not get the card
     return (
       <div className="glass rounded-3xl p-5 text-sm text-rose-700 dark:text-rose-300">
-        {extractApiError(query.error, 'Could not load expected income and the spending forecast.')}
+        {extractApiError(query.error, tx('Could not load expected income and the spending forecast.'))}
       </div>
     )
   }
@@ -133,10 +135,10 @@ export const ExpectedIncomeCard: React.FC<Props> = ({ compact = false, canEdit =
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-            <Target size={16} className="text-emerald-500" /> Expected income vs. spending
+            <Target size={16} className="text-emerald-500" /> {tx('Expected income vs. spending')}
           </h3>
           <p className="text-xs text-neutral-500 mt-0.5">
-            {m.label} · day {m.days_elapsed} of {m.days_in_month}
+            {tx('{month} · day {day} of {total}', { month: m.label, day: m.days_elapsed, total: m.days_in_month })}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -146,12 +148,12 @@ export const ExpectedIncomeCard: React.FC<Props> = ({ compact = false, canEdit =
               onClick={openEditor}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:border-emerald-500/40 transition-all press"
             >
-              <Pencil size={13} /> {income === null ? 'Set expected income' : 'Edit expected income'}
+              <Pencil size={13} /> {income === null ? tx('Set expected income') : tx('Edit expected income')}
             </button>
           )}
           {compact && (
             <Link to="/expenses" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
-              Expenses <ArrowUpRight size={13} />
+              {tx('Expenses')} <ArrowUpRight size={13} />
             </Link>
           )}
         </div>
@@ -161,35 +163,35 @@ export const ExpectedIncomeCard: React.FC<Props> = ({ compact = false, canEdit =
       {income === null ? (
         <div className="rounded-2xl border border-dashed border-neutral-400/50 p-4 text-sm text-neutral-600 dark:text-neutral-300">
           Set how much income you expect this month to see how much of it your expenses have used.
-          {!canEdit && <span className="block text-xs text-neutral-500 mt-1">Ask an admin or recorder to set it.</span>}
-          <p className="text-xs text-neutral-500 mt-2">Spent so far this month: <b>{inr(spent, 2)}</b></p>
+          {!canEdit && <span className="block text-xs text-neutral-500 mt-1">{tx('Ask an admin or recorder to set it.')}</span>}
+          <p className="text-xs text-neutral-500 mt-2">{tx('Spent so far this month:')} <b>{inr(spent, 2)}</b></p>
         </div>
       ) : (
         <div className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <span className="text-mini font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Expected income</span>
+              <span className="text-mini font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">{tx('Expected income')}</span>
               <p className="text-2xl font-black text-neutral-900 dark:text-white">{inr(income)}</p>
-              {m.expected_inherited && <p className="text-xs text-neutral-500">Carried over from an earlier month</p>}
+              {m.expected_inherited && <p className="text-xs text-neutral-500">{tx('Carried over from an earlier month')}</p>}
             </div>
             <div>
-              <span className="text-mini font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">Spent so far</span>
+              <span className="text-mini font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">{tx('Spent so far')}</span>
               <p className="text-2xl font-black text-neutral-900 dark:text-white">{inr(spent)}</p>
-              <p className="text-xs text-neutral-500">{m.pct_used?.toFixed(0)}% of expected income</p>
+              <p className="text-xs text-neutral-500">{tx('{pct}% of expected income', { pct: m.pct_used?.toFixed(0) ?? '' })}</p>
             </div>
             <div>
               <span className={`text-mini font-bold uppercase tracking-wider ${style.text}`}>
-                {remaining !== null && remaining < 0 ? 'Over by' : 'Left to spend'}
+                {remaining !== null && remaining < 0 ? tx('Over by') : tx('Left to spend')}
               </span>
               <p className="text-2xl font-black text-neutral-900 dark:text-white">{inr(Math.abs(remaining ?? 0))}</p>
-              {m.daily_allowance_left && <p className="text-xs text-neutral-500">about {inr(m.daily_allowance_left)} a day for the rest of the month</p>}
+              {m.daily_allowance_left && <p className="text-xs text-neutral-500">{tx('about {amount} a day for the rest of the month', { amount: inr(m.daily_allowance_left) })}</p>}
             </div>
           </div>
 
           <div>
             <div
               role="progressbar"
-              aria-label="Share of expected income spent"
+              aria-label={tx('Share of expected income spent')}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(m.pct_used ?? 0)}
@@ -198,11 +200,11 @@ export const ExpectedIncomeCard: React.FC<Props> = ({ compact = false, canEdit =
               <div className={`h-full rounded-full ${style.bar} transition-all`} style={{ width: `${barPct}%` }} />
             </div>
             <div className="flex flex-wrap justify-between gap-x-4 text-xs mt-1.5">
-              <span className={`font-semibold ${style.text}`}>{style.label}</span>
+              <span className={`font-semibold ${style.text}`}>{tx(style.label)}</span>
               {m.projected_month_end && (
                 <span className="text-neutral-500">
-                  Projected month-end: <b className="text-neutral-800 dark:text-neutral-200">{inr(m.projected_month_end)}</b>
-                  {projectedPct !== null && ` (${projectedPct.toFixed(0)}% of expected income)`}
+                  {tx('Projected month-end:')} <b className="text-neutral-800 dark:text-neutral-200">{inr(m.projected_month_end)}</b>
+                  {projectedPct !== null && ` ${tx('({pct}% of expected income)', { pct: projectedPct.toFixed(0) })}`}
                 </span>
               )}
             </div>
@@ -214,17 +216,17 @@ export const ExpectedIncomeCard: React.FC<Props> = ({ compact = false, canEdit =
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span className={`inline-flex items-center gap-1.5 text-sm font-bold ${dir.cls}`}>
-            <DirIcon size={16} /> {dir.text}
+            <DirIcon size={16} /> {tx(dir.text)}
           </span>
           <span className="inline-flex items-center gap-1.5 text-mini text-neutral-500">
-            <BrainCircuit size={13} /> {data.model.trained ? `ML forecast · ${data.model.label}` : 'ML forecast'}
+            <BrainCircuit size={13} /> {data.model.trained ? `${tx('ML forecast')} · ${data.model.label}` : tx('ML forecast')}
           </span>
         </div>
 
         {!data.model.trained ? (
           <p className="text-xs text-neutral-500 rounded-2xl bg-black/5 dark:bg-white/5 p-3">{data.model.note}</p>
         ) : (
-          <div role="img" aria-label="Monthly spending, expected income and machine-learning forecast" style={{ height: chartHeight }}>
+          <div role="img" aria-label={tx('Monthly spending, expected income and machine-learning forecast')} style={{ height: chartHeight }}>
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={chartData} margin={chart.margin}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid, rgba(128,128,128,0.2))" vertical={false} />
@@ -239,17 +241,17 @@ export const ExpectedIncomeCard: React.FC<Props> = ({ compact = false, canEdit =
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: chart.narrow ? 11 : 12, paddingTop: 4 }} />
-                <Area dataKey="band" name="Forecast range" stroke="none" fill="var(--chart-b)" fillOpacity={0.18} connectNulls={false} isAnimationActive={false} legendType="none" />
-                <Bar dataKey="Spent" radius={[4, 4, 0, 0]} maxBarSize={36}>
+                <Area dataKey="band" name={tx('Forecast range')} stroke="none" fill="var(--chart-b)" fillOpacity={0.18} connectNulls={false} isAnimationActive={false} legendType="none" />
+                <Bar dataKey="Spent" name={tx('Spent')} radius={[4, 4, 0, 0]} maxBarSize={36}>
                   {chartData.map(d => (
                     <Cell key={d.fullLabel} fill="var(--chart-a)" fillOpacity={d.kind === 'current' ? 0.45 : 0.85} />
                   ))}
                 </Bar>
-                <Line dataKey="Model fit" stroke="var(--chart-b)" strokeWidth={2} dot={false} connectNulls />
+                <Line dataKey="Model fit" name={tx('Model fit')} stroke="var(--chart-b)" strokeWidth={2} dot={false} connectNulls />
                 {hasForecast && (
-                  <Line dataKey="Forecast" stroke="var(--chart-b)" strokeWidth={2.5} strokeDasharray="6 4" dot={{ r: 3 }} connectNulls />
+                  <Line dataKey="Forecast" name={tx('Forecast')} stroke="var(--chart-b)" strokeWidth={2.5} strokeDasharray="6 4" dot={{ r: 3 }} connectNulls />
                 )}
-                <Line dataKey="Expected income" type="stepAfter" stroke="#10b981" strokeWidth={2} dot={false} connectNulls />
+                <Line dataKey="Expected income" name={tx('Expected income')} type="stepAfter" stroke="#10b981" strokeWidth={2} dot={false} connectNulls />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
@@ -266,7 +268,7 @@ export const ExpectedIncomeCard: React.FC<Props> = ({ compact = false, canEdit =
       </div>
 
       {/* Edit expected income */}
-      <Modal isOpen={open} onClose={() => setOpen(false)} title="Expected income">
+      <Modal isOpen={open} onClose={() => setOpen(false)} title={tx('Expected income')}>
         <form
           className="space-y-4 text-sm"
           onSubmit={e => {
@@ -276,23 +278,23 @@ export const ExpectedIncomeCard: React.FC<Props> = ({ compact = false, canEdit =
           }}
         >
           <div>
-            <label htmlFor="ei-month" className={labelCls}>Month</label>
+            <label htmlFor="ei-month" className={labelCls}>{tx('Month')}</label>
             <input id="ei-month" type="month" required value={form.month} onChange={e => setForm(f => ({ ...f, month: e.target.value }))} className={inputCls} />
           </div>
           <div>
-            <label htmlFor="ei-amount" className={labelCls}>Expected income (₹)</label>
+            <label htmlFor="ei-amount" className={labelCls}>{tx('Expected income (₹)')}</label>
             <input id="ei-amount" type="number" inputMode="decimal" min="0.01" step="0.01" required value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} className={inputCls} placeholder="e.g. 85000" />
-            <p className="text-xs text-neutral-500 mt-1">Applies to this month and every later month until you change it.</p>
+            <p className="text-xs text-neutral-500 mt-1">{tx('Applies to this month and every later month until you change it.')}</p>
           </div>
           <div>
-            <label htmlFor="ei-note" className={labelCls}>Note (optional)</label>
+            <label htmlFor="ei-note" className={labelCls}>{tx('Note (optional)')}</label>
             <input id="ei-note" maxLength={255} value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} className={inputCls} />
           </div>
           {error && <p role="alert" className="text-rose-600 dark:text-rose-400 text-xs">{error}</p>}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded-xl glass font-semibold text-neutral-700 dark:text-neutral-200 press">Cancel</button>
+            <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded-xl glass font-semibold text-neutral-700 dark:text-neutral-200 press">{tx('Cancel')}</button>
             <button type="submit" disabled={save.isPending} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold press">
-              {save.isPending ? 'Saving…' : 'Save'}
+              {save.isPending ? tx('Saving…') : tx('Save')}
             </button>
           </div>
         </form>

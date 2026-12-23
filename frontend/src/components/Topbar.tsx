@@ -4,6 +4,7 @@ import { Sun, Moon, ChevronRight, Sunrise, Sunset, Menu } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { useAuth } from '../context/AuthContext'
 import GlobalSearch from './GlobalSearch'
+import { useI18n } from '../context/I18nContext'
 
 const PAGE_TITLES: Record<string, string> = {
   '': 'Farm Overview',
@@ -33,7 +34,8 @@ export const Topbar: React.FC<{ onOpenMenu?: () => void }> = ({ onOpenMenu }) =>
   }, [])
 
   const segment = location.pathname.replace(/^\//, '').split('/')[0]
-  const title = PAGE_TITLES[segment] || 'Operations'
+  const { tx } = useI18n()
+  const title = tx(PAGE_TITLES[segment] || 'Operations')
 
   const currentHour = now.getHours()
   const isMorning = currentHour < 14
@@ -57,7 +59,7 @@ export const Topbar: React.FC<{ onOpenMenu?: () => void }> = ({ onOpenMenu }) =>
         <span className="glass-pill font-tele hidden sm:inline-flex items-center gap-2 text-sm font-semibold px-3 py-1 text-emerald-700 dark:text-emerald-300 border-emerald-500/25">
           <span className="live-dot" />
           {isMorning ? <Sunrise size={14} className="text-emerald-500" /> : <Sunset size={14} className="text-emerald-500" />}
-          <span>{isMorning ? 'Morning Active' : 'Evening Active'}</span>
+          <span>{isMorning ? tx('Morning Active') : tx('Evening Active')}</span>
         </span>
 
         {/* Date/Time Pill */}
@@ -70,14 +72,14 @@ export const Topbar: React.FC<{ onOpenMenu?: () => void }> = ({ onOpenMenu }) =>
         {/* User Role Badge */}
         {user && (
           <span className="glass-pill font-tele hidden sm:inline text-xs font-bold uppercase tracking-wider px-2.5 py-1 text-emerald-800 dark:text-emerald-200 bg-emerald-500/10 border-emerald-500/30">
-            {user.role}
+            {tx(user.role)}
           </span>
         )}
 
         {/* Theme Toggle Button */}
         <button
           onClick={toggleTheme}
-          aria-label="Toggle theme"
+          aria-label={tx('Toggle theme')}
           className="glass-pill glass-interactive flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 text-neutral-600 dark:text-neutral-300 cursor-pointer"
         >
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
@@ -87,7 +89,7 @@ export const Topbar: React.FC<{ onOpenMenu?: () => void }> = ({ onOpenMenu }) =>
         {onOpenMenu && (
           <button
             onClick={onOpenMenu}
-            aria-label="Open menu"
+            aria-label={tx('Open menu')}
             className="xl:hidden glass-pill glass-interactive flex items-center justify-center w-11 h-11 text-neutral-700 dark:text-neutral-200 cursor-pointer"
           >
             <Menu size={18} />

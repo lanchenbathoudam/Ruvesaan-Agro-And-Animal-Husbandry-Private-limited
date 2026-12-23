@@ -23,9 +23,11 @@ import ExpectedIncomeCard from '../components/ExpectedIncomeCard'
 import { useAuth } from '../context/AuthContext'
 import StickyActionBar from '../components/StickyActionBar'
 import { ScrollReveal } from '../landing/components/text'
+import { useI18n } from '../context/I18nContext'
 
 export const Dashboard: React.FC = () => {
   const chart = useChartAxis()
+  const { tx } = useI18n()
   const actionsRef = useRef<HTMLDivElement>(null)
   const { cows, records, sessionTotals, getSessionLitres, supply, payments, rate } = useFarm()
   const { user } = useAuth()
@@ -90,7 +92,7 @@ export const Dashboard: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-white">
-            Farm Operations Control
+            {tx('Farm Operations Control')}
           </h2>
         </div>
         <div ref={actionsRef} className="flex items-center gap-2.5">
@@ -99,14 +101,14 @@ export const Dashboard: React.FC = () => {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 transition-all hover:-translate-y-0.5 press"
           >
             <Sparkles size={15} />
-            <span>Record Milking Session</span>
+            <span>{tx('Record Milking Session')}</span>
           </Link>
           <Link
             to="/supply"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass text-neutral-700 dark:text-neutral-200 text-xs font-semibold hover:border-emerald-500/40 transition-all press"
           >
             <Truck size={15} />
-            <span>Record Supply</span>
+            <span>{tx('Record Supply')}</span>
           </Link>
         </div>
       </div>
@@ -116,16 +118,16 @@ export const Dashboard: React.FC = () => {
         <StatCard
           icon={Milk}
           chip="icon-chip-emerald"
-          label="Today's Yield"
+          label={tx("Today's Yield")}
           value={`${todayTotalLitres.toFixed(1)} L`}
-          subValue="Total"
+          subValue={tx('Total')}
           accent="text-emerald-500"
           seed={0}
         />
         <StatCard
           icon={Sunrise}
           chip="icon-chip-amber"
-          label="Morning Session"
+          label={tx('Morning Session')}
           value={`${todayMorningLitres.toFixed(1)} L`}
           subValue={`${((todayMorningLitres / (todayTotalLitres || 1)) * 100).toFixed(0)}%`}
           accent="text-amber-500"
@@ -134,7 +136,7 @@ export const Dashboard: React.FC = () => {
         <StatCard
           icon={Sunset}
           chip="icon-chip-sky"
-          label="Evening Session"
+          label={tx('Evening Session')}
           value={`${todayEveningLitres.toFixed(1)} L`}
           subValue={`${((todayEveningLitres / (todayTotalLitres || 1)) * 100).toFixed(0)}%`}
           accent="text-sky-500"
@@ -143,16 +145,16 @@ export const Dashboard: React.FC = () => {
         <StatCard
           icon={TrendingUp}
           chip="icon-chip-blue"
-          label="Active Milking"
+          label={tx('Active Milking')}
           value={`${activeCows.length} / ${cows.length}`}
-          subValue="Cows"
+          subValue={tx('Cows')}
           accent="text-blue-500"
           seed={3}
         />
         <StatCard
           icon={Truck}
           chip="icon-chip-violet"
-          label="Dispatched Supply"
+          label={tx('Dispatched Supply')}
           value={`${totalSuppliedLitres.toFixed(0)} L`}
           subValue={`₹${rate.rate_per_litre}/L`}
           accent="text-violet-500"
@@ -161,9 +163,9 @@ export const Dashboard: React.FC = () => {
         <StatCard
           icon={IndianRupee}
           chip="icon-chip-rose"
-          label="Balance Due"
+          label={tx('Balance Due')}
           value={`₹${outstandingBalance.toLocaleString('en-IN')}`}
-          subValue="Co-op"
+          subValue={tx('Co-op')}
           accent="text-rose-500"
           seed={1}
         />
@@ -182,17 +184,17 @@ export const Dashboard: React.FC = () => {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
-                7-Day Production Curve (Litres)
+                {tx('7-Day Production Curve (Litres)')}
               </h3>
             </div>
             <div className="flex items-center gap-3 text-xs font-semibold">
               <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
-                Morning
+                {tx('Morning')}
               </span>
               <span className="flex items-center gap-1.5 text-sky-600 dark:text-sky-400">
                 <span className="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block" />
-                Evening
+                {tx('Evening')}
               </span>
             </div>
           </div>
@@ -222,14 +224,14 @@ export const Dashboard: React.FC = () => {
                     fontSize: '12px',
                   }}
                 />
-                <Area type="monotone" dataKey="Morning" stroke="var(--chart-a)" strokeWidth={2.5} fillOpacity={1} fill="url(#morningGrad)" />
-                <Area type="monotone" dataKey="Evening" stroke="var(--chart-b)" strokeWidth={2.5} fillOpacity={1} fill="url(#eveningGrad)" />
+                <Area type="monotone" dataKey="Morning" name={tx('Morning')} stroke="var(--chart-a)" strokeWidth={2.5} fillOpacity={1} fill="url(#morningGrad)" />
+                <Area type="monotone" dataKey="Evening" name={tx('Evening')} stroke="var(--chart-b)" strokeWidth={2.5} fillOpacity={1} fill="url(#eveningGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
 
           <div className="flex items-center justify-between pt-3 border-t border-black/5 dark:border-white/10 text-xs text-neutral-500 dark:text-neutral-400">
-            <span>Average Daily Yield: ~{(todayTotalLitres || 150).toFixed(1)} L</span>
+            <span>{tx('Average Daily Yield: ~{litres} L', { litres: (todayTotalLitres || 150).toFixed(1) })}</span>
             <Link to="/analytics" className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline inline-flex items-center gap-1">
               Deep-Dive Analytics <ArrowRight size={12} />
             </Link>
@@ -242,7 +244,7 @@ export const Dashboard: React.FC = () => {
           <div className="glass lg-track rounded-3xl p-5 relative overflow-hidden">
             <div className="flex items-center justify-between mb-3">
               <span className="text-mini font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                Top Performer Today
+                {tx('Top Performer Today')}
               </span>
               <Award className="text-amber-500" size={18} />
             </div>
@@ -263,12 +265,12 @@ export const Dashboard: React.FC = () => {
                     <span className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">
                       {topCow.total.toFixed(1)} L
                     </span>
-                    <span className="text-mini text-neutral-400">combined day yield</span>
+                    <span className="text-mini text-neutral-400">{tx('combined day yield')}</span>
                   </div>
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-neutral-400">No session logged yet today.</p>
+              <p className="text-xs text-neutral-400">{tx('No session logged yet today.')}</p>
             )}
           </div>
 
@@ -276,23 +278,23 @@ export const Dashboard: React.FC = () => {
           <IntelPanel
             icon={CloudSun}
             chip="icon-chip-sky"
-            title="Farm Environment & Pasture"
-            badge="Ideal Conditions"
+            title={tx('Farm Environment & Pasture')}
+            badge={tx('Ideal Conditions')}
             badgeTone="bg-sky-500/10 text-sky-600 dark:text-sky-300 border-sky-500/20"
             isWeather={true}
           >
             <div className="text-xs text-neutral-700 dark:text-neutral-300 space-y-1.5">
               <div className="flex justify-between">
-                <span>Temperature:</span>
-                <span className="font-semibold text-neutral-900 dark:text-white">24°C · Light Breeze</span>
+                <span>{tx('Temperature:')}</span>
+                <span className="font-semibold text-neutral-900 dark:text-white">{tx('24°C · Light Breeze')}</span>
               </div>
               <div className="flex justify-between">
-                <span>Grazing Pasture:</span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">Green Clover / Sudan Grass</span>
+                <span>{tx('Grazing Pasture:')}</span>
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">{tx('Green Clover / Sudan Grass')}</span>
               </div>
               <div className="flex justify-between">
-                <span>Clean Water Troughs:</span>
-                <span className="font-semibold text-neutral-900 dark:text-white">Verified 06:00 AM</span>
+                <span>{tx('Clean Water Troughs:')}</span>
+                <span className="font-semibold text-neutral-900 dark:text-white">{tx('Verified 06:00 AM')}</span>
               </div>
             </div>
           </IntelPanel>
@@ -308,40 +310,40 @@ export const Dashboard: React.FC = () => {
         <div className="glass lg-track rounded-3xl p-5 flex flex-col justify-between">
           <div>
             <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider mb-2">
-              Herd Status Distribution
+              {tx('Herd Status Distribution')}
             </h3>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-4">
-              Current operational status across all 15 registered cows
+              {tx('Current operational status across all {count} registered cows', { count: cows.length })}
             </p>
 
             <div className="space-y-2.5">
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-black/5 dark:bg-white/5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                   <ShieldCheck size={16} />
-                  <span>Active Milking</span>
+                  <span>{tx('Active Milking')}</span>
                 </div>
                 <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                  {activeCows.length} Cows
+                  {tx('{count} Cows', { count: activeCows.length })}
                 </span>
               </div>
 
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-black/5 dark:bg-white/5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
                   <AlertTriangle size={16} />
-                  <span>Dry Period (Pre-calving)</span>
+                  <span>{tx('Dry Period (Pre-calving)')}</span>
                 </div>
                 <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                  {dryCows.length} Cow
+                  {tx('{count} Cow', { count: dryCows.length })}
                 </span>
               </div>
 
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-black/5 dark:bg-white/5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-rose-700 dark:text-rose-300">
                   <AlertTriangle size={16} />
-                  <span>Sick / Vet Quarantine</span>
+                  <span>{tx('Sick / Vet Quarantine')}</span>
                 </div>
                 <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300">
-                  {sickCows.length} Cow
+                  {tx('{count} Cow', { count: sickCows.length })}
                 </span>
               </div>
             </div>
@@ -360,14 +362,14 @@ export const Dashboard: React.FC = () => {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
-                Latest Milking Session Records
+                {tx('Latest Milking Session Records')}
               </h3>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Individual yield breakdown for {latestDate}
+                {tx('Individual yield breakdown for {date}', { date: latestDate })}
               </p>
             </div>
             <Link to="/records" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
-              View All Records →
+              {tx('View All Records →')}
             </Link>
           </div>
 
@@ -375,12 +377,12 @@ export const Dashboard: React.FC = () => {
             <table className="stack-table w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-black/5 dark:border-white/10 text-neutral-400 font-medium pb-2">
-                  <th className="pb-2">Cow Code</th>
-                  <th className="pb-2">Name</th>
-                  <th className="pb-2 col-lowpri">Breed</th>
-                  <th className="pb-2 text-right">Morning Yield</th>
-                  <th className="pb-2 text-right">Evening Yield</th>
-                  <th className="pb-2 text-right">Total</th>
+                  <th className="pb-2">{tx('Cow Code')}</th>
+                  <th className="pb-2">{tx('Name')}</th>
+                  <th className="pb-2 col-lowpri">{tx('Breed')}</th>
+                  <th className="pb-2 text-right">{tx('Morning Yield')}</th>
+                  <th className="pb-2 text-right">{tx('Evening Yield')}</th>
+                  <th className="pb-2 text-right">{tx('Total')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/5 dark:divide-white/5">
@@ -390,22 +392,22 @@ export const Dashboard: React.FC = () => {
                   const t = m + e
                   return (
                     <tr key={cow.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                      <td data-label="Cow Code" className="py-2.5 font-mono font-bold text-neutral-900 dark:text-white">
+                      <td data-label={tx('Cow Code')} className="py-2.5 font-mono font-bold text-neutral-900 dark:text-white">
                         {cow.cow_code}
                       </td>
-                      <td data-label="Name" className="py-2.5 font-semibold text-neutral-800 dark:text-neutral-200">
+                      <td data-label={tx('Name')} className="py-2.5 font-semibold text-neutral-800 dark:text-neutral-200">
                         {cow.display_name}
                       </td>
-                      <td data-label="Breed" className="col-lowpri py-2.5 text-neutral-500 dark:text-neutral-400">
+                      <td data-label={tx('Breed')} className="col-lowpri py-2.5 text-neutral-500 dark:text-neutral-400">
                         {cow.breed}
                       </td>
-                      <td data-label="Morning Yield" className="py-2.5 text-right font-semibold text-amber-600 dark:text-amber-400">
+                      <td data-label={tx('Morning Yield')} className="py-2.5 text-right font-semibold text-amber-600 dark:text-amber-400">
                         {m > 0 ? `${m.toFixed(1)} L` : '—'}
                       </td>
-                      <td data-label="Evening Yield" className="py-2.5 text-right font-semibold text-sky-600 dark:text-sky-400">
+                      <td data-label={tx('Evening Yield')} className="py-2.5 text-right font-semibold text-sky-600 dark:text-sky-400">
                         {e > 0 ? `${e.toFixed(1)} L` : '—'}
                       </td>
-                      <td data-label="Total" className="py-2.5 text-right font-bold text-emerald-600 dark:text-emerald-400">
+                      <td data-label={tx('Total')} className="py-2.5 text-right font-bold text-emerald-600 dark:text-emerald-400">
                         {t > 0 ? `${t.toFixed(1)} L` : '—'}
                       </td>
                     </tr>
@@ -424,14 +426,14 @@ export const Dashboard: React.FC = () => {
           className="press inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-emerald-600/30"
         >
           <Sparkles size={15} />
-          <span>Record Milking</span>
+          <span>{tx('Record Milking')}</span>
         </Link>
         <Link
           to="/supply"
           className="press inline-flex flex-1 items-center justify-center gap-2 rounded-xl glass px-4 py-2.5 text-xs font-semibold text-neutral-700 dark:text-neutral-200"
         >
           <Truck size={15} />
-          <span>Record Supply</span>
+          <span>{tx('Record Supply')}</span>
         </Link>
       </StickyActionBar>
     </div>

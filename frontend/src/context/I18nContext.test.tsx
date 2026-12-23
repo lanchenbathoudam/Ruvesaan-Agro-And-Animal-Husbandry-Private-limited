@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { I18nProvider, useI18n } from './I18nContext'
+import { I18nProvider, useI18n, LANGUAGES } from './I18nContext'
 
 const Harness = () => {
   const { language, setLanguage, t } = useI18n()
@@ -33,5 +33,15 @@ describe('I18nContext', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Switch English' }))
     expect(screen.getByTestId('lang')).toHaveTextContent('en')
     expect(document.documentElement.lang).toBe('en')
+  })
+
+  it.each(LANGUAGES.map(l => l.code))('restores the saved language %s', code => {
+    localStorage.setItem('dairytrack:lang', code)
+    render(
+      <I18nProvider>
+        <Harness />
+      </I18nProvider>,
+    )
+    expect(screen.getByTestId('lang')).toHaveTextContent(code)
   })
 })

@@ -20,9 +20,11 @@ import { Cow, CowStatus } from '../types'
 import PillTabs from '../components/PillTabs'
 import Modal from '../components/Modal'
 import { todayLocalISO } from '../utils/format'
+import { useI18n } from '../context/I18nContext'
 
 export const CowsPage: React.FC = () => {
   const { cows, addCow, updateCow } = useFarm()
+  const { tx } = useI18n()
   const { user } = useAuth()
   const canWrite = user?.role === 'ADMIN' || user?.role === 'RECORDER'
   const location = useLocation()
@@ -95,7 +97,7 @@ export const CowsPage: React.FC = () => {
   const handleCreateCow = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!newCode.trim() || !newName.trim()) {
-      setFormError('Ear tag code and display name are required.')
+      setFormError(tx('Ear tag code and display name are required.'))
       return
     }
     setFormError(null)
@@ -114,7 +116,7 @@ export const CowsPage: React.FC = () => {
       setNewName('')
       setNewNotes('')
     } catch (err) {
-      setFormError(extractApiError(err, 'Failed to register cow.'))
+      setFormError(extractApiError(err, tx('Failed to register cow.')))
     } finally {
       setIsSubmitting(false)
     }
@@ -124,7 +126,7 @@ export const CowsPage: React.FC = () => {
     e.preventDefault()
     if (!selectedCowForEdit) return
     if (!editCode.trim() || !editName.trim()) {
-      setFormError('Ear tag code and display name are required.')
+      setFormError(tx('Ear tag code and display name are required.'))
       return
     }
     setFormError(null)
@@ -140,7 +142,7 @@ export const CowsPage: React.FC = () => {
       })
       setSelectedCowForEdit(null)
     } catch (err) {
-      setFormError(extractApiError(err, 'Failed to update cow.'))
+      setFormError(extractApiError(err, tx('Failed to update cow.')))
     } finally {
       setIsSubmitting(false)
     }
@@ -162,25 +164,25 @@ export const CowsPage: React.FC = () => {
       case 'ACTIVE':
         return (
           <span className="inline-flex items-center gap-1 text-mini font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-            <ShieldCheck size={12} /> Active Milking
+            <ShieldCheck size={12} /> {tx('Active Milking')}
           </span>
         )
       case 'DRY':
         return (
           <span className="inline-flex items-center gap-1 text-mini font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/20">
-            <AlertTriangle size={12} /> Dry Period
+            <AlertTriangle size={12} /> {tx('Dry Period')}
           </span>
         )
       case 'SICK':
         return (
           <span className="inline-flex items-center gap-1 text-mini font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/20">
-            <HeartPulse size={12} /> Under Treatment
+            <HeartPulse size={12} /> {tx('Under Treatment')}
           </span>
         )
       case 'INACTIVE':
         return (
           <span className="inline-flex items-center gap-1 text-mini font-bold px-2.5 py-0.5 rounded-full bg-neutral-500/15 text-neutral-600 dark:text-neutral-400 border border-neutral-500/20">
-            <Ban size={12} /> Inactive
+            <Ban size={12} /> {tx('Inactive')}
           </span>
         )
     }
@@ -192,10 +194,10 @@ export const CowsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-white">
-            Herd Register
+            {tx('Herd Register')}
           </h2>
           <p className="subtitle text-sm sm:text-base text-neutral-700 dark:text-neutral-400 mt-0.5">
-            Individual cow identities, physiological status, and lactation records
+            {tx('Individual cow identities, physiological status, and lactation records')}
           </p>
         </div>
         {canWrite && (
@@ -207,7 +209,7 @@ export const CowsPage: React.FC = () => {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 transition-all hover:-translate-y-0.5 cursor-pointer"
           >
             <Plus size={16} />
-            <span>Register New Cow</span>
+            <span>{tx('Register New Cow')}</span>
           </button>
         )}
       </div>
@@ -216,11 +218,11 @@ export const CowsPage: React.FC = () => {
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <PillTabs
           tabs={[
-            { key: 'ALL', label: 'All Herd', count: statusCounts.ALL },
-            { key: 'ACTIVE', label: 'Active', count: statusCounts.ACTIVE },
-            { key: 'DRY', label: 'Dry', count: statusCounts.DRY },
-            { key: 'SICK', label: 'Under Treatment', count: statusCounts.SICK },
-            { key: 'INACTIVE', label: 'Inactive', count: statusCounts.INACTIVE },
+            { key: 'ALL', label: tx('All Herd'), count: statusCounts.ALL },
+            { key: 'ACTIVE', label: tx('Active'), count: statusCounts.ACTIVE },
+            { key: 'DRY', label: tx('Dry'), count: statusCounts.DRY },
+            { key: 'SICK', label: tx('Under Treatment'), count: statusCounts.SICK },
+            { key: 'INACTIVE', label: tx('Inactive'), count: statusCounts.INACTIVE },
           ]}
           active={selectedStatus}
           onChange={setSelectedStatus}
@@ -233,7 +235,7 @@ export const CowsPage: React.FC = () => {
             type="search"
             enterKeyHint="search"
             autoComplete="off"
-            placeholder="Search by tag, name or breed..."
+            placeholder={tx('Search by tag, name or breed...')}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-4 py-2 rounded-xl glass text-xs text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
@@ -268,21 +270,21 @@ export const CowsPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2 text-xs py-2.5 my-2 border-y border-black/5 dark:border-white/10">
                 <div>
-                  <span className="text-neutral-400 block text-micro uppercase font-medium">Breed</span>
+                  <span className="text-neutral-400 block text-micro uppercase font-medium">{tx('Breed')}</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200">{cow.breed}</span>
                 </div>
                 <div>
-                  <span className="text-neutral-400 block text-micro uppercase font-medium">Lactation Day</span>
+                  <span className="text-neutral-400 block text-micro uppercase font-medium">{tx('Lactation Day')}</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200">
-                    {cow.status === 'ACTIVE' ? `Day ${cow.days_in_lactation || 45}` : 'Resting'}
+                    {cow.status === 'ACTIVE' ? tx('Day {day}', { day: cow.days_in_lactation || 45 }) : tx('Resting')}
                   </span>
                 </div>
                 <div>
-                  <span className="text-neutral-400 block text-micro uppercase font-medium">Joined Farm</span>
+                  <span className="text-neutral-400 block text-micro uppercase font-medium">{tx('Joined Farm')}</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200">{cow.joined_on}</span>
                 </div>
                 <div>
-                  <span className="text-neutral-400 block text-micro uppercase font-medium">Last Recorded Yield</span>
+                  <span className="text-neutral-400 block text-micro uppercase font-medium">{tx('Last Recorded Yield')}</span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400">
                     {cow.last_yield ? `${cow.last_yield} L` : '—'}
                   </span>
@@ -306,14 +308,14 @@ export const CowsPage: React.FC = () => {
                 className="flex-1 py-2 px-3 text-xs font-semibold rounded-xl glass hover:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
               >
                 <History size={13} />
-                Yield History
+                {tx('Yield History')}
               </button>
               {canWrite && (
                 <button
                   onClick={() => openEditModal(cow)}
                   className="flex-1 py-2 px-3 text-xs font-semibold rounded-xl glass hover:bg-black/5 dark:hover:bg-white/10 text-neutral-700 dark:text-neutral-200 transition-colors cursor-pointer"
                 >
-                  Edit Cow
+                  {tx('Edit Cow')}
                 </button>
               )}
             </div>
@@ -323,12 +325,12 @@ export const CowsPage: React.FC = () => {
 
       {filteredCows.length === 0 && (
         <div className="glass rounded-3xl p-12 text-center text-neutral-400">
-          <p className="text-sm">No cows found matching the filter.</p>
+          <p className="text-sm">{tx('No cows found matching the filter.')}</p>
         </div>
       )}
 
       {/* Modal: Register New Cow */}
-      <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title="Register Cow in Herd">
+      <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title={tx('Register Cow in Herd')}>
         <form onSubmit={handleCreateCow} className="space-y-4 text-xs">
           {formError && (
             <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300">
@@ -337,12 +339,12 @@ export const CowsPage: React.FC = () => {
           )}
           <div>
             <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">
-              Permanent Ear Tag Code (Unique)
+              {tx('Permanent Ear Tag Code (Unique)')}
             </label>
             <input
               type="text"
               required
-              placeholder="e.g. COW-016"
+              placeholder={tx('e.g. COW-016')}
               value={newCode}
               onChange={e => setNewCode(e.target.value)}
               className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -350,12 +352,12 @@ export const CowsPage: React.FC = () => {
           </div>
           <div>
             <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">
-              Display / Barn Name
+              {tx('Display / Barn Name')}
             </label>
             <input
               type="text"
               required
-              placeholder="e.g. Ganga II"
+              placeholder={tx('e.g. Ganga II')}
               value={newName}
               onChange={e => setNewName(e.target.value)}
               className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -363,7 +365,7 @@ export const CowsPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Breed</label>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">{tx('Breed')}</label>
               <select
                 value={newBreed}
                 onChange={e => setNewBreed(e.target.value)}
@@ -374,25 +376,25 @@ export const CowsPage: React.FC = () => {
                 <option value="Sahiwal">Sahiwal</option>
                 <option value="Gir">Gir</option>
                 <option value="Red Sindhi">Red Sindhi</option>
-                <option value="Other">Other</option>
+                <option value="Other">{tx('Other')}</option>
               </select>
             </div>
             <div>
-              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Status</label>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">{tx('Status')}</label>
               <select
                 value={newStatus}
                 onChange={e => setNewStatus(e.target.value as CowStatus)}
                 className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none"
               >
-                <option value="ACTIVE">Active Milking</option>
-                <option value="DRY">Dry (Pre-calving)</option>
-                <option value="SICK">Sick (Quarantine)</option>
-                <option value="INACTIVE">Inactive</option>
+                <option value="ACTIVE">{tx('Active Milking')}</option>
+                <option value="DRY">{tx('Dry (Pre-calving)')}</option>
+                <option value="SICK">{tx('Sick (Quarantine)')}</option>
+                <option value="INACTIVE">{tx('Inactive')}</option>
               </select>
             </div>
           </div>
           <div>
-            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Joined Farm Date</label>
+            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">{tx('Joined Farm Date')}</label>
             <input
               type="date"
               value={newJoinedOn}
@@ -401,10 +403,10 @@ export const CowsPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Notes / Behavioral Traits</label>
+            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">{tx('Notes / Behavioral Traits')}</label>
             <textarea
               rows={2}
-              placeholder="e.g. Docile, healthy eater..."
+              placeholder={tx('e.g. Docile, healthy eater...')}
               value={newNotes}
               onChange={e => setNewNotes(e.target.value)}
               className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none"
@@ -416,14 +418,14 @@ export const CowsPage: React.FC = () => {
               onClick={() => setIsAddModalOpen(false)}
               className="px-4 py-2 rounded-xl glass text-neutral-600 dark:text-neutral-300 hover:bg-black/5"
             >
-              Cancel
+              {tx('Cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-semibold shadow-md shadow-emerald-600/30 cursor-pointer"
             >
-              {isSubmitting ? 'Saving...' : 'Save Cow'}
+              {isSubmitting ? tx('Saving...') : tx('Save Cow')}
             </button>
           </div>
         </form>
@@ -433,7 +435,7 @@ export const CowsPage: React.FC = () => {
       <Modal
         isOpen={!!selectedCowForEdit}
         onClose={() => setSelectedCowForEdit(null)}
-        title={`Edit ${selectedCowForEdit?.display_name} (${selectedCowForEdit?.cow_code})`}
+        title={tx('Edit {name} ({code})', { name: selectedCowForEdit?.display_name ?? '', code: selectedCowForEdit?.cow_code ?? '' })}
       >
         <form onSubmit={handleUpdateStatus} className="space-y-4 text-xs">
           {formError && (
@@ -443,7 +445,7 @@ export const CowsPage: React.FC = () => {
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Ear Tag Code</label>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">{tx('Ear Tag Code')}</label>
               <input
                 type="text"
                 required
@@ -453,7 +455,7 @@ export const CowsPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Display / Barn Name</label>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">{tx('Display / Barn Name')}</label>
               <input
                 type="text"
                 required
@@ -465,7 +467,7 @@ export const CowsPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Breed</label>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">{tx('Breed')}</label>
               <input
                 type="text"
                 list="breed-options"
@@ -484,7 +486,7 @@ export const CowsPage: React.FC = () => {
               </datalist>
             </div>
             <div>
-              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Joined Farm Date</label>
+              <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">{tx('Joined Farm Date')}</label>
               <input
                 type="date"
                 value={editJoinedOn}
@@ -494,25 +496,25 @@ export const CowsPage: React.FC = () => {
             </div>
           </div>
           <div>
-            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Operational Status</label>
+            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">{tx('Operational Status')}</label>
             <select
               value={editStatus}
               onChange={e => setEditStatus(e.target.value as CowStatus)}
               className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none"
             >
-              <option value="ACTIVE">Active Milking (Include in daily milking)</option>
-              <option value="DRY">Dry Period (Exclude from daily milking)</option>
-              <option value="SICK">Sick / Quarantine (Discard milk)</option>
-              <option value="INACTIVE">Inactive / Sold</option>
+              <option value="ACTIVE">{tx('Active Milking (Include in daily milking)')}</option>
+              <option value="DRY">{tx('Dry Period (Exclude from daily milking)')}</option>
+              <option value="SICK">{tx('Sick / Quarantine (Discard milk)')}</option>
+              <option value="INACTIVE">{tx('Inactive / Sold')}</option>
             </select>
           </div>
           <div>
-            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">Veterinary / Status Notes</label>
+            <label className="block text-neutral-600 dark:text-neutral-300 font-semibold mb-1">{tx('Veterinary / Status Notes')}</label>
             <textarea
               rows={3}
               value={editNotes}
               onChange={e => setEditNotes(e.target.value)}
-              placeholder="Reason for status change, medication given, expected dry period end date..."
+              placeholder={tx('Reason for status change, medication given, expected dry period end date...')}
               className="w-full px-3 py-2 rounded-xl glass text-neutral-900 dark:text-white focus:outline-none"
             />
           </div>
@@ -522,14 +524,14 @@ export const CowsPage: React.FC = () => {
               onClick={() => setSelectedCowForEdit(null)}
               className="px-4 py-2 rounded-xl glass text-neutral-600 dark:text-neutral-300 hover:bg-black/5"
             >
-              Cancel
+              {tx('Cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-semibold shadow-md shadow-emerald-600/30 cursor-pointer"
             >
-              {isSubmitting ? 'Saving...' : 'Save Changes'}
+              {isSubmitting ? tx('Saving...') : tx('Save Changes')}
             </button>
           </div>
         </form>
@@ -539,22 +541,22 @@ export const CowsPage: React.FC = () => {
       <Modal
         isOpen={!!selectedCowForHistory}
         onClose={() => setSelectedCowForHistory(null)}
-        title={`Yield History — ${selectedCowForHistory?.display_name} (${selectedCowForHistory?.cow_code})`}
+        title={tx('Yield History — {name} ({code})', { name: selectedCowForHistory?.display_name ?? '', code: selectedCowForHistory?.cow_code ?? '' })}
       >
         <div className="space-y-4 text-xs">
           <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-black/5 dark:bg-white/5">
             <div>
-              <span className="text-micro text-neutral-400 uppercase block">Breed</span>
+              <span className="text-micro text-neutral-400 uppercase block">{tx('Breed')}</span>
               <span className="font-semibold text-neutral-900 dark:text-white">{selectedCowForHistory?.breed}</span>
             </div>
             <div>
-              <span className="text-micro text-neutral-400 uppercase block">Weekly Avg</span>
+              <span className="text-micro text-neutral-400 uppercase block">{tx('Weekly Avg')}</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400">
                 {(selectedCowForHistory?.weekly_avg_litres || 0).toFixed(2)} L
               </span>
             </div>
             <div>
-              <span className="text-micro text-neutral-400 uppercase block">Records Shown</span>
+              <span className="text-micro text-neutral-400 uppercase block">{tx('Records Shown')}</span>
               <span className="font-bold text-neutral-900 dark:text-white">
                 {cowHistoryQuery.data?.length ?? 0}
               </span>
@@ -563,7 +565,7 @@ export const CowsPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label className="block text-micro font-bold text-neutral-400 uppercase mb-1">From Date</label>
+              <label className="block text-micro font-bold text-neutral-400 uppercase mb-1">{tx('From Date')}</label>
               <input
                 type="date"
                 value={historyDateFrom}
@@ -572,7 +574,7 @@ export const CowsPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-micro font-bold text-neutral-400 uppercase mb-1">To Date</label>
+              <label className="block text-micro font-bold text-neutral-400 uppercase mb-1">{tx('To Date')}</label>
               <input
                 type="date"
                 value={historyDateTo}
@@ -584,9 +586,9 @@ export const CowsPage: React.FC = () => {
 
           <div className="max-h-64 overflow-y-auto divide-y divide-black/5 dark:divide-white/5 rounded-2xl glass p-2">
             {cowHistoryQuery.isLoading ? (
-              <p className="p-4 text-center text-neutral-400">Loading cow yield history...</p>
+              <p className="p-4 text-center text-neutral-400">{tx('Loading cow yield history...')}</p>
             ) : (cowHistoryQuery.data ?? []).length === 0 ? (
-              <p className="p-4 text-center text-neutral-400">No yield entries recorded in this date range.</p>
+              <p className="p-4 text-center text-neutral-400">{tx('No yield entries recorded in this date range.')}</p>
             ) : (
               (cowHistoryQuery.data ?? []).map(item => (
                 <div key={item.id} className="flex items-center justify-between py-2 px-2">
@@ -599,7 +601,7 @@ export const CowsPage: React.FC = () => {
                     <span className="font-semibold text-neutral-800 dark:text-neutral-200">
                       {item.production_date}
                     </span>
-                    <span className="text-micro uppercase text-neutral-400">{item.session}</span>
+                    <span className="text-micro uppercase text-neutral-400">{item.session === 'MORNING' ? tx('Morning') : tx('Evening')}</span>
                   </div>
                   <span
                     className={`font-bold ${
