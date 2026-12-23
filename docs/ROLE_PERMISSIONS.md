@@ -1,48 +1,67 @@
 # Role permissions
 
-| Role | How created | Sign in | Farm Store catalogue (read-only) | Internal farm data (herd, milk, supply, finance, analytics, reports, assistant) | Write data | Manage users |
-|---|---|---|---|---|---|---|
-| **Buyer** (public) | Register page | Yes | Yes | No (own data only, once linked, see Buyer portal) | No | No |
-| **Viewer** (public) | Register page (or admin) | Yes | Yes | No | No | No |
-| **Viewer** (staff) | Created by an admin | Yes | Yes | Read-only | No | No |
-| **Recorder** | Created by an admin | Yes | Yes | Yes | Yes (milk, cows, supply, store) | No |
-| **Admin** | Created by an admin | Yes | Yes | Yes | Yes | Yes |
+**Version:** 1.1.0 (December 2026). Enforced server-side in `backend/apps/accounts/permissions.py` and the views.
 
-"Public" means `is_self_registered = True`. The line is enforced in `backend/apps/accounts/permissions.py`
-(`IsFarmStaff`, `IsRecorderOrAdmin`, `IsReadOnlyOrRecorderAdmin`).
+## Account types
 
-## What the public catalogue shows
-`GET /api/store/catalogue/` returns active products as: id, name, category, unit label, description.
-It never returns price, stock, cost, or any cow/livestock listing.
+| Account | How created | What it can reach |
+|---|---|---|
+| **Admin** (role `ADMIN`, or any superuser) | Admin, `createsuperuser` | Everything except the buyer portal |
+| **Recorder** | Admin | Internal farm data, read and write, with the limits below |
+| **Staff Viewer** | Admin | Internal farm data, read-only, plus the assistant |
+| **Public Viewer** | Register page | Product catalogue and own account only |
+| **Buyer** | Register page or admin | Product catalogue, own account, and own portal once linked |
 
-## Changing the rules
-* Show livestock in the catalogue: remove the `.exclude(category=Product.Category.COW)` line in `CatalogueView`.
-* Show prices/stock to public accounts: add the fields to `CatalogueProductSerializer`.
-* Tests that lock this in: `backend/tests/test_role_permissions.py` and `backend/tests/test_registration.py`.
+"Public" means `is_self_registered = True`. Such accounts must verify their email before signing in. An admin promoting one to Recorder or Admin clears the flag.
 
-## Phase 2 additions
+## Permission matrix
 
-| Action | Admin | Recorder | Viewer / Buyer |
-|---|---|---|---|
-| Lock a milking session | Yes | Yes | No |
-| Unlock a session (reason required, audited) | Yes | No | No |
-| Edit records in a locked session | No (unlock first) | No | No |
-| Recalculate past supply totals | Yes | No | No |
+"Viewer" means staff Viewer. Public Viewers have **No** in every row except the last three.
 
-## Phase 3.5: Buyer portal
+| Area | Action | Admin | Recorder | Viewer | Buyer |
+|---|---|:-:|:-:|:-:|:-:|
+| Cows | View | Yes | Yes | Yes | No |
+| Cows | Add, edit, delete | Yes | Yes | No | No |
+| Health and breeding events (API) | View | Yes | Yes | Yes | No |
+| Health and breeding events (API) | Add, edit, delete | Yes | Yes | No | No |
+| Milk records and session totals | View | Yes | Yes | Yes | No |
+| Milk records and session totals | Add, edit, delete (unlocked sessions) | Yes | Yes | No | No |
+| Milking session | Lock | Yes | Yes | No | No |
+| Milking session | Unlock (reason required) | Yes | No | No | No |
+| Buyers and supply records | View | Yes | Yes | Yes | No |
+| Buyers and supply records | Add, edit, delete | Yes | Yes | No | No |
+| Buyer portal login | Link / unlink | Yes | No | No | No |
+| Milk rate | View | Yes | Yes | Yes | No |
+| Milk rate | Add, edit, delete | Yes | No | No | No |
+| Past supply totals | Recalculate | Yes | No | No | No |
+| Payments, expenses, expected income | View | Yes | Yes | Yes | No |
+| Payments, expenses, expected income | Add, edit, delete | Yes | Yes | No | No |
+| Feed inventory (API) | View | Yes | Yes | Yes | No |
+| Feed inventory (API) | Add, edit, delete | Yes | Yes | No | No |
+| Farm Store products and sales | View (with price and stock) | Yes | Yes | Yes | No |
+| Farm Store products and sales | Add, edit, restock, sell (no delete) | Yes | Yes | No | No |
+| Analytics, reports, exports | View and download | Yes | Yes | Yes | No |
+| AI assistant and expense insights | Ask / view (assistant is read-only) | Yes | Yes | Yes | No |
+| Users | List, create, edit role, deactivate | Yes | No | No | No |
+| Audit log, backup status | View | Yes | No | No | No |
+| Buyer portal | Own details, balance, supplies, payments | No | No | No | Yes, own only |
+| Product catalogue | View (no price, stock or livestock) | Yes | Yes | Yes | Yes |
+| Own account | Sign in, change or reset password | Yes | Yes | Yes | Yes |
 
-A **Buyer** account (role `BUYER`, public or created by an admin) can see only the data of the one wholesale
-buyer an administrator has linked to it. It is read-only.
+## Rules on user management
+* Admins cannot change their own role or deactivate themselves, and the last active admin cannot be removed.
+* Only a superuser can change a superuser.
+* Changing a role or deactivating an account revokes its refresh tokens. Accounts are never deleted through the API.
+* The Django admin (`DJANGO_ADMIN_URL`, default `/ops-portal/`) is separate, needs a one-time code, and is covered in [ADMIN_2FA.md](ADMIN_2FA.md).
 
-| Action | Admin | Recorder | Viewer | Buyer |
-|---|---|---|---|---|
-| Link / unlink a Buyer account to a buyer (`POST /api/supply/buyers/{id}/link-user/`, `.../unlink-user/`, audited) | Yes | No | No | No |
-| Read own details, balance, supplies, payments (`/api/portal/me/`, `/supplies/`, `/payments/`) | No (403) | No (403) | No (403) | Yes |
+## Buyer portal
+* The buyer is always the one linked to the signed-in account; no buyer id appears in any portal URL.
+* An unlinked Buyer account gets 404. One account links to at most one buyer and vice versa.
+* Internal notes are never returned. Buyer accounts are blocked from every staff API.
 
-* The portal has no buyer id in any URL or query string: the buyer is always the one linked to the signed-in account, so one buyer can never request another's data.
-* A Buyer account that is not linked yet gets 404 with a message asking them to contact the farm.
-* Buyers see date, session, litres, the rate applied and the amount for each supply, and date, method, reference and amount for each payment. Internal notes are never returned.
-* One account links to at most one buyer and one buyer to at most one account. To move a login, unlink it first.
-* If a linked account's role is changed away from Buyer the portal stops working for it (403) straight away; an admin can then unlink it.
-* Buyers are sent to `/portal` after sign-in. They are also blocked from every staff API (`IsFarmStaff`).
-* Tests: `backend/tests/test_phase3_buyer_portal.py`, `frontend/src/pages/PortalPage.test.tsx`.
+## Public catalogue
+`GET /api/store/catalogue/` returns active non-livestock products: id, name, category, unit label, description.
+To change this, edit `CatalogueView` or `CatalogueProductSerializer`.
+
+## Tests
+`backend/tests/test_role_permissions.py`, `test_registration.py`, `test_phase3_buyer_portal.py`, `test_phase3_user_management.py`, `test_phase2_data_integrity.py`.
