@@ -1,3 +1,4 @@
+import { SkeletonRows } from '../components/Skeleton'
 import React, { useState, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -586,7 +587,7 @@ export const CowsPage: React.FC = () => {
 
           <div className="max-h-64 overflow-y-auto divide-y divide-black/5 dark:divide-white/5 rounded-2xl glass p-2">
             {cowHistoryQuery.isLoading ? (
-              <p className="p-4 text-center text-neutral-400">{tx('Loading cow yield history...')}</p>
+              <SkeletonRows label={tx('Loading cow yield history...')} />
             ) : (cowHistoryQuery.data ?? []).length === 0 ? (
               <p className="p-4 text-center text-neutral-400">{tx('No yield entries recorded in this date range.')}</p>
             ) : (

@@ -1,3 +1,4 @@
+import { SkeletonRows } from '../components/Skeleton'
 import React from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -26,7 +27,7 @@ export const PortalPage: React.FC = () => {
     return (
       <div className="rv-login">
         <div className="rv-shell" style={{ gridTemplateColumns: '1fr' }}>
-          <p className="rv-sub" role="status">Loading your account...</p>
+          <SkeletonRows label="Loading your account" />
         </div>
       </div>
     )
@@ -48,7 +49,7 @@ export const PortalPage: React.FC = () => {
           <h2>Hello, <span>{name}</span></h2>
           <p className="rv-sub">Buyer portal{me.data ? ` · ${me.data.buyer.name}` : ''}</p>
 
-          {me.isLoading && <p className="rv-shop-note" role="status">Loading your account...</p>}
+          {me.isLoading && <SkeletonRows label="Loading your account" />}
 
           {notLinked && (
             <p className="rv-shop-note" role="status">
@@ -74,7 +75,7 @@ export const PortalPage: React.FC = () => {
               </dl>
 
               <h3 style={{ marginTop: '1.4rem' }}>Supplies</h3>
-              {supplies.isLoading && <p className="rv-shop-note" role="status">Loading supplies...</p>}
+              {supplies.isLoading && <SkeletonRows label="Loading supplies" />}
               {supplies.isError && <p className="rv-shop-note" role="alert">Could not load supplies. <button type="button" className="rv-link" onClick={() => supplies.refetch()}>Try again</button></p>}
               {supplies.data && supplies.data.length === 0 && <p className="rv-shop-note">No supplies recorded yet.</p>}
               {supplies.data && supplies.data.length > 0 && (
@@ -91,7 +92,7 @@ export const PortalPage: React.FC = () => {
               )}
 
               <h3 style={{ marginTop: '1.4rem' }}>Payments</h3>
-              {payments.isLoading && <p className="rv-shop-note" role="status">Loading payments...</p>}
+              {payments.isLoading && <SkeletonRows label="Loading payments" />}
               {payments.isError && <p className="rv-shop-note" role="alert">Could not load payments. <button type="button" className="rv-link" onClick={() => payments.refetch()}>Try again</button></p>}
               {payments.data && payments.data.length === 0 && <p className="rv-shop-note">No payments recorded yet.</p>}
               {payments.data && payments.data.length > 0 && (

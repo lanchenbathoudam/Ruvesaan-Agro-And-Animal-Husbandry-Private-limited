@@ -1,3 +1,4 @@
+import { SkeletonRows } from '../components/Skeleton'
 import React, { useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -44,7 +45,7 @@ export const WelcomePage: React.FC = () => {
     return (
       <div className="rv-login">
         <div className="rv-shell" style={{ gridTemplateColumns: '1fr' }}>
-          <p className="rv-sub" role="status">Loading your account...</p>
+          <SkeletonRows label="Loading your account" />
         </div>
       </div>
     )
@@ -100,7 +101,7 @@ export const WelcomePage: React.FC = () => {
             </div>
           )}
 
-          {loadingItems && <p className="rv-shop-note" role="status">Loading products...</p>}
+          {loadingItems && <SkeletonRows label="Loading products" />}
           {isError && <p className="rv-shop-note" role="alert">Could not load products. Please try again later.</p>}
           {!loadingItems && !isError && visible.length === 0 && (
             <p className="rv-shop-note">{items.length === 0 ? 'No products are listed right now.' : 'No products match your search.'}</p>

@@ -1,3 +1,4 @@
+import { PageSkeleton } from './Skeleton'
 import React, { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -11,6 +12,8 @@ import {
   Settings,
   LogOut,
   X,
+  PanelLeftClose,
+  PanelLeftOpen,
   AlertTriangle,
   RefreshCw,
   MoreHorizontal,
@@ -46,6 +49,15 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const [menuPath, setMenuPath] = useState<string | null>(null)
   const mobileMenuOpen = menuPath === location.pathname
   const setMobileMenuOpen = (open: boolean) => setMenuPath(open ? location.pathname : null)
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem('rv:sidebar') === '1' } catch { return false }
+  })
+  const toggleSidebar = () => {
+    setCollapsed(!collapsed)
+    try { localStorage.setItem('rv:sidebar', collapsed ? '0' : '1') } catch { /* keep for this session */ }
+  }
+  // Only the desktop sidebar shrinks; the mobile drawer always shows labels.
+  const hide = collapsed ? 'xl:hidden' : ''
   useGlassPointer()
   useMicroMotion()
 
@@ -99,25 +111,34 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
       {/* Glass Sidebar */}
       <aside
-        className={`fixed xl:sticky top-0 left-0 z-50 h-dvh w-72 max-w-[88vw] p-3 pl-[max(0.75rem,var(--sal))] pt-[max(0.75rem,var(--sat))] pb-[max(0.75rem,var(--sab))] transition-transform duration-300 ease-in-out shrink-0 ${
+        className={`fixed xl:sticky top-0 left-0 z-50 h-dvh w-72 ${collapsed ? 'xl:w-28' : ''} max-w-[88vw] p-3 pl-[max(0.75rem,var(--sal))] pt-[max(0.75rem,var(--sat))] pb-[max(0.75rem,var(--sab))] transition-[translate,width] duration-300 ease-in-out shrink-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'
         }`}
       >
         <div className="glass glass-lens h-full rounded-4xl flex flex-col overflow-hidden">
           {/* Logo & Brand Header */}
-          <div className="px-5 pt-8 pb-5 flex items-center justify-between border-b border-black/5 dark:border-white/10 shrink-0">
+          <div className={`px-5 pt-8 pb-5 flex items-center justify-between ${collapsed ? 'xl:flex-col xl:gap-3 xl:px-2' : ''} border-b border-black/5 dark:border-white/10 shrink-0`}>
             <div className="flex items-center gap-3">
               <img
                 src="/ruvessan-logo-r.png"
                 alt="Ruvessan logo"
                 className="w-14 h-14 object-contain shrink-0 drop-shadow-md"
               />
-              <div>
+              <div className={hide}>
                 <h1 className="text-lg font-bold text-neutral-900 dark:text-white leading-tight tracking-tight">
                   Ruvessan
                 </h1>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              aria-label={collapsed ? 'Expand sidebar' : 'Shrink sidebar'}
+              aria-expanded={!collapsed}
+              className="hidden xl:flex w-8 h-8 shrink-0 items-center justify-center rounded-full text-neutral-500 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+            >
+              {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            </button>
             <button
               onClick={() => setMobileMenuOpen(false)}
               aria-label="Close menu"
@@ -135,9 +156,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  title={collapsed ? item.label : undefined}
+                  aria-label={collapsed ? item.label : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
-                    `group relative flex items-center justify-between px-4 py-3.5 rounded-2xl text-[15px] font-medium transition-all duration-200 overflow-hidden ${
+                    `group relative flex items-center justify-between px-4 py-3.5 rounded-2xl text-[15px] font-medium transition-all duration-200 overflow-hidden ${collapsed ? 'xl:justify-center xl:px-0' : ''} ${
                       isActive
                         ? 'bg-linear-to-br from-emerald-600 to-emerald-700 text-white shadow-md shadow-emerald-600/30'
                         : 'text-neutral-600 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/10 hover:text-neutral-900 dark:hover:text-white'
@@ -146,10 +169,10 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <Icon size={22} />
-                    <span className="truncate">{item.label}</span>
+                    <span className={`truncate ${hide}`}>{item.label}</span>
                   </div>
                   {item.badge && (
-                    <span className="font-tele text-xs font-bold px-2.5 py-1 rounded-full bg-black/10 dark:bg-white/20">
+                    <span className={`font-tele text-xs font-bold px-2.5 py-1 rounded-full bg-black/10 dark:bg-white/20 ${hide}`}>
                       {item.badge}
                     </span>
                   )}
@@ -165,7 +188,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 <div className="w-10 h-10 rounded-xl icon-chip icon-chip-emerald shrink-0 text-sm font-bold">
                   {user?.first_name?.[0] || user?.username?.[0]?.toUpperCase() || 'F'}
                 </div>
-                <div className="min-w-0 flex-1">
+                <div className={`min-w-0 flex-1 ${hide}`}>
                   <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200 truncate">
                     {user?.first_name ? `${user.first_name} ${user.last_name}`.trim() : user?.username || 'Farm User'}
                   </p>
@@ -176,10 +199,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               </div>
               <button
                 onClick={handleLogout}
+                aria-label={t('nav.signOut')}
                 className="w-full flex items-center justify-center gap-1.5 text-sm font-medium text-rose-600 dark:text-rose-400 py-2.5 rounded-xl hover:bg-rose-500/10 border border-rose-500/20 transition-colors cursor-pointer"
               >
                 <LogOut size={16} />
-                {t('nav.signOut')}
+                <span className={hide}>{t('nav.signOut')}</span>
               </button>
             </div>
           </div>
@@ -210,11 +234,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           )}
 
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-pulse">
-              {[1, 2, 3].map(n => (
-                <div key={n} className="glass rounded-3xl h-32 p-5" />
-              ))}
-            </div>
+            <PageSkeleton />
           ) : (
             children
           )}

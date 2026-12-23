@@ -1,3 +1,4 @@
+import { PageSkeleton } from './components/Skeleton'
 import React from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -50,11 +51,7 @@ const queryClient = new QueryClient({
   },
 })
 
-const PageFallback: React.FC = () => (
-  <div className="glass rounded-3xl px-6 py-4 text-sm font-semibold text-neutral-700 dark:text-neutral-200 animate-pulse w-fit" role="status">
-    Loading...
-  </div>
-)
+const PageFallback = PageSkeleton
 
 const PublicShell: React.FC = () => (
   <PageErrorBoundary>
@@ -69,11 +66,7 @@ const ProtectedLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const location = useLocation()
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="glass rounded-3xl px-6 py-4 text-sm font-semibold text-neutral-700 dark:text-neutral-200 animate-pulse">
-          Verifying Ruvessan session...
-        </div>
-      </div>
+      <div className="min-h-screen mx-auto max-w-6xl p-4"><PageSkeleton /></div>
     )
   }
   if (!user) {
