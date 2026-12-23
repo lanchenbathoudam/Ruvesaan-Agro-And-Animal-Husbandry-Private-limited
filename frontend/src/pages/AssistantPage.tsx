@@ -1,19 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Bot, Mic, Send, Square, Sparkles, Trash2, User as UserIcon } from 'lucide-react'
+import { Mic, Send, Square, Sparkles, Trash2, User as UserIcon } from 'lucide-react'
 import { askAssistant, ChatMessage } from '../services/assistantApi'
 import { extractApiError } from '../services/api'
 import { useVoiceInput } from '../hooks/useVoiceInput'
 import { useI18n } from '../context/I18nContext'
 import { useIsCoarsePointer } from '../hooks/useMediaQuery'
-
-const SUGGESTIONS = [
-  'How much milk did we produce this month?',
-  'Which 5 cows produced the most in the last 30 days?',
-  'What is the outstanding balance from buyers?',
-  'What did we spend on feed this month?',
-  'Show profit for the last 30 days',
-  'Which cows are sick or dry right now?',
-]
 
 interface UiMessage extends ChatMessage {
   id: number
@@ -126,34 +117,26 @@ export const AssistantPage: React.FC = () => {
         )}
       </div>
 
-      <div className="glass rounded-3xl flex-1 min-h-[6rem] overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
+      <div className="relative flex flex-col flex-1 min-h-[6rem]">
+      <img src="/ruvessan-logo-r.png" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 m-auto w-3/5 max-w-64 opacity-10" />
+      <div className="glass rounded-3xl flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center gap-4 py-6">
             <div className="w-14 h-14 rounded-2xl icon-chip icon-chip-emerald">
-              <Bot size={28} />
+              <Sparkles size={28} />
             </div>
             <div>
               <p className="text-base font-semibold text-neutral-900 dark:text-white">What would you like to know?</p>
               <p className="text-xs text-neutral-500 mt-1">I read your live farm records. I can’t change any data.</p>
             </div>
-            <div className="flex flex-wrap justify-center gap-2 max-w-2xl">
-              {SUGGESTIONS.map(s => (
-                <button
-                  key={s}
-                  onClick={() => void send(s)}
-                  className="px-3 py-2 rounded-full glass text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-emerald-500/10 hover:border-emerald-500/40 transition-colors cursor-pointer"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
+            <p className="text-xs text-neutral-500">Type “help” to see example questions.</p>
           </div>
         ) : (
           messages.map(m => (
             <div key={m.id} className={`flex gap-2.5 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               {m.role === 'assistant' && (
                 <div className="w-8 h-8 rounded-xl icon-chip icon-chip-emerald shrink-0">
-                  <Bot size={16} />
+                  <Sparkles size={16} />
                 </div>
               )}
               <div
@@ -178,7 +161,7 @@ export const AssistantPage: React.FC = () => {
         {isLoading && (
           <div className="flex gap-2.5 items-center">
             <div className="w-8 h-8 rounded-xl icon-chip icon-chip-emerald shrink-0">
-              <Bot size={16} />
+              <Sparkles size={16} />
             </div>
             <div className="rounded-2xl px-4 py-2.5 text-sm bg-black/5 dark:bg-white/10 text-neutral-500 animate-pulse">
               Checking your farm records…
@@ -186,6 +169,7 @@ export const AssistantPage: React.FC = () => {
           </div>
         )}
         <div ref={bottomRef} />
+      </div>
       </div>
 
       <form

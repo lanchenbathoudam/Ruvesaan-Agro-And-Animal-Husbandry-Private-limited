@@ -310,7 +310,9 @@ def answer(question: str) -> dict:
     def done(text):
         return {'reply': text, 'tools_used': used}
 
-    if re.fullmatch(r"(hi|hello|hey|help|\?)[ !.?]*", q) or _has(q, 'what can you do', 'help me', 'examples'):
+    if re.fullmatch(r"(hi|hello|hey)[ !.?]*", q):
+        return done("Hello! Type help to see what you can ask.")
+    if re.fullmatch(r"(help|\?)[ !.?]*", q) or _has(q, 'what can you do', 'help me', 'examples'):
         return done(HELP_TEXT)
 
     if _has(q, 'outstanding', 'owe', 'owes', 'due', 'pending', 'unpaid', 'balance', 'balances', 'receivable'):
@@ -345,4 +347,4 @@ def answer(question: str) -> dict:
     if _has(q, 'overview', 'summary', 'status', 'dashboard', 'snapshot', 'farm'):
         return done(_overview(used))
 
-    return done("Sorry, I didn't understand that question.\n\n" + HELP_TEXT)
+    return done("Sorry, I didn't understand that question. Type help to see examples.")

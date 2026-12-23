@@ -293,8 +293,8 @@ class OfflineAssistantTests(TestCase):
 
     def test_no_data_unknown_and_help(self):
         self.assertIn('no milk records', self.ask('milk produced in march 2020')['reply'])
-        self.assertIn('Try asking', self.ask('tell me a joke')['reply'])
-        self.assertIn('Try asking', self.ask('hi')['reply'])
+        self.assertIn('Type help', self.ask('tell me a joke')['reply'])
+        self.assertIn('Try asking', self.ask('help')['reply'])
 
     def test_endpoint_end_to_end(self):
         api = APIClient()

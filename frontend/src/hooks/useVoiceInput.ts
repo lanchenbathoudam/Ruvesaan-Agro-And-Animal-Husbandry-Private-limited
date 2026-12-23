@@ -30,7 +30,7 @@ export function useVoiceInput(lang: string, onText: (text: string) => void) {
     rec.lang = lang
     rec.interimResults = true
     rec.onresult = e => onText(Array.from(e.results, r => r[0].transcript).join(''))
-    rec.onerror = e => setError(e.error === 'not-allowed' ? 'Allow microphone access to use voice.' : 'Voice input did not work. Try again.')
+    rec.onerror = e => setError(e.error === 'not-allowed' ? 'Allow microphone access to use voice.' : `Voice input did not work (${e.error}). Try again.`)
     rec.onend = () => setListening(false)
     setError(null)
     setListening(true)
