@@ -855,3 +855,33 @@ button:not(:disabled):active,
   .heart-fill, .heart-pop { transition: none; animation: none; }
   button:not(:disabled):active, .press:active { scale: 1; }
 }
+
+
+/* ============================================================
+   DARK MODE - darker (bolder, brighter) text
+   Times New Roman only has regular and bold, so bold is the one step up.
+   Sky-blue accent text keeps its colour.
+   ============================================================ */
+.dark .app-shell,
+.dark .app-shell * { font-weight: 700; }
+
+/* Muted greys and faded whites become near-white */
+.dark .app-shell,
+.dark .app-shell :is([class*="text-neutral-2"], [class*="text-neutral-3"], [class*="text-neutral-4"],
+                    [class*="text-neutral-5"], [class*="text-neutral-6"], [class*="text-white/"], [class*="dark:text-rose-"]) { color: #f5f5f5; }
+.dark .app-shell :is(input, textarea)::placeholder { color: #a3a3a3; font-weight: 400; }
+
+/* Chart labels */
+.dark { --chart-axis: #f5f5f5; }
+.dark .app-shell .recharts-text { fill: #f5f5f5; }
+
+
+/* Light mode: darker, bold text. Backgrounds and layout are unchanged. */
+html:not(.dark) .app-shell,
+html:not(.dark) .app-shell * { font-weight: 700; }
+
+html:not(.dark) .app-shell,
+html:not(.dark) .app-shell :is([class*="text-neutral-"], [class*="text-slate-"], [class*="text-gray-"]):not([class~="text-white"]) { color: #000; }
+html:not(.dark) .app-shell :is(input, textarea)::placeholder { color: #334155; }
+html:not(.dark) .app-shell .recharts-text { fill: #000; }
+
