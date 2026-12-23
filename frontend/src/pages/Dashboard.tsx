@@ -7,7 +7,6 @@ import {
   Sunset,
   IndianRupee,
   Truck,
-  Sparkles,
   ArrowRight,
   ShieldCheck,
   AlertTriangle,
@@ -100,7 +99,7 @@ export const Dashboard: React.FC = () => {
             to="/milk-entry"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 transition-all hover:-translate-y-0.5 press"
           >
-            <Sparkles size={15} />
+            <Milk size={15} />
             <span>{tx('Record Milking Session')}</span>
           </Link>
           <Link
@@ -425,7 +424,7 @@ export const Dashboard: React.FC = () => {
           to="/milk-entry"
           className="press inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-emerald-600/30"
         >
-          <Sparkles size={15} />
+          <Milk size={15} />
           <span>{tx('Record Milking')}</span>
         </Link>
         <Link
