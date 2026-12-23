@@ -4,6 +4,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Milk,
+  UsersRound,
   ClipboardList,
   LineChart,
   Truck,
@@ -43,7 +44,7 @@ interface NavItem {
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, logout } = useAuth()
   const { cows, isLoading, isError, errorMessage, refetchAll } = useFarm()
-  const { t } = useI18n()
+  const { t, tx } = useI18n()
   const navigate = useNavigate()
   const location = useLocation()
   const [menuPath, setMenuPath] = useState<string | null>(null)
@@ -86,6 +87,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     { to: '/expenses', label: t('nav.expenses'), icon: Receipt },
     { to: '/reports', label: t('nav.reports'), icon: FileSpreadsheet },
     { to: '/assistant', label: t('nav.assistant'), icon: Sparkles },
+    // Only administrators can manage accounts.
+    ...(user?.role === 'ADMIN' ? [{ to: '/users', label: tx('User accounts'), icon: UsersRound }] : []),
     { to: '/settings', label: t('nav.settings'), icon: Settings },
   ]
 

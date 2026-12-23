@@ -97,7 +97,7 @@ export const Dashboard: React.FC = () => {
         <div ref={actionsRef} className="flex items-center gap-2.5">
           <Link
             to="/milk-entry"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 transition-all hover:-translate-y-0.5 press"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 transition-all hover:-translate-y-0.5 press"
           >
             <Milk size={15} />
             <span>{tx('Record Milking Session')}</span>
@@ -422,7 +422,7 @@ export const Dashboard: React.FC = () => {
       <StickyActionBar watchRef={actionsRef}>
         <Link
           to="/milk-entry"
-          className="press inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-emerald-600/30"
+          className="press inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-emerald-600/30"
         >
           <Milk size={15} />
           <span>{tx('Record Milking')}</span>
