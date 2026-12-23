@@ -17,7 +17,7 @@ export function useMicroMotion() {
     const onMove = (e: PointerEvent) => {
       const target = e.target as Element
       const m = target.closest<HTMLElement>('button.glass-pill, [data-magnetic]')
-      const c = target.closest<HTMLElement>('.lg-track:not(button)')
+      const c = null as HTMLElement | null
       if (m !== magnet || c !== card) reset()
       magnet = m
       card = c

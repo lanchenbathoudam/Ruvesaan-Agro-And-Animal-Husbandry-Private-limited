@@ -111,7 +111,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
       {/* Glass Sidebar */}
       <aside
-        className={`fixed xl:sticky top-0 left-0 z-50 h-dvh w-72 ${collapsed ? 'xl:w-28' : ''} max-w-[88vw] p-3 pl-[max(0.75rem,var(--sal))] pt-[max(0.75rem,var(--sat))] pb-[max(0.75rem,var(--sab))] transition-[translate,width] duration-300 ease-in-out shrink-0 ${
+        className={`fixed xl:sticky top-0 left-0 z-50 h-dvh w-72 ${collapsed ? 'xl:w-28' : ''} max-w-[88vw] p-3 pl-[max(0.75rem,var(--sal))] pt-[max(0.75rem,var(--sat))] pb-[max(0.75rem,var(--sab))] transition-[translate] duration-200 ease-in-out shrink-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'
         }`}
       >
