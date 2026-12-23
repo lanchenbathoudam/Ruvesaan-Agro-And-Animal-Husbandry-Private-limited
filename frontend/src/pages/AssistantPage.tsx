@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Bot, Send, Sparkles, Trash2, User as UserIcon } from 'lucide-react'
+import { Bot, Mic, Send, Square, Sparkles, Trash2, User as UserIcon } from 'lucide-react'
 import { askAssistant, ChatMessage } from '../services/assistantApi'
 import { extractApiError } from '../services/api'
+import { useVoiceInput } from '../hooks/useVoiceInput'
+import { useI18n } from '../context/I18nContext'
 import { useIsCoarsePointer } from '../hooks/useMediaQuery'
 
 const SUGGESTIONS = [
@@ -25,6 +27,9 @@ export const AssistantPage: React.FC = () => {
   const nextId = useRef(1)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const { language, tx } = useI18n()
+  // Manipuri speech is not offered by browsers, so it listens in Indian English.
+  const voice = useVoiceInput({ en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN', ta: 'ta-IN', mni: 'en-IN' }[language], setInput)
   const isTouch = useIsCoarsePointer()
 
   // iOS Safari does not shrink the layout when the keyboard opens, so follow the
@@ -62,6 +67,7 @@ export const AssistantPage: React.FC = () => {
   }, [messages, isLoading])
 
   const send = async (text: string) => {
+    voice.stop()
     const question = text.trim()
     if (!question || isLoading) return
     const userMsg: UiMessage = { id: nextId.current++, role: 'user', content: question }
@@ -200,10 +206,24 @@ export const AssistantPage: React.FC = () => {
           autoComplete="off"
           rows={1}
           maxLength={2000}
-          placeholder="Ask about milk, cows, payments, expenses…"
+          placeholder={voice.listening ? tx('Listening…') : tx('Ask anything')}
           aria-label="Ask the farm assistant"
           className="flex-1 resize-none bg-transparent px-3 py-2.5 text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none max-h-32"
         />
+        {voice.supported && (
+          <button
+            type="button"
+            onClick={voice.toggle}
+            disabled={isLoading}
+            aria-label={voice.listening ? 'Stop voice input' : 'Speak your question'}
+            aria-pressed={voice.listening}
+            className={`w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer disabled:opacity-40 shrink-0 ${
+              voice.listening ? 'bg-rose-600 text-white' : 'glass text-neutral-700 dark:text-neutral-200'
+            }`}
+          >
+            {voice.listening ? <Square size={16} /> : <Mic size={18} />}
+          </button>
+        )}
         <button
           type="submit"
           // keep focus (and the keyboard) in the textarea when Send is tapped, so the layout does not jump under the finger
@@ -215,6 +235,7 @@ export const AssistantPage: React.FC = () => {
           <Send size={18} />
         </button>
       </form>
+      {voice.error && <p role="alert" className="text-xs text-center text-rose-600 -mt-2">{voice.error}</p>}
       <p className="text-mini text-center text-neutral-500 -mt-2 shrink-0 [@media(max-height:500px)]:hidden">
         AI can make mistakes. Check important figures on the Analytics and Payments pages.
       </p>
